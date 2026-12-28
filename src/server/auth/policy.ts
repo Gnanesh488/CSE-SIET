@@ -70,6 +70,7 @@ export type State = {
   accounts: Account[];
   audit: Audit[];
   register?: Register;
+  calendar?: import("@/shared/timetable").Calendar;
   courses?: import("@/shared/courses").CourseState;
   academics?: import("@/shared/academics").Catalogue;
 };

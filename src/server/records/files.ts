@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { parse } from "csv-parse/sync";
 import { fromBuffer } from "yauzl";
-import { fields, type Kind, type Fields } from "@/shared/records";
+import { fields, type Kind, type Fields, type Field } from "@/shared/records";
 import { RecordError, requireThat } from "./register";
 
 export const MAX_FILE = 512 * 1024;
@@ -89,12 +89,13 @@ export async function decode(
   kind: Kind,
   format: string,
   bytes: Buffer,
+  custom?: Field[],
 ): Promise<Fields[]> {
   requireThat(
     bytes.length > 0 && bytes.length <= MAX_FILE,
     "Choose a non-empty file up to 512 KiB.",
   );
-  const cols = fields[kind];
+  const cols = custom ?? fields[kind];
   const rows: string[][] = [];
   try {
     if (format === "csv") {

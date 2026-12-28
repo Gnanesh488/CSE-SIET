@@ -1,3 +1,10 @@
+import { timetableAccess, type Calendar } from "@/shared/timetable";
+import {
+  timetable,
+  changeSchedule,
+  guardWeeks,
+  personalNotices,
+} from "../timetable/service";
 import { courseAccess, type CourseState } from "@/shared/courses";
 import {
   courseView,
@@ -111,6 +118,7 @@ export class SyntheticStore {
     register?: Register,
     academics?: Catalogue,
     courses?: CourseState,
+    calendar?: Calendar,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -118,6 +126,7 @@ export class SyntheticStore {
       register,
       academics,
       courses,
+      calendar,
     };
   }
   get external() {
@@ -267,6 +276,28 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  weekUpdates(token: string | undefined) {
+    const actor = this.find(token);
+    return !actor || this.provider ? null : personalNotices(this.state, actor);
+  }
+  schedule(token: string | undefined, day?: unknown) {
+    const actor = this.find(token);
+    if (!actor || this.provider || !timetableAccess(actor.active)) return null;
+    return timetable(this.state, actor, day, this.clock());
+  }
+  updateSchedule(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    const preview = changeSchedule(next, actor, body, this.clock());
+    if (preview) return preview;
+    this.commit(next);
+    return this.schedule(token, body.week);
+  }
   courses(token: string | undefined) {
     const actor = this.find(token);
     if (!actor || this.provider || !courseAccess(actor.active)) return null;
@@ -281,6 +312,7 @@ export class SyntheticStore {
     requireThat(!this.provider && actor && actor.session.csrf === csrf);
     const next = structuredClone(this.state);
     changeCourses(next, actor, body, this.clock());
+    if (body.action === "approve") guardWeeks(next, this.clock());
     this.commit(next);
     return this.courses(token);
   }

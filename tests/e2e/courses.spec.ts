@@ -9,7 +9,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     !process.env.SIET_TEST_PLANNER_PASSWORD,
     "Use disposable credentials",
   );
-  test.setTimeout(210000);
+  test.setTimeout(280000);
   const origin = "http://127.0.0.1:3000";
   const hod = await browser.newPage(),
     coord = await browser.newPage(),
@@ -187,5 +187,67 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(
     faculty.getByRole("cell", { name: "5", exact: true }),
   ).toBeVisible();
+  const scheduler = await browser.newPage();
+  await login(scheduler, "SCHEDULER");
+  await scheduler.goto("/app");
+  await scheduler.getByRole("link", { name: "Timetable", exact: true }).click();
+  await click(scheduler, "Planning");
+  await scheduler.getByLabel("Teaching duty").selectOption({ index: 1 });
+  await click(scheduler, "Add session");
+  const tue = scheduler.locator(".tt-grid > div").nth(1);
+  await scheduler
+    .locator(".tt-chip")
+    .first()
+    .dragTo(tue.locator(".tt-drop").first());
+  await expect(tue.locator(".tt-chip")).toHaveCount(1);
+  await click(scheduler, "Suggest remaining sessions");
+  await expect(
+    scheduler.getByText("No conflicts or missing weekly hours found."),
+  ).toBeVisible({ timeout: 20000 });
+  await click(scheduler, "Save draft");
+  await expect(scheduler.getByText("Draft saved.")).toBeVisible();
+  const draftFile = await scheduler.request.get("/api/v1/timetable?xlsx=plan");
+  expect(draftFile.status()).toBe(200);
+  scheduler.once("dialog", (dialog) => dialog.accept());
+  await scheduler.locator('input[type="file"]').setInputFiles({
+    name: "schedule.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: await draftFile.body(),
+  });
+  await expect(scheduler.getByText(/Imported rows replace/)).toBeVisible({
+    timeout: 15000,
+  });
+  await scheduler.getByLabel("Proposal note").fill("Practice schedule");
+  await click(scheduler, "Submit for review");
+  await expect(scheduler.getByText("Submitted for HOD review.")).toBeVisible();
+  const pre = await student.request.get("/api/v1/timetable");
+  expect((await pre.json()).lessons).toEqual([]);
+  expect(
+    (await student.request.get("/api/v1/timetable?xlsx=plan")).status(),
+  ).toBe(403);
+  await hod.goto("/app/timetable");
+  await click(hod, "Planning");
+  await hod.getByLabel("Decision reason").fill("Checked practice week");
+  await click(hod, "Approve and publish");
+  await expect(hod.getByText("Week published.")).toBeVisible();
+  const updates = await (
+    await student.request.get("/api/v1/timetable?updates=1")
+  ).json();
+  expect(updates).toHaveLength(1);
+  await student.goto("/app/timetable");
+  await expect(student.locator(".tt-lesson")).toHaveCount(4);
+  expect(
+    await student.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    (await faculty.request.get("/api/v1/timetable?xlsx=week")).status(),
+  ).toBe(200);
+  const live = await (await faculty.request.get("/api/v1/timetable")).json();
+  expect(live.versions).toEqual([]);
+  expect(live.lessons).toHaveLength(4);
+  await scheduler.close();
   for (const p of [hod, coord, student, faculty]) await p.close();
 });

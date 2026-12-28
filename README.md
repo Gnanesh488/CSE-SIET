@@ -2,7 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.5 · P1.5 subjects and teaching**
+**2.0.0-dev.6 · P1.6 timetable and scheduling**
+
+The [timetable guide](docs/implementation/p1-timetable.md) explains weekly planning, conflict checks, Excel import, optional suggestions, HOD publication and personal schedules.
 
 The [subjects and teaching guide](docs/implementation/p1-courses.md) covers the course catalogue, faculty allocation, elective requests, enrolment, substitute coverage and weekly workload.
 

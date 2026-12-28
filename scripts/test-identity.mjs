@@ -47,6 +47,7 @@ for (const filter of [
             "Authenticator setup key for DEMO-ADMIN",
           ),
           SIET_TEST_ADMIN_PASSWORD: extract("DEMO-ADMIN"),
+          SIET_TEST_SCHEDULER_PASSWORD: extract("DEMO-SCHEDULER"),
           SIET_TEST_PLANNER_PASSWORD: extract("DEMO-PLANNER"),
           SIET_TEST_HOD_PASSWORD: extract("DEMO-HOD"),
           SIET_TEST_REVIEWER_PASSWORD: extract("DEMO-REVIEWER"),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.6 — 2026-12-28
+
+- Added coordinator timetable planning, drag-and-drop editing, weekly settings, optional suggestions and Excel import.
+- Added room, teacher, workload, calendar and enrolment checks, independent review, publication and version history.
+- Added scoped day and week views, in-app notices, Excel download and browser PDF printing.
+- Added private migration 006 and timetable tests. See the [walkthrough](docs/implementation/p1-timetable.md).
+
 ## 2.0.0-dev.5 — 2026-12-28
 
 - Added scheme-specific subject proposals, bulk CSV, outcomes, marks and prerequisites.

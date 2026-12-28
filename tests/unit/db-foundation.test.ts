@@ -35,6 +35,9 @@ describe("initial identity migration (isolated PGlite)", () => {
     await db.exec(
       readFileSync("supabase/migrations/202612280005_courses.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/202612280006_timetable.sql", "utf8"),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -63,7 +66,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(29);
+    expect(r.rows).toHaveLength(32);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -222,6 +225,39 @@ describe("initial identity migration (isolated PGlite)", () => {
     await db.query(review, [i1, d1, a, b]);
     await expect(
       db.exec("DELETE FROM app_private.course_reviews"),
+    ).rejects.toThrow(/append-only/);
+  });
+
+  it("enforces Monday versions, independent decision, room capacity and immutable timetable history", async () => {
+    const ids = (
+      await db.query<{ id: string }>(
+        `WITH ps AS (INSERT INTO app_private.people(institution_id,full_name,status) VALUES ($1,'Plan A','active'),($1,'Plan B','active') RETURNING id)
+ INSERT INTO app_private.accounts(institution_id,person_id,auth_subject,status,first_login_required) SELECT $1,id,gen_random_uuid(),'active',false FROM ps RETURNING id`,
+        [i1],
+      )
+    ).rows;
+    const a = ids[0].id,
+      b = ids[1].id;
+    const publish = `INSERT INTO app_private.timetable_versions(institution_id,department_id,prepared_by,reviewed_by,week_start,revision,stage,decision_reason,settings) VALUES($1,$2,$3,$4,$5,1,'published','Checked','{}') RETURNING id`;
+    await expect(
+      db.query(publish, [i1, d1, a, a, "2026-10-05"]),
+    ).rejects.toThrow(/check constraint/);
+    await expect(
+      db.query(publish, [i1, d1, a, b, "2026-10-06"]),
+    ).rejects.toThrow(/check constraint/);
+    const v = (
+      await db.query<{ id: string }>(publish, [i1, d1, a, b, "2026-10-05"])
+    ).rows[0].id;
+    const room = `INSERT INTO app_private.timetable_rooms(institution_id,department_id,version_id,week_start,code,category,capacity) VALUES($1,$2,$3,'2026-10-05','LAB1','lab',$4)`;
+    await expect(db.query(room, [i1, d1, v, 0])).rejects.toThrow(
+      /check constraint/,
+    );
+    await db.query(room, [i1, d1, v, 30]);
+    await expect(
+      db.exec("UPDATE app_private.timetable_rooms SET capacity=40"),
+    ).rejects.toThrow(/append-only/);
+    await expect(
+      db.exec("DELETE FROM app_private.timetable_versions"),
     ).rejects.toThrow(/append-only/);
   });
 });

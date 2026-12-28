@@ -2,6 +2,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { ScheduleUpdates } from "./timetable/updates";
+import { timetableAccess } from "@/shared/timetable";
 import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
 import { access } from "@/shared/records";
@@ -123,6 +125,20 @@ export default function Workspace({
               Subjects and teaching
             </Link>
           )}
+          {!external && timetableAccess(session.active) && (
+            <Link
+              className="secondary"
+              style={{ width: "fit-content", marginTop: 12 }}
+              prefetch={false}
+              href="/app/timetable"
+            >
+              Timetable
+            </Link>
+          )}
+          {!external &&
+            ["student", "faculty"].includes(session.active.role) && (
+              <ScheduleUpdates key={session.csrf} />
+            )}
           <div className="preview-banner">
             <CircleCheck size={23} />
             <div>

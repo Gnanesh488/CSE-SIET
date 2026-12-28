@@ -1,0 +1,182 @@
+.tt .rec-actions,
+.tt .rec-tabs {
+  flex-wrap: wrap;
+}
+.tt .tt-controls input {
+  width: 150px;
+}
+.tt label,
+.tt select,
+.tt textarea,
+.tt input {
+  min-width: 0;
+  max-width: 100%;
+}
+.tt label,
+.tt .rec-card > .rec-actions,
+.tt .rec-grid {
+  margin-top: 14px;
+}
+.tt textarea {
+  border: 1px solid #c8d3de;
+  padding: 10px;
+  border-radius: 8px;
+  font: 400 14px/1.6 monospace;
+}
+.tt .tt-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tt .tt-check input {
+  width: 18px;
+}
+.tt .tt-error,
+.tt .tt-warnings {
+  background: #fff3dc;
+  color: #804506;
+  padding: 14px;
+  border-radius: 9px;
+}
+.tt-filter,
+.tt-grid,
+.tt-lesson {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.tt-filter {
+  grid-template-columns: 1fr 2fr 1.5fr 1fr 1fr;
+}
+.tt-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+  margin: 18px 0;
+  overflow: auto;
+}
+.tt-grid > div {
+  padding: 8px;
+  background: #f0f5f7;
+  border-radius: 8px;
+}
+.tt-grid small,
+.tt-lesson small {
+  display: block;
+}
+.tt-drop {
+  font-size: 13px;
+  margin: 5px 0;
+  padding: 6px;
+  border: 1px dashed #acbfc8;
+  border-radius: 5px;
+  color: #486677;
+}
+.tt-chip {
+  padding: 8px;
+  margin: 6px 0;
+  background: #d2ede8;
+  border-left: 3px solid #128379;
+  color: #094f4d;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: grab;
+  overflow-wrap: anywhere;
+}
+.tt-chip svg {
+  display: inline;
+}
+.tt-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid #dae3e7;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.tt .tt-line p {
+  margin: 2px 0;
+}
+.tt-form {
+  background: #f2f6fa;
+  padding: 1px 18px 18px;
+  border-radius: 10px;
+}
+.tt-day {
+  margin: 20px 0;
+  padding: 16px 22px;
+  border-radius: 12px;
+  border: 1px solid #dce3e8;
+  background: #fff;
+  break-inside: avoid;
+}
+.tt-day small {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #536c81;
+}
+.tt-lesson {
+  grid-template-columns: 1fr 2fr 1.3fr auto;
+  align-items: center;
+  border-top: 1px solid #dae3e7;
+  padding: 14px 0 3px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.tt-lesson .rec-status {
+  color: #0e665c;
+  background: #e2f3ef;
+}
+.Cancelled .rec-status {
+  color: #972b2b;
+  background: #ffebe7;
+}
+@media (max-width: 850px) {
+  .tt-grid {
+    grid-template-columns: repeat(7, 118px);
+  }
+  .tt-filter,
+  .tt-lesson {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tt-filter label:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .tt .tt-controls {
+    gap: 4px;
+  }
+  .tt .tt-controls input {
+    width: 135px;
+  }
+  .tt-day {
+    padding: 15px;
+  }
+}
+@media print {
+  .tt header,
+  .tt nav,
+  .tt-controls,
+  .tt-filters,
+  .tt .rec-notice {
+    display: none;
+  }
+  .tt .rec-body {
+    padding: 0;
+  }
+  .tt-day {
+    margin: 8px 0;
+    padding: 8px;
+  }
+  .tt-lesson {
+    font-size: 11px;
+    grid-template-columns: 1fr 2fr 1fr auto;
+    padding: 4px;
+    margin: 4px;
+  }
+  .tt {
+    background: white;
+  }
+}

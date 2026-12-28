@@ -333,3 +333,249 @@ describe("CSE course publication and access", () => {
     expect(f.view(student).subjects[0].archived).toBe(true);
   });
 });
+
+import {
+  timetable,
+  personalNotices,
+  changeSchedule,
+  guardWeeks,
+  weekOf,
+} from "@/server/timetable/service";
+import { duties, evaluate, cleanPlan } from "@/server/timetable/engine";
+import {
+  fresh,
+  type Plan,
+  type Slot,
+  monday,
+  timetableAccess,
+} from "@/shared/timetable";
+import { spreadsheet, importSlots } from "@/server/timetable/excel";
+const scheduler = actor("coordinator", "scheduler");
+scheduler.active.scope = "timetable:prepare";
+const week = "2026-10-05";
+function scheduled() {
+  const f = setup(),
+    id = f.offer();
+  f.enrol(id);
+  const state = f.state;
+  const view = (who: Actor) => timetable(state, who, week, now);
+  const run = (who: Actor, action: string, plan?: Plan, extra: Body = {}) =>
+    changeSchedule(
+      state,
+      who,
+      {
+        week,
+        revision: view(who).revision,
+        action,
+        plan,
+        reason: "Reviewed",
+        note: "Draft",
+        ...extra,
+      },
+      now,
+    );
+  const slot = (index = 0, overrides: Partial<Slot> = {}): Slot => ({
+    duty: id + "." + index,
+    date: week,
+    room: index ? "LAB1" : "C101",
+    start: "09:00",
+    end: "10:00",
+    kind: "Regular",
+    reason: "",
+    ...overrides,
+  });
+  const refs = duties(state, week);
+  const testPlan = (rows: Slot[], other: Partial<Plan> = {}) =>
+    evaluate({ ...fresh(), ...other, rows }, week, refs);
+  const generate = () => run(scheduler, "suggest", fresh())!.plan;
+  return { f, state, id, view, run, refs, slot, testPlan, generate };
+}
+describe("P1.6 weekly planning and publication", () => {
+  it("scopes the editor and rejects invalid date boundaries and stale versions", () => {
+    const { run, slot } = scheduled();
+    expect(monday("2027-01-03")).toBe("2026-12-28");
+    expect(() => weekOf("2026-02-29", now)).toThrow();
+    expect(timetableAccess(planner.active)).toBeNull();
+    expect(
+      timetableAccess({
+        ...scheduler.active,
+        department: { ...CSE, id: "other" },
+      }),
+    ).toBeNull();
+    const plan = { ...fresh(), rows: [slot()] };
+    expect(() => run(student, "save", plan)).toThrow();
+    expect(() => run(hod, "save", plan)).toThrow();
+    expect(() =>
+      run(scheduler, "save", plan, { week: "2026-08-03" }),
+    ).toThrow();
+    run(scheduler, "save", plan);
+    expect(() => run(scheduler, "save", plan, { revision: 0 })).toThrow(
+      /Reload/,
+    );
+  });
+  it.each([
+    ["09:00", "11:15"],
+    ["10:00", "12:15"],
+    ["09:01", "10:00"],
+  ])("preserves breaks and period boundaries %s–%s", (start, end) => {
+    const { slot, testPlan } = scheduled();
+    expect(() => testPlan([slot(0, { start, end })])).toThrow(/consecutive/);
+  });
+  it("checks room size, room type, availability, daily limits and weekly limits", () => {
+    const { slot, testPlan } = scheduled();
+    expect(() => testPlan([slot()], { rooms: "C101 classroom 1" })).toThrow(
+      /capacity/,
+    );
+    expect(() => testPlan([slot(1, { room: "C101" })])).toThrow(/laboratory/);
+    for (const block of [
+      "Mon 09:30-10:30 room C101",
+      "Mon 08:00-10:00 faculty F1",
+    ])
+      expect(() => testPlan([slot()], { blocks: block })).toThrow(
+        /unavailable/,
+      );
+    expect(() => testPlan([slot(0, { end: "11:00" })], { limit: 1 })).toThrow(
+      /Daily/,
+    );
+    expect(() =>
+      testPlan([slot(1, { end: "11:00" }), slot(1, { date: "2026-10-06" })]),
+    ).toThrow(/weekly/);
+    expect(() =>
+      cleanPlan({ ...fresh(), rows: [slot(0, { start: "31:00" })] }),
+    ).toThrow();
+  });
+  it("distinguishes simultaneous labs from room, class, roster and faculty conflicts", () => {
+    const { slot, testPlan, refs, id } = scheduled();
+    const rooms = "C101 classroom 30\nLAB1 lab 25\nLAB2 lab 35";
+    expect(() => testPlan([slot(1), slot(2)])).toThrow(/Room conflict/);
+    expect(() => testPlan([slot(0), slot(1)])).toThrow(/Section/);
+    const labs = [slot(1), slot(2, { room: "LAB2" })];
+    expect(testPlan(labs, { rooms }).lessons).toHaveLength(2);
+    const other = refs.get(id + ".2")!;
+    other.section = "Other";
+    other.students.add("S1");
+    expect(() => testPlan(labs, { rooms })).toThrow(/student conflict/);
+    other.staff.set(week, "F2");
+    expect(() => testPlan(labs, { rooms })).toThrow(/Faculty conflict/);
+  });
+  it("uses calendar holidays and makeup days, and records cancelled hours separately", () => {
+    const { slot, state } = scheduled();
+    const w = "2026-11-02",
+      refs = duties(state, w);
+    const plan = { ...fresh(), rows: [slot(0, { date: w })] };
+    expect(() => evaluate(plan, w, refs)).toThrow(/holiday/);
+    plan.rows[0].kind = "Cancelled";
+    plan.rows[0].reason = "Holiday";
+    expect(evaluate(plan, w, refs).issues[0]).toMatch(/unplaced/);
+    plan.rows = [
+      slot(0, { date: "2026-11-07", kind: "Rescheduled", reason: "Makeup" }),
+    ];
+    expect(evaluate(plan, w, refs).lessons).toHaveLength(1);
+  });
+  it("generates bounded suggestions with full lab blocks and returns infeasible duties", () => {
+    const { generate, view, run } = scheduled();
+    const plan = generate();
+    const labs = plan.rows.filter((x) => x.room === "LAB1");
+    expect(labs).toHaveLength(2);
+    expect(
+      labs.map(
+        (x) =>
+          Date.parse(x.date + "T" + x.end + "Z") -
+          Date.parse(x.date + "T" + x.start + "Z"),
+      ),
+    ).toEqual([7200000, 7200000]);
+    expect(view(student).lessons).toHaveLength(0);
+    expect(view(hod).revision).toBe(0);
+    const partial = run(scheduler, "suggest", {
+      ...fresh(),
+      rooms: "C101 classroom 60",
+    })!;
+    expect(partial.issues).toHaveLength(2);
+    run(scheduler, "submit", partial.plan);
+    expect(() => run(hod, "publish")).toThrow(/acknowledge/);
+    run(hod, "return");
+    expect(view(student).published).toBe(0);
+    run(scheduler, "submit", partial.plan);
+    run(hod, "publish", undefined, { acceptShortfall: true });
+    expect(view(student).published).toBe(4);
+  });
+  it("excludes private draft information and reveals only assigned lab or section sessions", () => {
+    const { generate, run, view } = scheduled();
+    const plan = generate();
+    run(scheduler, "submit", plan);
+    expect(() => run(actor("hod", "scheduler"), "publish")).toThrow();
+    expect(() => run(scheduler, "save", plan)).toThrow();
+    expect(view(student).versions).toEqual([]);
+    run(hod, "publish");
+    expect(view(student).lessons).toHaveLength(4);
+    expect(view(student).lessons.map((x) => x.lab)).not.toContain("G2");
+    expect(view(actor("faculty", "F3")).lessons).toHaveLength(1);
+    expect(view(actor("faculty", "F4")).lessons).toHaveLength(0);
+    plan.rows[0].kind = "Cancelled";
+    plan.rows[0].reason = "Confidential explanation";
+    run(scheduler, "submit", plan);
+    expect(view(student).published).toBe(2);
+    run(hod, "publish", undefined, { acceptShortfall: true });
+    expect(view(student).lessons.some((x) => x.kind === "Cancelled")).toBe(
+      true,
+    );
+    expect(JSON.stringify(view(student))).not.toContain("Confidential");
+    expect(view(hod).versions[1].snapshot?.[0].kind).toBe("Regular");
+  });
+  it("revalidates before HOD publication and guards against double-booked substitutes", () => {
+    const { state, generate, run, id, view } = scheduled();
+    const plan = generate();
+    plan.rooms += "\nLAB2 lab 30";
+    const g1 = plan.rows.find((x) => x.duty === id + ".1")!;
+    const g2 = plan.rows.find((x) => x.duty === id + ".2")!;
+    Object.assign(g2, {
+      room: "LAB2",
+      date: g1.date,
+      start: g1.start,
+      end: g1.end,
+    });
+    run(scheduler, "submit", plan);
+    const cover = {
+      offer: id,
+      index: 1,
+      start: week,
+      end: "2026-10-11",
+      faculty: "F4",
+    };
+    state.courses!.covers.push(cover);
+    expect(() => run(hod, "publish")).toThrow(/changed/);
+    run(hod, "return");
+    run(scheduler, "submit", plan);
+    run(hod, "publish");
+    expect(view(actor("faculty", "F4")).lessons).toHaveLength(1);
+    state.courses!.covers[0].faculty = "F3";
+    expect(() => guardWeeks(state, now)).toThrow(/conflict/);
+  });
+  it("notifies only affected people once per week and never for draft changes", () => {
+    const { state, generate, run } = scheduled();
+    const plan = generate();
+    run(scheduler, "submit", plan);
+    expect(personalNotices(state, student)).toEqual([]);
+    run(hod, "publish");
+    expect(personalNotices(state, student)).toHaveLength(1);
+    expect(personalNotices(state, actor("faculty", "F4"))).toEqual([]);
+    expect(personalNotices(state, actor("faculty", "F1"))[0].week).toBe(week);
+    expect(personalNotices(state, actor("student", "S3"))).toEqual([]);
+    plan.rows[0].kind = "Cancelled";
+    plan.rows[0].reason = "Private";
+    run(scheduler, "submit", plan);
+    run(hod, "publish", undefined, { acceptShortfall: true });
+    expect(personalNotices(state, student)).toEqual([
+      { week, at: now, version: 4 },
+    ]);
+    expect(personalNotices(state, actor("student", "S2"))[0].version).toBe(2);
+  });
+  it("round-trips literal Excel plans and restricts planning downloads", async () => {
+    const { run, generate, view } = scheduled(),
+      plan = generate();
+    run(scheduler, "save", plan);
+    const buffer = await spreadsheet(view(scheduler), true);
+    expect(await importSlots(Buffer.from(buffer))).toEqual(plan.rows);
+    await expect(spreadsheet(view(student), true)).rejects.toThrow();
+  });
+});
