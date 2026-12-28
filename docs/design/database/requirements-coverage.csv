@@ -1,0 +1,70 @@
+﻿requirement_group,logical_domains_or_design_scope,entry_count,status
+AC,Cross-cutting acceptance gates,16,Logical design mapped; not implemented/tested
+ACT,Activity; Docs; Academic,24,Logical design mapped; not implemented/tested
+ALLOC,Academic; Schedule; Identity,14,Logical design mapped; not implemented/tested
+ASG,Learning; Assessment,35,Logical design mapped; not implemented/tested
+ATM,Attendance; Schedule,5,Logical design mapped; not implemented/tested
+ATT,Attendance; Academic; Reports; Automation,41,Logical design mapped; not implemented/tested
+AUD,Accreditation; Shared; Reports,20,Logical design mapped; not implemented/tested
+AUTH,Identity,10,Logical design mapped; not implemented/tested
+AUTO-A,Automation; Shared; underlying academic domains,10,Logical design mapped; not implemented/tested
+AUTO-B,Automation; Shared; Admin; Inventory; Docs,10,Logical design mapped; not implemented/tested
+AUTO-C,Automation; Identity; source domains,10,Logical design mapped; not implemented/tested
+AUTO-D,Automation; Reports; Accreditation,13,Logical design mapped; not implemented/tested
+BAK,Operations; all tables and file objects,16,Logical design mapped; not implemented/tested
+BUD,Budget,17,Logical design mapped; not implemented/tested
+CAL,Schedule; Admin,12,Logical design mapped; not implemented/tested
+CIRC,Admin; Automation,14,Logical design mapped; not implemented/tested
+D-ADMIN,Identity; Operations; Shared; Automation,8,Logical design mapped; not implemented/tested
+D-COM,Identity; Reports; scoped projections,18,Logical design mapped; not implemented/tested
+D-COORD,Reports; scoped domain projections,6,Logical design mapped; not implemented/tested
+D-FAC,Reports; scoped domain projections,11,Logical design mapped; not implemented/tested
+D-HOD,Reports; scoped domain projections,14,Logical design mapped; not implemented/tested
+D-LAB,Inventory; Schedule; Reports,6,Logical design mapped; not implemented/tested
+D-MENT,Support; Reports,8,Logical design mapped; not implemented/tested
+D-OFF,People; Docs; Reports,6,Logical design mapped; not implemented/tested
+D-STU,Reports; scoped domain projections,14,Logical design mapped; not implemented/tested
+DB,All domains; physical constraints and migrations,20,Logical design mapped; not implemented/tested
+DEV,Cross-cutting milestones and repository process,13,Logical design mapped; not implemented/tested
+DOC,Docs; Shared,25,Logical design mapped; not implemented/tested
+EXAM,Exam; Assessment; Academic,18,Logical design mapped; not implemented/tested
+FAC,People; Identity; Accreditation,23,Logical design mapped; not implemented/tested
+FDEV,Accreditation; People,18,Logical design mapped; not implemented/tested
+FLEAVE,Admin; Schedule; Shared,11,Logical design mapped; not implemented/tested
+GIT,Repository governance; no application table,7,Logical design mapped; not implemented/tested
+GOV,Identity; Academic; Shared,5,Logical design mapped; not implemented/tested
+GRV,Support; Survey; Shared,19,Logical design mapped; not implemented/tested
+IA,Assessment; Shared; OBE,46,Logical design mapped; not implemented/tested
+IAM,Identity; Shared,13,Logical design mapped; not implemented/tested
+IARP,Assessment; Exam; Reports,13,Logical design mapped; not implemented/tested
+INT,Automation; Shared; provider adapters,12,Logical design mapped; not implemented/tested
+INV,Inventory; Schedule; Budget,24,Logical design mapped; not implemented/tested
+LEARN,Learning; Survey,11,Logical design mapped; not implemented/tested
+LEAVE,Admin; Attendance; Shared,15,Logical design mapped; not implemented/tested
+MAT,Learning; Shared,22,Logical design mapped; not implemented/tested
+MEET,Admin,13,Logical design mapped; not implemented/tested
+MENT,Support; Identity; Attendance; Assessment,22,Logical design mapped; not implemented/tested
+NAAC,Accreditation; all approved source modules,20,Logical design mapped; not implemented/tested
+NBA,Accreditation; OBE; all approved source modules,23,Logical design mapped; not implemented/tested
+OBE,OBE; Assessment; Learning; Survey; Shared,49,Logical design mapped; not implemented/tested
+OFFLINE,Attendance; Schedule; Learning; protected client queue,15,Logical design mapped; not implemented/tested
+PAR,Identity; Automation; Reports,17,Logical design mapped; not implemented/tested
+PLACE,Placement; Academic,25,Logical design mapped; not implemented/tested
+PROJ,Project; Assessment; Learning,25,Logical design mapped; not implemented/tested
+REC,People; Identity; Academic; Shared,16,Logical design mapped; not implemented/tested
+REG,Academic,17,Logical design mapped; not implemented/tested
+RES,Cross-cutting domain invariants and approval,12,Logical design mapped; not implemented/tested
+ROOM,Schedule; Inventory,10,Logical design mapped; not implemented/tested
+RPT,Reports; Shared,28,Logical design mapped; not implemented/tested
+SAFE,Cross-cutting security and privacy; Shared; Identity,18,Logical design mapped; not implemented/tested
+SEC,Identity; Shared; cross-cutting RLS/column/access policies,44,Logical design mapped; not implemented/tested
+STU,People; Identity; Academic,37,Logical design mapped; not implemented/tested
+SUB,Academic; Learning; OBE,16,Logical design mapped; not implemented/tested
+SUBST,Schedule; Identity; Admin,10,Logical design mapped; not implemented/tested
+SYL,Learning; Schedule; OBE,19,Logical design mapped; not implemented/tested
+TASK,Admin; Shared; Automation,12,Logical design mapped; not implemented/tested
+TECH,Cross-cutting architecture and operations,33,Logical design mapped; not implemented/tested
+TEST,Cross-cutting acceptance/test design,22,Logical design mapped; not implemented/tested
+TT,Schedule; Academic,32,Logical design mapped; not implemented/tested
+UI,Identity preferences; cross-cutting UI design,21,Logical design mapped; not implemented/tested
+WORK,Schedule; Shared,15,Logical design mapped; not implemented/tested

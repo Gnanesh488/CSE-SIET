@@ -1,0 +1,228 @@
+﻿domain,table,scope,classification,candidate_unique_keys,column_count,design_notes
+Identity,institutions,ROOT,internal,code,6,Institution boundary; branding/locale configuration versioned separately
+Identity,departments,I,internal,"institution_id,code",6,Department boundary and first-year separate owner
+Identity,institution_settings,I,internal,"institution_id,version",7,"Versioned settings including language, branding and calendar defaults; no credential payload"
+Identity,people,I,restricted,none,6,Stable person identity; no duplicate per role
+Identity,person_private_profiles,I,restricted,person_id,10,Explicit fields and purpose grants; blood group optional; encrypted/protected sensitive fields
+Identity,identity_identifiers,I,restricted,"institution_id,kind,normalized_value",9,"USN, employee ID and admission number; preserve verified history and avoid reassignment ambiguity"
+Identity,accounts,I,restricted,person_id;auth_subject,9,No password hashes outside auth provider; one account/person; account inactive on departure
+Identity,department_memberships,D,restricted,"person_id,department_id,valid_from",9,Time-bounded membership; multiple departments only with explicit assignments
+Identity,roles,I,internal,"institution_id,code",7,Exactly eight approved human role templates; responsibilities via grants
+Identity,permissions,ROOT,internal,code,6,"Stable PERM IDs, deny-by-default; system-defined catalog"
+Identity,role_permissions,I,internal,"role_id,permission_id",7,Approved role action capability only
+Identity,role_grants,D,restricted,"account_id,role_id,valid_from,scope_key",12,"Institution-only roles use separate institution grants; scope_key identifies approved typed scope, never arbitrary client authorization"
+Identity,institution_grants,I,restricted,"account_id,role_id,valid_from",9,Institution operators; not academic access
+Identity,grant_scope_bindings,D,restricted,"grant_id,permission_id,scope_kind,scope_key",10,"Design-level polymorphic reference; physical design uses typed FK bridge per resource, no unconstrained string grants"
+Identity,parent_contacts,I,restricted,"person_id,contact_kind,normalized_contact",11,Verify parent/guardian/emergency contact; contact access protected
+Identity,communication_consents,I,restricted,"parent_contact_id,channel,purpose,version",11,Versioned permission and preference; recheck at delivery
+Identity,user_preferences,I,restricted,account_id,8,Preferences never change grants
+People,students,I,restricted,person_id,8,Student role not inseparable from department; own profile stable
+People,faculty,I,restricted,person_id,10,Separate professional profile; personnel data restricted
+People,faculty_qualifications,I,restricted,none,9,Qualifications with evidence and verification
+People,profile_change_requests,I,restricted,none,8,Sensitive values restricted; authorized review before official changes
+Academic,academic_years,I,internal,"institution_id,code",7,Date ordering; academic years independent of admission batch
+Academic,academic_terms,I,internal,"academic_year_id,term_code",8,Odd/even or configured term; dates within academic year
+Academic,regulations,I,internal,"institution_id,code",7,VTU scheme catalog; official code configurable
+Academic,regulation_versions,I,internal,"regulation_id,version",10,"Immutable approved version, source document and effective dates"
+Academic,academic_rule_sets,I,internal,"regulation_version_id,rule_type,version",8,Validated schema by formula type; no arbitrary executed code; source and rounding
+Academic,admission_batches,D,internal,"department_id,admission_year,program_code",8,Batch assigned verified scheme
+Academic,student_program_enrollments,D,restricted,"student_id,admission_batch_id,start_date",10,Historical home department/program association; transfer creates new enrollment and authorized handover
+Academic,semester_enrollments,D,restricted,"program_enrollment_id,academic_term_id,semester_number",9,1 through 8; eligibility validation; retain prior term
+Academic,sections,D,internal,"academic_term_id,semester_number,section_code",8,Term-specific section
+Academic,section_memberships,D,restricted,"semester_enrollment_id,section_id,valid_from",8,Non-overlapping effective membership for same semester
+Academic,lab_batches,D,internal,"section_id,batch_code",7,Assigned lab batch
+Academic,lab_batch_memberships,D,restricted,"lab_batch_id,semester_enrollment_id,valid_from",8,Effective dates and section consistency
+Academic,courses,D,internal,"regulation_version_id,course_code",18,Course catalog versioned by regulation; theory/lab/integrated; core/elective
+Academic,course_prerequisites,D,internal,"course_id,prerequisite_course_id",6,No self-reference or prerequisite cycles
+Academic,course_offerings,D,internal,"course_id,academic_term_id,offering_code",9,Actual course delivery; host department not always student home
+Academic,offering_sections,D,restricted,"course_offering_id,section_id",7,Explicit cross-department association where authorized
+Academic,course_enrollments,D,restricted,"course_offering_id,semester_enrollment_id,attempt_no",12,Host scoped academic relationship; elective/backlog and re-registration; no arbitrary home record access
+Academic,teaching_assignments,D,restricted,"course_offering_id,faculty_id,section_id,lab_batch_id,valid_from",12,Co-teachers; approved scoped role grants; effective dates; nullable-key uniqueness handled explicitly
+Academic,record_handovers,I,restricted,none,10,No duplicate person; explicitly authorized transfer history
+Schedule,rooms,I,internal,"institution_id,room_code",8,Shared rooms can be booked cross-department with authority
+Schedule,room_authorizations,D,internal,"room_id,department_id,valid_from",8,Explicit shared space scope
+Schedule,working_day_templates,D,internal,"academic_term_id,day_of_week,version",10,Configurable weekday/Saturday timings
+Schedule,periods,D,internal,"working_day_template_id,period_no",9,No overlap; lunch/break distinguish teaching period
+Schedule,calendar_events,D,internal,none,11,"Holidays, exams, events, milestones; institutionwide via authorized sharing"
+Schedule,timetable_versions,D,internal,"academic_term_id,version",10,Draft candidate then approved published effective version; preserve history
+Schedule,timetable_slots,D,internal,"timetable_version_id,slot_code",11,Validate conflicts and weekly course hours; lab consecutive periods
+Schedule,class_sessions,D,restricted,"timetable_slot_id,session_date,sequence_no",15,Actual class/lab/extra/remedial; cancelled not conducted; stable IDs including unscheduled sessions
+Schedule,session_instructors,D,restricted,"session_id,faculty_id,valid_from",10,Exact session permission; originals and substitutes retained
+Schedule,substitution_requests,D,restricted,none,11,Manual assignment; availability recommendations; no confidential leave content
+Schedule,faculty_availability,I,restricted,none,8,Scheduling metadata only; medical reason not propagated
+Schedule,room_reservations,I,internal,none,10,Atomic non-overlap for active accepted reservations; maintenance blocks
+Schedule,workload_records,D,restricted,"faculty_id,academic_term_id,period_start,kind,version",12,"Derived from teaching sessions and responsibilities, not manual duplicate workload"
+Attendance,attendance_sessions,D,restricted,class_session_id,11,One attendance recording unit per actual session; 24h edit max unless locked earlier
+Attendance,attendance_records,D,restricted,"attendance_session_id,course_enrollment_id",9,Actual present/absent; missing is distinct; enrollment valid at session
+Attendance,attendance_revisions,D,restricted,"attendance_record_id,revision_no",12,"Append-only, lock-aware and approved corrections"
+Attendance,attendance_adjustments,D,restricted,"attendance_record_id,revision_no",11,Separate actual and approved adjustment under verified rule; leave/OD not direct conversion
+Attendance,attendance_correction_requests,D,restricted,none,10,Student discrepancy or authorized correction; preserve original
+Attendance,attendance_summaries,D,restricted,"course_enrollment_id,calculation_run_id",12,"Derived snapshot, zero conducted yields unavailable percentage; predictions separate"
+Attendance,offline_sync_operations,D,restricted,"account_id,client_operation_id",12,Idempotency/lock validation; no unrestricted raw draft; conflicting operations reviewed
+Assessment,assessment_definitions,D,restricted,"course_offering_id,component_code,version",14,Versioned IA/quiz/assignment/lab/project components; numeric bounds
+Assessment,assessment_questions,D,restricted,"assessment_definition_id,question_code",9,Restricted draft question/answer key separate from published resources
+Assessment,mark_submissions,D,restricted,"assessment_definition_id,submission_version",12,Draft/submitted/verified/locked; 48h window overridden by lock
+Assessment,assessment_scores,D,restricted,"mark_submission_id,course_enrollment_id",10,Numeric marks only for scored status; null for absent/pending/exempted; bounded by definition
+Assessment,question_scores,D,restricted,"assessment_score_id,assessment_question_id",8,Question-to-CO evidence only where actually captured
+Assessment,mark_revisions,D,restricted,"assessment_score_id,revision_no",13,Append-only before/after values; access protected
+Assessment,mark_correction_requests,D,restricted,none,11,No direct locked overwrite
+Assessment,assessment_publications,D,restricted,"mark_submission_id,publication_no",10,Provisional student visibility separate from authorized parent publication
+Assessment,internal_mark_results,D,restricted,"course_enrollment_id,calculation_run_id",9,Verified formula/version/source lineage; incomplete data unavailable
+Exam,exam_events,D,internal,"academic_term_id,exam_code",9,Internal/university examination series
+Exam,exam_papers,D,restricted,"exam_event_id,course_offering_id,paper_code",12,Highly restricted paper/key scoped separately; publication state
+Exam,exam_seats,D,restricted,"exam_paper_id,course_enrollment_id;exam_paper_id,room_id,seat_label",8,Room capacity and seat uniqueness
+Exam,invigilation_assignments,D,restricted,"exam_paper_id,faculty_id,room_id",8,Scope and time conflict check
+Exam,exam_attendance,D,restricted,"exam_paper_id,course_enrollment_id",8,Assigned exam invigilator only
+Exam,university_result_imports,D,restricted,none,10,Manual or bulk authorized source and validation
+Exam,university_course_results,D,restricted,"course_enrollment_id,attempt_no,revision_no",15,Supplementary/revaluation immutable history; official grade source
+Exam,semester_results,D,restricted,"semester_enrollment_id,calculation_run_id",10,Versioned grades and credit rules; backlog derivable from attempts
+Learning,syllabus_modules,D,internal,"course_id,module_no",8,Scheme syllabus hierarchy
+Learning,syllabus_topics,D,internal,"syllabus_module_id,topic_no",8,Topic-level completion with CO mappings
+Learning,lesson_plan_versions,D,restricted,"teaching_assignment_id,version",8,"Faculty plans, approved revisions"
+Learning,lesson_plan_items,D,restricted,"lesson_plan_version_id,syllabus_topic_id",8,Per-topic plan
+Learning,teaching_diary_entries,D,restricted,"class_session_id,faculty_id",9,Daily diary tied to session; no duplicated attendance
+Learning,diary_topic_coverage,D,restricted,"diary_entry_id,syllabus_topic_id",8,Validate covered hours and topic; progress derived
+Learning,assignments,D,restricted,"course_offering_id,assignment_code",15,Individual/group; online/physical; block late submissions; reuse provenance
+Learning,assignment_attachments,D,restricted,"assignment_id,file_id",6,Versioned authorized files
+Learning,assignment_groups,D,restricted,"assignment_id,group_code",7,Approved team scope
+Learning,assignment_group_members,D,restricted,"assignment_group_id,course_enrollment_id",6,No duplicate active group per assignment
+Learning,assignment_submissions,D,restricted,"assignment_id,submitter_key,revision_no",14,Exactly one individual/group owner; submitter_key derived; physical late status not acceptance
+Learning,submission_files,D,restricted,"submission_id,file_id",6,Attachments restricted to team/evaluator
+Learning,assignment_rubric_items,D,restricted,"assignment_id,item_no",8,Sum constrained to maximum
+Learning,assignment_evaluations,D,restricted,"submission_id,course_enrollment_id,revision_no",13,Individual scores even group submission; feed IA by authorized published evaluation
+Learning,rubric_scores,D,restricted,"evaluation_id,rubric_item_id",8,Rubric bounds
+Learning,similarity_reviews,D,restricted,none,11,"Exactly one source; human review, not automated guilt; protect matching content"
+Learning,learning_resources,D,internal,none,10,Published scoped faculty materials
+Learning,resource_versions,D,restricted,"resource_id,version",10,"File or external link, preview only authorized version; copyright"
+Learning,quizzes,D,restricted,"course_offering_id,quiz_code,version",12,Approved quiz versions and objective scoring
+Learning,quiz_questions,D,restricted,"quiz_id,question_no",10,"Answer key protected, separate projection before release"
+Learning,quiz_attempts,D,restricted,"quiz_id,course_enrollment_id,attempt_no",10,"Student own attempts, validated time"
+Learning,quiz_responses,D,restricted,"quiz_attempt_id,quiz_question_id",8,Objective evaluation source
+Learning,discussion_threads,D,restricted,none,9,Subject discussions and doubts
+Learning,discussion_posts,D,restricted,none,9,Moderation and scope
+Learning,lab_experiments,D,internal,"course_offering_id,experiment_no",9,Lab instructions and assessment mapping
+Learning,lab_record_submissions,D,restricted,"lab_experiment_id,course_enrollment_id,revision_no",11,Digital laboratory submissions and evaluated records
+Support,mentor_assignments,D,restricted,"student_id,faculty_id,valid_from",10,One primary active mentor unless approved exception; scoped roster
+Support,mentor_meetings,D,restricted,none,9,"Appointment schedule and shareable academic note, no counselling detail"
+Support,counselling_cases,D,confidential,none,8,Case-level authorization only
+Support,counselling_notes,D,confidential,"counselling_case_id,revision_no",9,"No parent reports, offline, unrestricted admins; restrictive field/storage protection"
+Support,improvement_plans,D,restricted,none,10,Academic action plan; separate confidential notes
+Support,improvement_followups,D,restricted,none,8,Authorized progress tracking
+Support,grievances,D,confidential,tracking_public_id,13,Anonymous rows have no direct submitter reference; isolate identifying metadata; independent review
+Support,grievance_assignments,D,confidential,"grievance_id,reviewer_id,valid_from",8,Case-specific reviewer; avoid conflicted party
+Support,grievance_updates,D,confidential,none,10,"Escalation, resolution, reopening; no anonymous re-identification"
+Survey,surveys,D,restricted,"survey_code,version",12,Course/faculty/department/program/alumni/employer/event surveys; anonymity controlled
+Survey,survey_questions,D,restricted,"survey_id,question_no",9,Configurable validated ratings
+Survey,survey_audiences,D,restricted,"survey_id,audience_kind,audience_key",7,Typed validated target scope; no arbitrary cross-tenant filters
+Survey,survey_responses,D,restricted,none,8,Anonymous survey stores no respondent ID; separate eligibility/deduplication token design
+Survey,survey_answers,D,restricted,"response_id,question_id",7,Validated question type; analysis privacy threshold
+Project,projects,D,restricted,"academic_term_id,project_code",15,"Team proposal, guide, reviews, archive"
+Project,project_members,D,restricted,"project_id,student_id",8,Student team creation and approval; eligible members
+Project,project_guides,D,restricted,"project_id,faculty_id,valid_from",8,Guide scoped grants
+Project,project_milestones,D,restricted,"project_id,milestone_no",9,Milestone tracking
+Project,project_progress_updates,D,restricted,none,9,Periodic work/evidence
+Project,project_reviews,D,restricted,"project_id,review_no",9,Review schedule and rubric integration
+Project,review_panel_members,D,restricted,"project_review_id,faculty_id",7,Reviewer assignment
+Project,project_review_scores,D,restricted,"project_review_id,project_member_id,reviewer_id,revision_no",12,"Separate reviewer scores, audited final IA integration"
+Placement,student_placement_profiles,D,restricted,student_id,9,Verified profile and access-limited resume
+Placement,companies,I,internal,"institution_id,company_code",6,Company master; protect contact details
+Placement,opportunities,D,internal,opportunity_code,12,"Placement/internship notices, verified criteria, not automatic high-impact rejection"
+Placement,opportunity_registrations,D,restricted,"opportunity_id,student_id",9,Individual application; record approved eligibility
+Placement,recruitment_rounds,D,restricted,"opportunity_id,round_no",8,Rounds and drive schedule
+Placement,recruitment_results,D,restricted,"registration_id,round_id,revision_no",9,Recruitment status history
+Placement,job_offers,D,restricted,"registration_id,offer_code",9,Multiple offers; protect compensation/details
+Placement,internships,D,restricted,none,13,"Internship approval, duration and certificate"
+Placement,internship_updates,D,restricted,none,10,"Progress, evaluations"
+Placement,student_progression,D,restricted,none,10,Higher education and entrepreneurship records
+Activity,student_achievements,D,restricted,none,11,"Technical/nontechnical, hackathons, sports, research, patents, certification; portfolio derived"
+Activity,clubs,D,internal,club_code,9,Student club management
+Activity,club_memberships,D,restricted,"club_id,student_id,valid_from",9,Student membership registration
+Activity,events,D,internal,event_code,12,"Workshops, seminars, exhibitions and activities"
+Activity,event_registrations,D,restricted,"event_id,participant_id",8,Eligibility and capacity
+Activity,event_attendance,D,restricted,event_registration_id,7,Event attendance; certificate eligibility
+Activity,event_evidence,D,restricted,"event_id,file_id",7,"Photos, reports, evidence permissions"
+Activity,activity_point_entries,D,restricted,"student_id,source_key,revision_no",13,Only verified activity and rule version; immutable revision
+Admin,leave_categories,D,internal,"code,version",11,Student/faculty leave types and permitted limits; institutional policy pending
+Admin,leave_requests,D,restricted,none,11,Leave/OD context; no automatic attendance adjustment
+Admin,leave_attachments,D,confidential,"leave_request_id,file_id",7,Medical documentation separate and restricted
+Admin,leave_balance_entries,D,restricted,"person_id,category_id,source_key",9,Ledger; authorized policy limits and rollback
+Admin,meetings,D,restricted,meeting_code,10,Meeting schedule/agenda/invitations
+Admin,meeting_participants,D,restricted,"meeting_id,person_id",8,"Attendance, invite roster"
+Admin,meeting_minutes,D,restricted,"meeting_id,version",10,"Approved versions, PDF export"
+Admin,circulars,D,internal,"academic_term_id,circular_no",13,Numbering and audience publication
+Admin,circular_audiences,D,internal,"circular_id,audience_kind,audience_key",7,Typed audience links; institution-level authorized publishing separately
+Admin,circular_attachments,D,restricted,"circular_id,file_id",6,Scoped attachments
+Admin,circular_acknowledgements,D,restricted,"circular_id,account_id",7,Self acknowledgement; no read receipt for others unless authorized
+Admin,department_tasks,D,restricted,task_code,14,Recurring department tasks and meeting action items
+Admin,task_assignees,D,restricted,"task_id,account_id",8,Individual/group assignments
+Admin,task_updates,D,restricted,none,9,"Completion evidence, review, reassignment history"
+Inventory,lab_facilities,D,internal,room_id,8,Lab master and room mapping
+Inventory,inventory_assets,D,restricted,"department_id,asset_tag",13,"Computers, equipment, hardware; unique asset tag"
+Inventory,software_licenses,D,confidential,"department_id,license_code",9,Do not expose activation secrets in public source; protected secret reference
+Inventory,asset_movements,D,restricted,"asset_id,movement_no",12,Issue/return/transfer/disposal history
+Inventory,maintenance_requests,D,restricted,none,11,Maintenance and fault tracking
+Inventory,consumable_items,D,restricted,item_code,9,Inventory thresholds and stock derived from ledger
+Inventory,stock_movements,D,restricted,"consumable_id,source_operation_id",10,"Atomic ledger, no negative balance unless approved policy permits"
+Inventory,inventory_verifications,D,restricted,"lab_id,verification_date",9,Physical stock verification and reconciliation
+Inventory,inventory_verification_items,D,restricted,"verification_id,asset_id",9,Asset-level verification
+Budget,financial_years,I,internal,"institution_id,code",7,Separate academic and financial year
+Budget,budget_allocations,D,confidential,"financial_year_id,category,version",11,Department budget; no accounting/payroll; amount nonnegative
+Budget,vendors,D,confidential,vendor_code,8,Protected procurement data
+Budget,purchase_requests,D,confidential,request_no,11,Institutional delegated limit; no payment execution
+Budget,purchase_documents,D,confidential,none,10,Quote/order/invoice evidence
+Budget,department_expenses,D,confidential,expense_no,14,Budget utilization via approved expense rows; no financial account identifiers
+Docs,document_categories,D,internal,category_code,8,Versioned folder/classification strategy
+Docs,documents,D,restricted,"category_id,document_no",10,Official repository and permissions
+Docs,document_versions,D,restricted,"document_id,version",9,Immutable version; secure preview/download
+Docs,document_templates,D,restricted,"template_code,version",12,"Authorized templates, logo, letterhead; category-specific issuance"
+Docs,signature_authorizations,D,confidential,none,9,Protected seal/signature reference; not downloadable raw signature
+Docs,certificate_requests,D,restricted,request_no,10,Bonafide/recommendation/internship/participation/achievement
+Docs,issued_certificates,D,restricted,certificate_no;verification_id,14,"Automatic only authorized category; unique ID + QR, minimal public verification"
+Docs,certificate_revocations,D,restricted,"certificate_id,revision_no",10,Irreversible historical record; status verification minimal
+OBE,program_outcome_versions,D,internal,"admission_batch_id,outcome_code,version",11,"Vision/mission, PEO/PO/PSO definitions; batch/program versioning"
+OBE,course_outcome_versions,D,internal,"course_id,co_code,version",11,Course-specific CO definitions
+OBE,co_program_mappings,D,restricted,"course_outcome_id,program_outcome_id,version",10,CO-PO/PSO mapping; verified scale
+OBE,peo_po_mappings,D,restricted,"peo_id,po_id,version",9,PEO-PO only; enforce outcome kinds
+OBE,topic_outcome_mappings,D,internal,"syllabus_topic_id,course_outcome_id",6,Syllabus topic CO
+OBE,assessment_outcome_mappings,D,restricted,"source_key,course_outcome_id,version",13,Exactly one typed assessment source; assignment/project via assessment definition
+OBE,survey_outcome_mappings,D,restricted,"survey_question_id,program_outcome_id",7,Direct/indirect analysis mapping
+OBE,attainment_config_versions,D,restricted,"regulation_version_id,program_code,version",13,"Verified methodology, weights sum defined scale, no invented values"
+OBE,attainment_runs,D,restricted,calculation_run_id,9,Data lineage and approval/lock
+OBE,student_co_results,D,restricted,"attainment_run_id,course_enrollment_id,course_outcome_id",9,Per student evidence; missing distinct from zero
+OBE,outcome_attainment_results,D,restricted,"attainment_run_id,outcome_key",13,Exactly one typed outcome; provenance; incomplete evidence warning
+OBE,improvement_actions,D,restricted,none,11,Continuous improvement/action taken
+Accreditation,accreditation_frameworks,I,internal,"framework_code,version",9,NBA/NAAC versioned templates; NAAC departmental contribution only
+Accreditation,accreditation_criteria,I,internal,"framework_id,criterion_code",8,"Criteria/subcriteria and metrics, no fabricated formula"
+Accreditation,criterion_assignments,D,restricted,"criterion_id,academic_year_id,account_id",8,Coordinator exact criterion scope
+Accreditation,accreditation_evidence,D,restricted,none,10,Authorized source or manual upload; verification and missing evidence
+Accreditation,criterion_metric_results,D,restricted,"criterion_id,academic_year_id,revision_no",10,"Derived statistics and provenance, configurable criteria"
+Accreditation,faculty_achievements,D,restricted,none,12,"Publications, patents, grants/projects, FDP, training, awards, consultancy, industry interaction, memberships"
+Accreditation,course_files,D,restricted,"course_offering_id,version",10,Automatic course file compilation and faculty customization
+Accreditation,course_file_checklist,D,restricted,"course_file_id,item_code",9,Missing evidence flagged
+Accreditation,academic_audits,D,restricted,audit_code,10,Internal/external academic audit
+Accreditation,audit_findings,D,restricted,"audit_id,finding_no",12,Action taken and history
+Shared,files,I,restricted,storage_object_id,15,"No secret URLs; private/quarantine objects, authorized links, distinct file classification"
+Shared,file_grants,D,restricted,"file_id,account_id,purpose,valid_from",10,"Explicit purpose access, not generic file sharing; domain entitlement also required"
+Shared,approval_workflow_versions,D,restricted,"workflow_code,version",10,Configurable hierarchy and delegation; version referenced by request
+Shared,approval_requests,D,restricted,request_key,11,Physical typed target links or controlled resource registry; no unconstrained generic FK
+Shared,approval_steps,D,restricted,"approval_request_id,step_no",10,Validate grant and delegation
+Shared,approval_decisions,D,restricted,"approval_step_id,decision_no",10,Append-only; distinct approver for sensitive changes
+Shared,import_batches,D,restricted,idempotency_key,11,"Preview, explicit apply, rollback/reconciliation"
+Shared,import_row_results,D,restricted,"import_batch_id,row_no",10,Restrict row-level data; no sensitive logs
+Shared,calculation_runs,D,restricted,"calculation_key,revision_no",12,"Versioned rule and source lineage, immutable generated result; missing inputs flagged"
+Shared,audit_events,I,restricted,event_id,12,Append-only tamper-evidence; before/after sensitive values in restricted domain revision tables
+Shared,confidential_access_events,D,confidential,event_id,11,Log access decision without note/body; restricted auditing
+Shared,number_sequences,D,internal,"sequence_kind,period_key",7,Atomic allocation for circulars/certificates/documents; unique constraint
+Reports,report_templates,D,restricted,"template_code,version",10,Whitelisted columns/filters not arbitrary SQL; institution-specific formatting
+Reports,report_requests,D,restricted,request_key,11,"Scoped report requester, current permission at generation"
+Reports,report_manifests,D,restricted,"report_request_id,revision_no",12,"Immutable source/template versions, access on download, historical regeneration"
+Reports,report_schedules,D,restricted,schedule_code,11,Scheduled authorization and duplicate prevention
+Reports,report_recipients,D,restricted,"report_schedule_id,account_id",7,Reauthorize on distribution and download
+Automation,domain_outbox,D,restricted,event_key,11,Same transaction as committed change; minimal reference payload
+Automation,background_jobs,D,restricted,deduplication_key,13,"Scoped actor; lease, bounded retry, terminal failures; no arbitrary script"
+Automation,job_attempts,D,restricted,"job_id,attempt_no",10,Retry and failure tracking; no sensitive payload
+Automation,notifications,D,restricted,deduplication_key,14,Exactly one approved recipient type; verified consent and publication at send
+Automation,notification_deliveries,D,restricted,"notification_id,attempt_no",10,Provider status and deduplication; redact message content/logs
+Automation,integration_settings,I,confidential,"integration_kind,environment",8,Secret-manager references only; authorized connector owner; production delivery disabled during development
+Operations,backup_manifests,I,restricted,backup_key,11,Encrypted DB/object backups; no raw backup content or credentials
+Operations,restore_tests,I,restricted,none,9,"Controlled restore drill, retention and reconciliation"

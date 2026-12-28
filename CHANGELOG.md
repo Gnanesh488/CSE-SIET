@@ -1,5 +1,12 @@
 # Changelog
 
+## Logical database design baseline 1.2 — 2026-12-28
+
+- Added proposed logical database design, ER diagrams, table/column dictionary and FK relationship register.
+- Mapped 69 requirement groups to logical domains or cross-cutting design.
+- Structurally checked 227 candidate tables, 2,202 columns and 889 foreign-key edges.
+- No physical SQL migrations, RLS or application code created or tested.
+
 ## Repository policy revision — 2026-12-28
 
 - User approved public GitHub repository instead of private visibility. All other confidentiality and secret-handling requirements remain unchanged.
