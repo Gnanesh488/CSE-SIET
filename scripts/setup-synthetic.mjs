@@ -23,18 +23,33 @@ const roles = [
   "admin",
   "office",
   "lab",
+  "firstyear",
+  ...(process.argv.includes("--test-reviewer") ? ["reviewer"] : []),
 ];
 const credentials = [];
-const accounts = roles.map((role) => {
-  const identifier = `DEMO-${role.toUpperCase()}`;
+const accounts = roles.map((alias) => {
+  const role = alias === "reviewer" ? "hod" : alias;
+  const identifier = `DEMO-${alias.toUpperCase()}`;
   const password = randomBytes(18).toString("base64url");
   const salt = randomBytes(16).toString("hex");
   const grants = [
     {
       id: randomUUID(),
-      role,
-      scope: role === "office" ? "records:prepare" : undefined,
-      department: role === "admin" ? null : department,
+      role: role === "firstyear" ? "office" : role,
+      scope:
+        role === "firstyear"
+          ? "handover:send"
+          : role === "coordinator"
+            ? "academics:prepare"
+            : role === "office"
+              ? "records:prepare"
+              : undefined,
+      department:
+        role === "firstyear"
+          ? { id: "synthetic-first-year", code: "FY", name: "First year" }
+          : role === "admin"
+            ? null
+            : department,
     },
   ];
   if (role === "faculty")
@@ -73,6 +88,6 @@ console.log(
 );
 for (const { identifier, password, totp } of credentials) {
   console.log(`${identifier}: ${password}`);
-  if (["DEMO-HOD", "DEMO-ADMIN"].includes(identifier))
+  if (["DEMO-HOD", "DEMO-ADMIN", "DEMO-REVIEWER"].includes(identifier))
     console.log(`Authenticator setup key for ${identifier}: ${totp}`);
 }

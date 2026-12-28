@@ -23,7 +23,7 @@ export const fields: Record<Kind, Field[]> = {
     field("year", "Admission year"),
     field("batch", "Batch"),
     field("scheme", "VTU scheme"),
-    field("semester", "Semester", ["1", "2", "3", "4", "5", "6", "7", "8"]),
+    field("semester", "Semester", ["3", "4", "5", "6", "7", "8"]),
     field("section", "Section"),
     field("entry", "Admission type", ["regular", "lateral", "transfer"]),
     field("status", "Admission status", [
@@ -93,6 +93,7 @@ export type Person = {
   contact?: Fields;
   photo?: string;
   linked?: boolean;
+  assignment?: string;
 };
 export type Batch = {
   id: string;

@@ -25,6 +25,12 @@ describe("initial identity migration (isolated PGlite)", () => {
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612280004_academic_versions.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -53,7 +59,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(19);
+    expect(r.rows).toHaveLength(23);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -151,6 +157,44 @@ describe("initial identity migration (isolated PGlite)", () => {
     ).rejects.toThrow(/check constraint/);
     await expect(
       db.exec("DELETE FROM app_private.record_revisions"),
+    ).rejects.toThrow(/append-only/);
+  });
+
+  it("protects academic decisions, typed approvals and immutable calendars", async () => {
+    const ids = (
+      await db.query<{ id: string }>(
+        `WITH new_people AS (INSERT INTO app_private.people(institution_id,full_name,status) VALUES ($1,'Practice A','active'),($1,'Practice B','active') RETURNING id)
+ INSERT INTO app_private.accounts(institution_id,person_id,auth_subject,status,first_login_required) SELECT $1,id,gen_random_uuid(),'active',false FROM new_people RETURNING id`,
+        [i1],
+      )
+    ).rows;
+    const a = ids[0].id,
+      b = ids[1].id;
+    const insert = `INSERT INTO app_private.academic_proposals(institution_id,department_id,source_department_id,kind,code,version,proposed_by,payload) VALUES ($1,$2,$2,'year','TEST',1,$3,'{"test":true}') RETURNING id`;
+    const year = (await db.query<{ id: string }>(insert, [i1, d1, a])).rows[0]
+      .id;
+    await expect(db.query(insert, [i1, d1, a])).rejects.toThrow(/unique/);
+    const approve = `INSERT INTO app_private.academic_decisions(institution_id,department_id,kind,proposal_id,proposed_by,reviewed_by,approved,reason) VALUES($1,$2,'year',$3,$4,$5,true,'Test review')`;
+    await expect(db.query(approve, [i1, d1, year, a, a])).rejects.toThrow(
+      /check constraint/,
+    );
+    await expect(db.query(approve, [i1, d1, year, b, a])).rejects.toThrow(
+      /foreign key/,
+    );
+    await db.query(approve, [i1, d1, year, a, b]);
+    const publish = `INSERT INTO app_private.academic_year_versions(institution_id,department_id,proposal_id,starts_on,ends_on,odd_start,odd_end,even_start,even_end)
+ VALUES ($1,$2,$3,'2026-08-01','2027-06-01','2026-08-01','2026-12-20',$4,'2027-05-20')`;
+    await expect(
+      db.query(publish, [i1, d1, year, "2026-12-18"]),
+    ).rejects.toThrow(/check constraint/);
+    await db.query(publish, [i1, d1, year, "2027-01-10"]);
+    await expect(
+      db.exec("DELETE FROM app_private.academic_decisions"),
+    ).rejects.toThrow(/append-only/);
+    await expect(
+      db.exec(
+        "UPDATE app_private.academic_year_versions SET ends_on='2027-07-10'",
+      ),
     ).rejects.toThrow(/append-only/);
   });
 });

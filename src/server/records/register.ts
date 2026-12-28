@@ -187,13 +187,17 @@ function eligible(p: Stored) {
     p.data.status,
   );
 }
+// Never expose or mutate pre-upgrade first-year rows in the departmental register.
+function departmental(p: Stored) {
+  return !p.archived && (p.kind === "faculty" || Number(p.data.semester) >= 3);
+}
 function undoable(state: Register, b: Batch) {
   const people = state.people.filter((p) => p.batchId === b.id);
   return (
     !b.rolledBack &&
     people.length === b.count &&
     people.every(
-      (p) => !p.archived && p.revision === 1 && !p.pending && !p.owner,
+      (p) => departmental(p) && p.revision === 1 && !p.pending && !p.owner,
     )
   );
 }
@@ -203,7 +207,7 @@ export function project(state: Register, actor: Actor): View {
   const people = state.people
     .filter(
       (p) =>
-        !p.archived &&
+        departmental(p) &&
         (mode !== "own" ||
           (p.owner === actor.account.id && p.kind === actor.active.role)),
     )
@@ -340,7 +344,7 @@ export function mutate(
     batch.rolledBack = now;
     return;
   }
-  const p = state.people.find((p) => p.id === body.id && !p.archived);
+  const p = state.people.find((p) => p.id === body.id && departmental(p));
   requireThat(
     p &&
       (mode !== "own" ||

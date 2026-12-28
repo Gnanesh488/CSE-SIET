@@ -1,0 +1,26 @@
+# P1.4 · Academic structure
+
+This preview uses synthetic records in a single local development process. It targets the CSE department and a separate first-year office. All example dates, marks and thresholds are fictional. Do not enter institutional data or treat examples as VTU requirements.
+
+## Try a complete handover
+
+Start a fresh local checkout using the [README](../../README.md). Use separate browser profiles for each account. Keep the generated passwords and authenticator keys private.
+
+1. Sign in as DEMO-COORDINATOR. Open **Academic structure**, select **Academic year**, then **New proposal** and **Fill example**. Change dates if desired and submit. An academic year includes both terms. Select the working week and enter exceptions one per line. Open the submitted year to check teaching day totals and individual dates.
+2. Sign in as DEMO-HOD with the generated authenticator setup. Refresh the academic list, select the pending proposal and check the details. Enter a reason and approve or reject. A requester cannot decide their own proposal, including after switching roles.
+3. Repeat the proposal and approval steps for **VTU scheme**. The example TEST-24 includes separate theory, laboratory and integrated rules. Check the assessment counts, mark limits, grade bands, rounding, credit basis and progression conditions. A weighted pattern must total 100%. The example grade scale supports 0–10 points.
+4. As the coordinator, prepare an **Admission batch** from the example and select the approved TEST-24 version. Have the HOD approve it. TEST-2024 covers sections A and B. The batch stores the exact version ID. Approving a later scheme version leaves the existing assignment intact.
+5. As DEMO-FIRSTYEAR, open **First-year handovers**. Use the example to submit a fictional transfer with the release reference. The first-year office sees its own submissions only. The HOD must verify the reference and eligibility separately. Approval requires a matching active batch, admission year, scheme, section, semester 3 target and unused identifiers. It creates one semester 3 record and records the decision atomically. A rejection leaves the directory unchanged. Link accounts separately as described in [P1.3](p1-records.md).
+6. Sign in as a student to inspect approved calendars, schemes and assignments. Proposals awaiting review, handovers and decision notes are excluded. Return to the coordinator account and use **Prepare revision** on a decided proposal. Keep the code and use a later effective date for a new batch or scheme edition. Open the new proposal to compare it with its last approved version.
+
+## Operational boundaries
+
+- The workspace route is /app/academics. GET and POST use /api/v1/academics. Writes recheck the live account, department, active scope, origin, CSRF token and catalogue revision. Refresh after another person saves a change. The editor submits complete proposals. It does not save unfinished forms.
+- HOD and Super Admin accounts can propose non-personal academic settings. CSE coordinator and office roles require the exact scope academics:prepare to propose. Only an independent CSE HOD decides proposals in this preview. The separate first-year office needs handover:send. No Super Admin or ordinary departmental access to individual transfer submissions is implied.
+- Year versions retain the previous calendar. Scheme and batch dates are inclusive in India time. The latest applicable assignment determines the version shown in the register. Earlier assignments stay in the catalogue. Current student records are checked when a batch is approved. CSV, Excel, individual edits and change approvals recheck applicable rules. Previously assigned students cannot move to an unknown batch. New records for unconfigured cohorts remain visibly unmatched to support staged imports.
+- CSE entry and imports cover semesters 3–8. Older semester 1–2 rows are retained privately and excluded from the CSE directory. This release captures the authorized handover fields only. The complete first-year registry, prior transcripts, exception handling for legacy duplicates and external authorization verification remain pending.
+- The earlier synthetic identity file is preserved. New fixtures include the scoped coordinator and first-year user. For a full walkthrough use a separate clean checkout so existing users and records are untouched. Existing grants do not automatically gain a scope. The records and academic endpoints remain disabled in hosted and production modes.
+- Four private tables in migration 004 protect submissions, independent decisions, calendars and batch links. Tests apply the migrations in isolated PGlite. Hosted persistence and end-to-end database policies remain outstanding.
+- Configuration does not issue official results or eligibility decisions. Subject-specific overrides, verified credit and backlog totals, calculation engines and official SIET/VTU source validation are dependencies for subsequent modules.
+
+Run `npm run check` for lint, types, tests and build. In a disposable checkout with dependencies installed, run `npx playwright install chromium` and `npm run test:identity`. The test runner adds a second synthetic reviewer for isolated authenticator use and cleans up its private test data.

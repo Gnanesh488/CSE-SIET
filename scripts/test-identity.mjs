@@ -5,9 +5,13 @@ if (existsSync("data/private") || existsSync(".env.local")) {
   throw new Error("Use a clean disposable checkout for this test.");
 }
 const node = process.execPath;
-const setup = spawnSync(node, ["scripts/setup-synthetic.mjs"], {
-  encoding: "utf8",
-});
+const setup = spawnSync(
+  node,
+  ["scripts/setup-synthetic.mjs", "--test-reviewer"],
+  {
+    encoding: "utf8",
+  },
+);
 if (setup.status !== 0)
   throw new Error("Unable to create disposable test fixtures.");
 try {
@@ -30,7 +34,13 @@ try {
         SIET_TEST_ADMIN_TOTP: extract("Authenticator setup key for DEMO-ADMIN"),
         SIET_TEST_ADMIN_PASSWORD: extract("DEMO-ADMIN"),
         SIET_TEST_HOD_PASSWORD: extract("DEMO-HOD"),
+        SIET_TEST_REVIEWER_PASSWORD: extract("DEMO-REVIEWER"),
+        SIET_TEST_REVIEWER_TOTP: extract(
+          "Authenticator setup key for DEMO-REVIEWER",
+        ),
         SIET_TEST_HOD_TOTP: extract("Authenticator setup key for DEMO-HOD"),
+        SIET_TEST_COORDINATOR_PASSWORD: extract("DEMO-COORDINATOR"),
+        SIET_TEST_FIRSTYEAR_PASSWORD: extract("DEMO-FIRSTYEAR"),
         SIET_TEST_OFFICE_PASSWORD: extract("DEMO-OFFICE"),
         SIET_TEST_STUDENT_PASSWORD: extract("DEMO-STUDENT"),
         SIET_TEST_FACULTY_PASSWORD: extract("DEMO-FACULTY"),

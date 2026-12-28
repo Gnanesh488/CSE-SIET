@@ -680,6 +680,9 @@ export default function Records({
                     )}
                 </div>
                 <Details kind={kind} data={person.data} />
+                {person.assignment && (
+                  <p className="muted">Regulation · {person.assignment}</p>
+                )}
                 {review &&
                   !person.linked &&
                   !pending &&

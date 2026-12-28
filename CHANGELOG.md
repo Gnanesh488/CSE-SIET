@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.4 — 2026-12-28
+
+- Added academic calendars, teaching-day counts and versioned scheme settings for synthetic data.
+- Added independent review, version comparisons, dated batch assignments and student record checks.
+- Separated first-year handover submissions from CSE directory access.
+- Added migration 004 and tests for permissions, input validation, academic history and transfers. See the [academic walkthrough](docs/implementation/p1-academics.md).
+
 ## 2.0.0-dev.3 — 2026-12-28
 
 - Added a searchable student and faculty directory, account linking, private profile updates and thumbnail uploads for synthetic users.

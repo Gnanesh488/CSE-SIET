@@ -1,3 +1,11 @@
+import { academicAccess, type Catalogue } from "@/shared/academics";
+import {
+  showCatalogue,
+  changeCatalogue,
+  checkPreview,
+  annotate,
+  checkRecordWrites,
+} from "../academics/catalogue";
 import {
   empty,
   kindOf,
@@ -95,8 +103,14 @@ export class SyntheticStore {
     audit: Audit[] = [],
     private provider?: Provider,
     register?: Register,
+    academics?: Catalogue,
   ) {
-    this.state = { accounts: structuredClone(accounts), audit, register };
+    this.state = {
+      accounts: structuredClone(accounts),
+      audit,
+      register,
+      academics,
+    };
   }
   get external() {
     return !!this.provider;
@@ -245,10 +259,31 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  academicView(token: string | undefined) {
+    const actor = this.find(token);
+    if (!actor || this.provider || !academicAccess(actor.active)) return null;
+    return showCatalogue(this.state, actor, this.clock());
+  }
+  changeAcademics(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    changeCatalogue(next, actor, body, this.clock());
+    this.commit(next);
+    return this.academicView(token);
+  }
   records(token: string | undefined) {
     const actor = this.find(token);
     if (!actor || this.provider || !access(actor.active)) return null;
-    return project(this.state.register ?? empty(), actor);
+    return annotate(
+      project(this.state.register ?? empty(), actor),
+      this.state,
+      this.clock(),
+    );
   }
   preview(token: string | undefined, csrf: string, kind: Kind, raw: unknown) {
     const actor = this.find(token);
@@ -259,6 +294,7 @@ export class SyntheticStore {
         access(actor.active) === "review",
     );
     const report = reviewRows(this.state.register ?? empty(), kind, raw);
+    if (kind === "student") checkPreview(report, this.state, this.clock());
     const now = this.clock();
     for (const [ticket, preview] of this.previews)
       if (preview.key === actor.key || preview.expires <= now)
@@ -304,6 +340,7 @@ export class SyntheticStore {
       );
     }
     mutate(next.register, next.accounts, actor, body, now, preview?.rows);
+    checkRecordWrites(this.state, next, now);
     const disabled = next.accounts.filter(
       (a, i) => a.disabled && !this.state.accounts[i].disabled,
     );

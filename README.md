@@ -2,9 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.3 · P1.3 student and faculty records**
+**2.0.0-dev.4 · P1.4 academic structure and regulations**
 
-Use local synthetic accounts to test CSE student and faculty profiles, Excel and CSV import, scoped record changes, independent approval, history and rollback. An optional Supabase sandbox adapter supports linked test identities. Production access remains disabled.
+Use the [academic walkthrough](docs/implementation/p1-academics.md) to review teaching calendars, scheme versions, batch assignments and first-year handovers. Use local synthetic accounts to test CSE student and faculty profiles, Excel and CSV import, scoped record changes, independent approval, history and rollback. An optional Supabase sandbox adapter supports linked test identities. Production access remains disabled.
 
 ## Run the local preview
 

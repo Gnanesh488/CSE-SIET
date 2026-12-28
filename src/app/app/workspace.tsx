@@ -2,6 +2,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { academicAccess } from "@/shared/academics";
 import { access } from "@/shared/records";
 import { Access } from "./access";
 import {
@@ -99,6 +100,18 @@ export default function Workspace({
           <p className="muted">
             Manage your active role and department context.
           </p>
+          {!external && academicAccess(session.active) && (
+            <Link
+              className="secondary"
+              style={{ width: "fit-content", marginTop: 16 }}
+              prefetch={false}
+              href="/app/academics"
+            >
+              {academicAccess(session.active) === "send"
+                ? "First-year handovers"
+                : "Academic structure"}
+            </Link>
+          )}
           <div className="preview-banner">
             <CircleCheck size={23} />
             <div>
