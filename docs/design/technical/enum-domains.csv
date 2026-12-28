@@ -1,0 +1,162 @@
+﻿domain,allowed_storage_values,status
+ACCESS_RESULT,allowed; denied,Proposed technical vocabulary; verify domain transitions and institution labels
+ACCOUNT,pending; active; suspended; deactivated,Proposed technical vocabulary; verify domain transitions and institution labels
+ACTIVE,active; inactive; suspended; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+ACTIVITY_POINTS_STATE,draft; submitted; verified; approved; rejected; amended; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+ADMISSION_TYPE,regular; lateral_entry; transfer,Proposed technical vocabulary; verify domain transitions and institution labels
+APPLICANT_KIND,student; faculty,Proposed technical vocabulary; verify domain transitions and institution labels
+APPROVAL_STEP_STATE,pending; assigned; approved; rejected; returned_for_revision; skipped; cancelled; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+ASSET_CONDITION,new; good; fair; damaged; unusable,Proposed technical vocabulary; verify domain transitions and institution labels
+ASSET_KIND,computer; equipment; furniture; peripheral; software; other,Proposed technical vocabulary; verify domain transitions and institution labels
+ASSET_MOVEMENT,issue; return; transfer; dispose,Proposed technical vocabulary; verify domain transitions and institution labels
+ASSIGNMENT_MODE,individual; group,Proposed technical vocabulary; verify domain transitions and institution labels
+ATTAINMENT_RESULT_STATE,incomplete; calculated; verified; locked; superseded; not_applicable,Proposed technical vocabulary; verify domain transitions and institution labels
+ATTAINMENT_RUN_STATE,queued; calculating; incomplete; calculated; verified; locked; superseded; failed,Proposed technical vocabulary; verify domain transitions and institution labels
+ATTENDANCE_SESSION_STATE,draft; submitted; locked; amended; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+ATTENDANCE_STATUS,present; absent,Proposed technical vocabulary; verify domain transitions and institution labels
+ATT_ADJUSTMENT,requested; approved; rejected; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+AUDIENCE_KIND,institution; department; role; semester; section; course; group; event; own,Proposed technical vocabulary; verify domain transitions and institution labels
+AUDIT_KIND,internal; external,Proposed technical vocabulary; verify domain transitions and institution labels
+AUDIT_STATE,draft; scheduled; in_progress; completed; closed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+AVAILABILITY,available; unavailable; leave; reserved,Proposed technical vocabulary; verify domain transitions and institution labels
+BACKUP_KIND,database; attachments; combined,Proposed technical vocabulary; verify domain transitions and institution labels
+BACKUP_STATE,queued; running; succeeded; verified; failed; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+BLOOM,remember; understand; apply; analyze; evaluate; create,Proposed technical vocabulary; verify domain transitions and institution labels
+CALC_KIND,attendance; internal_marks; semester_results; promotion; syllabus; workload; attainment; activity_points; eligibility; other,Proposed technical vocabulary; verify domain transitions and institution labels
+CALC_STATE,queued; running; incomplete; calculated; verified; approved; locked; failed; superseded,Proposed technical vocabulary; verify domain transitions and institution labels
+CALENDAR_KIND,academic; holiday; exam; assignment; event; meeting; deadline; remedial; other,Proposed technical vocabulary; verify domain transitions and institution labels
+CALENDAR_STATE,draft; scheduled; published; cancelled; completed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+CASE_STATE,open; active; closed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+CERTIFICATE_REQUEST_STATE,draft; submitted; verified; approved; rejected; issued; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+CHANNEL,email; sms; whatsapp; in_app; push,Proposed technical vocabulary; verify domain transitions and institution labels
+CHECKLIST_STATE,pending; present; missing; verified; not_applicable,Proposed technical vocabulary; verify domain transitions and institution labels
+CIRCULAR_PRIORITY,normal; urgent,Proposed technical vocabulary; verify domain transitions and institution labels
+CLASSIFICATION,internal; restricted; confidential,Proposed technical vocabulary; verify domain transitions and institution labels
+CLUB_STATE,draft; active; inactive; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+COMPLETENESS,complete; incomplete; unavailable,Proposed technical vocabulary; verify domain transitions and institution labels
+COMPLETION,not_started; partial; complete,Proposed technical vocabulary; verify domain transitions and institution labels
+COMPONENT,internal_exam; assignment; quiz; seminar; presentation; lab_record; project; practical; makeup; improvement; other,Proposed technical vocabulary; verify domain transitions and institution labels
+CONSENT,unverified; granted; revoked; declined; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+COURSE_CATEGORY,core; elective; mandatory,Proposed technical vocabulary; verify domain transitions and institution labels
+COURSE_ENROLLMENT,pending; active; withdrawn; completed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+COURSE_FILE_STATE,draft; queued; generating; incomplete; generated; verified; approved; failed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+COURSE_TYPE,theory; lab; integrated,Proposed technical vocabulary; verify domain transitions and institution labels
+CRITERION_STATE,assigned; active; ended; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+DECISION,approve; reject; return_for_revision,Proposed technical vocabulary; verify domain transitions and institution labels
+DIARY_STATE,draft; submitted; approved; amended,Proposed technical vocabulary; verify domain transitions and institution labels
+DISCUSSION_KIND,discussion; doubt,Proposed technical vocabulary; verify domain transitions and institution labels
+DISCUSSION_STATE,active; open; resolved; hidden; removed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+DISPATCH_STATE,pending; leased; dispatched; failed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+DOCUMENT_STATE,draft; submitted; approved; published; archived; withdrawn,Proposed technical vocabulary; verify domain transitions and institution labels
+DOC_CATEGORY_STATE,active; inactive; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+ELIGIBILITY,eligible; below_threshold; unknown,Proposed technical vocabulary; verify domain transitions and institution labels
+EMPLOYMENT_STATUS,active; on_leave; separated; retired; suspended; inactive,Proposed technical vocabulary; verify domain transitions and institution labels
+EMPLOYMENT_TYPE,permanent; temporary; contract; visiting; other,Proposed technical vocabulary; verify domain transitions and institution labels
+ENROLLMENT_KIND,regular; elective; open_elective; backlog,Proposed technical vocabulary; verify domain transitions and institution labels
+ENVIRONMENT,development; staging; production,Proposed technical vocabulary; verify domain transitions and institution labels
+EVALUATION_STATE,draft; evaluated; verified; published; superseded; returned; rejected,Proposed technical vocabulary; verify domain transitions and institution labels
+EVENT_EVIDENCE_KIND,photo; report; certificate; attendance; other,Proposed technical vocabulary; verify domain transitions and institution labels
+EVENT_KIND,workshop; seminar; hackathon; competition; sports; cultural; club; exhibition; other,Proposed technical vocabulary; verify domain transitions and institution labels
+EVENT_STATE,draft; scheduled; published; ongoing; completed; cancelled; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+EVIDENCE_STATE,draft; submitted; under_review; verified; approved; rejected; incomplete; superseded; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+EXAM_KIND,internal; university; supplementary,Proposed technical vocabulary; verify domain transitions and institution labels
+EXAM_STATE,draft; scheduled; approved; published; in_progress; completed; cancelled; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+FACULTY_ACHIEVEMENT,journal; conference; publication; patent; research_project; grant; fdp; training; certification; membership; award; consultancy; industry; guest_lecture; other,Proposed technical vocabulary; verify domain transitions and institution labels
+FILE_STATE,staged; scanning; clean; rejected; quarantined; archived; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+FINANCIAL_YEAR_STATE,draft; active; closed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+FINDING_STATE,open; assigned; in_progress; resolved; verified; closed,Proposed technical vocabulary; verify domain transitions and institution labels
+FRAMEWORK_KIND,NBA; NAAC,Proposed technical vocabulary; verify domain transitions and institution labels
+GRIEVANCE_CATEGORY,academic; administration; infrastructure; harassment; discrimination; safety; other,Proposed technical vocabulary; verify domain transitions and institution labels
+GRIEVANCE_STATE,submitted; assigned; under_review; responded; escalated; resolved; reopened; closed,Proposed technical vocabulary; verify domain transitions and institution labels
+GRIEVANCE_UPDATE,assign; respond; resolve; escalate; reopen; status_change; feedback,Proposed technical vocabulary; verify domain transitions and institution labels
+GRIEVANCE_VISIBILITY,handler_only; requester_visible,Proposed technical vocabulary; verify domain transitions and institution labels
+IDENTIFIER,usn; employee_id; admission_number,Proposed technical vocabulary; verify domain transitions and institution labels
+IMPORT_RESULT_STATE,staged; validating; validated; submitted; verified; rejected; applied; failed; superseded,Proposed technical vocabulary; verify domain transitions and institution labels
+IMPORT_ROW_STATE,pending; valid; invalid; duplicate; applied; skipped; failed; rolled_back,Proposed technical vocabulary; verify domain transitions and institution labels
+IMPORT_STATE,staged; validating; preview_ready; invalid; applying; applied; failed; rollback_requested; rolled_back; partially_applied,Proposed technical vocabulary; verify domain transitions and institution labels
+INTEGRATION_KIND,email; sms; whatsapp; push; google_calendar; google_drive; similarity; vtu; storage; other,Proposed technical vocabulary; verify domain transitions and institution labels
+INTEGRATION_STATE,unconfigured; configured; enabled; degraded; disabled; failed,Proposed technical vocabulary; verify domain transitions and institution labels
+INTERNAL_RESULT_STATE,incomplete; provisional; verified; final; amended; unavailable,Proposed technical vocabulary; verify domain transitions and institution labels
+INTERNSHIP_STATE,draft; submitted; approved; rejected; in_progress; completed; evaluated; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+INVENTORY_STATE,active; available; assigned; issued; maintenance; unavailable; retired; disposed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+INVIGILATION_STATE,assigned; accepted; completed; cancelled; reassigned,Proposed technical vocabulary; verify domain transitions and institution labels
+INVITE_STATE,invited; accepted; declined; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+ISSUED_CERTIFICATE_STATE,issued; revoked; superseded,Proposed technical vocabulary; verify domain transitions and institution labels
+JOB_STATE,queued; running; succeeded; failed; cancelled; retry_scheduled,Proposed technical vocabulary; verify domain transitions and institution labels
+LEAVE_STATE,draft; submitted; verified; approved; rejected; cancellation_requested; cancelled; completed,Proposed technical vocabulary; verify domain transitions and institution labels
+MAINTENANCE_STATE,open; in_progress; resolved; closed,Proposed technical vocabulary; verify domain transitions and institution labels
+MARK_SUBMISSION_STATE,draft; submitted; verified; locked; published; amended; rejected,Proposed technical vocabulary; verify domain transitions and institution labels
+MEETING_PRESENCE,present; absent,Proposed technical vocabulary; verify domain transitions and institution labels
+MEETING_STATE,draft; requested; scheduled; accepted; completed; cancelled; rescheduled,Proposed technical vocabulary; verify domain transitions and institution labels
+MEMBERSHIP,pending; active; expired; revoked; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+MEMBERSHIP_KIND,student; staff,Proposed technical vocabulary; verify domain transitions and institution labels
+MEMBER_ROLE,lead; member,Proposed technical vocabulary; verify domain transitions and institution labels
+MENTOR_ASSIGNMENT_STATE,pending; active; ended; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+MINUTES_STATE,draft; submitted; approved; published; superseded; rejected,Proposed technical vocabulary; verify domain transitions and institution labels
+NOTIFICATION_STATE,queued; sending; sent; delivered; failed; suppressed; cancelled; read,Proposed technical vocabulary; verify domain transitions and institution labels
+OFFERING,draft; submitted; approved; published; closed; archived; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+OFFER_STATE,received; verified; accepted; declined; withdrawn; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+OFFLINE_STATE,applied; duplicate; conflict; rejected; expired,Proposed technical vocabulary; verify domain transitions and institution labels
+OPPORTUNITY_KIND,placement; internship,Proposed technical vocabulary; verify domain transitions and institution labels
+OUTCOME_KIND,vision; mission; PEO; PO; PSO,Proposed technical vocabulary; verify domain transitions and institution labels
+PANEL_ROLE,chair; reviewer; guide,Proposed technical vocabulary; verify domain transitions and institution labels
+PARENT_CONTACT_KIND,email; sms; whatsapp,Proposed technical vocabulary; verify domain transitions and institution labels
+PERIOD_KIND,teaching; break; lunch,Proposed technical vocabulary; verify domain transitions and institution labels
+PERIOD_LIFECYCLE,draft; active; closed; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+PLAN_STATE,draft; active; in_progress; completed; closed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+PRESENCE,present; absent,Proposed technical vocabulary; verify domain transitions and institution labels
+PRIORITY,low; normal; high; urgent,Proposed technical vocabulary; verify domain transitions and institution labels
+PRIVACY,anonymous; identified,Proposed technical vocabulary; verify domain transitions and institution labels
+PROFILE_STATE,draft; submitted; active; verified; rejected; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+PROGRAM_ENROLLMENT,pending; active; detained; discontinued; graduated; transferred; withdrawn; completed,Proposed technical vocabulary; verify domain transitions and institution labels
+PROGRESSION_KIND,higher_education; entrepreneurship,Proposed technical vocabulary; verify domain transitions and institution labels
+PROJECT_KIND,mini; major,Proposed technical vocabulary; verify domain transitions and institution labels
+PROJECT_REVIEW_STATE,draft; scheduled; in_progress; evaluated; approved; rejected; completed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+PUBLICATION_STATE,published; superseded; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+PUBLISHABLE_STATE,draft; scheduled; published; closed; archived; withdrawn,Proposed technical vocabulary; verify domain transitions and institution labels
+PURCHASE_DOC_KIND,quotation; purchase_order; invoice; bill; receipt; other,Proposed technical vocabulary; verify domain transitions and institution labels
+PURCHASE_STATE,draft; submitted; approved; rejected; ordered; received; recorded; paid_record_only; cancelled; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+PURPOSE,attendance; absence; shortage; marks; results; leave; meeting; announcement; progress; reminder; assignment; exam; timetable; approval; mentorship; event; document; report; security; operational; other,Proposed technical vocabulary; verify domain transitions and institution labels
+QUIZ_ATTEMPT_STATE,started; submitted; evaluated; expired; invalidated,Proposed technical vocabulary; verify domain transitions and institution labels
+RECIPIENT_STATE,active; revoked; inactive,Proposed technical vocabulary; verify domain transitions and institution labels
+RECRUITMENT_STATE,pending; shortlisted; selected; rejected; absent; withdrawn; verified; amended,Proposed technical vocabulary; verify domain transitions and institution labels
+REGISTRATION_STATE,registered; eligible; ineligible; shortlisted; withdrawn; accepted; rejected; completed; cancelled; waitlisted,Proposed technical vocabulary; verify domain transitions and institution labels
+REPORT_FORMAT,pdf; xlsx; csv; docx,Proposed technical vocabulary; verify domain transitions and institution labels
+REPORT_KIND,attendance; internal_marks; examination; workload; syllabus; mentor; placement; activity; inventory; budget; course_file; accreditation; audit; annual; custom; other,Proposed technical vocabulary; verify domain transitions and institution labels
+REPORT_SCHEDULE_STATE,draft; active; paused; expired; cancelled; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+RESERVATION_STATE,requested; approved; rejected; cancelled; expired; completed; maintenance,Proposed technical vocabulary; verify domain transitions and institution labels
+RESOURCE_KIND,pdf; document; powerpoint; image; diagram; video; external_link; previous_paper; question_bank; model_paper; lab_manual; reference_book; other,Proposed technical vocabulary; verify domain transitions and institution labels
+RESPONSE_TYPE,rating; choice; multiple_choice; text; boolean,Proposed technical vocabulary; verify domain transitions and institution labels
+RESTORE_STATE,queued; running; verifying; succeeded; failed; cancelled,Proposed technical vocabulary; verify domain transitions and institution labels
+RESULT_STATUS,pending; verified; pass; fail; absent; withheld; incomplete; amended,Proposed technical vocabulary; verify domain transitions and institution labels
+REVIEW,draft; submitted; under_review; returned_for_revision; approved; rejected; cancelled; amended; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+REVISION_KIND,original; revaluation; supplementary,Proposed technical vocabulary; verify domain transitions and institution labels
+ROOM_TYPE,classroom; lab; seminar_hall; shared; other,Proposed technical vocabulary; verify domain transitions and institution labels
+ROUND_KIND,screening; aptitude; technical; interview; hr; other,Proposed technical vocabulary; verify domain transitions and institution labels
+RULE_TYPE,attendance; assessment; grading; promotion; backlog; re_registration; workload; leave; syllabus; attainment; activity_points; eligibility; other,Proposed technical vocabulary; verify domain transitions and institution labels
+RULE_VALIDATION,draft; pending; verified; approved; rejected; superseded,Proposed technical vocabulary; verify domain transitions and institution labels
+SCAN_STATE,pending; scanning; clean; rejected; quarantined,Proposed technical vocabulary; verify domain transitions and institution labels
+SCOPE_KIND,self; institution; department; course; section; lab; session; case; activity; audience; mentor; project; resource,Proposed technical vocabulary; verify domain transitions and institution labels
+SCORE_STATUS,scored; absent; pending; exempted,Proposed technical vocabulary; verify domain transitions and institution labels
+SEMESTER_ENROLLMENT,pending; active; promoted; detained; completed; withdrawn,Proposed technical vocabulary; verify domain transitions and institution labels
+SEQUENCE_KIND,circular; document; certificate; task; purchase; expense; meeting; other,Proposed technical vocabulary; verify domain transitions and institution labels
+SESSION_KIND,regular; extra; remedial; lab; rescheduled; backlog,Proposed technical vocabulary; verify domain transitions and institution labels
+SESSION_STATE,scheduled; conducted; cancelled; superseded,Proposed technical vocabulary; verify domain transitions and institution labels
+SEVERITY,low; medium; high; critical,Proposed technical vocabulary; verify domain transitions and institution labels
+SIMILARITY_STATE,queued; running; reviewed; needs_followup; dismissed; failed,Proposed technical vocabulary; verify domain transitions and institution labels
+STOCK_KIND,receipt; issue; return; adjustment; disposal,Proposed technical vocabulary; verify domain transitions and institution labels
+STUDENT,admitted; active; detained; discontinued; graduated; transferred; alumni; inactive,Proposed technical vocabulary; verify domain transitions and institution labels
+STUDENT_ACHIEVEMENT,technical; nontechnical; hackathon; competition; sports; cultural; certification; publication; patent; other,Proposed technical vocabulary; verify domain transitions and institution labels
+SUBMISSION_MODE,online_file; online_text; online_mixed; physical,Proposed technical vocabulary; verify domain transitions and institution labels
+SUBMISSION_STATE,draft; submitted; late_physical; returned; evaluated; published; superseded; withdrawn; rejected,Proposed technical vocabulary; verify domain transitions and institution labels
+SUBSTITUTION_STATE,requested; proposed; accepted; rejected; approved; cancelled; expired; completed,Proposed technical vocabulary; verify domain transitions and institution labels
+SURVEY_KIND,course_end; program_exit; alumni; employer; faculty; department; event; grievance; feedback,Proposed technical vocabulary; verify domain transitions and institution labels
+TEACHING_KIND,theory; tutorial; lab; integrated,Proposed technical vocabulary; verify domain transitions and institution labels
+TEAM_STATE,draft; submitted; approved; active; rejected; dissolved; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+THEME,light; dark; system,Proposed technical vocabulary; verify domain transitions and institution labels
+VENDOR_STATE,active; inactive; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+VERIFICATION,submitted; pending; verified; rejected; returned; revoked,Proposed technical vocabulary; verify domain transitions and institution labels
+VERIFICATION_STATE,draft; submitted; approved; rejected; completed,Proposed technical vocabulary; verify domain transitions and institution labels
+VERSION_REVIEW,draft; submitted; under_review; returned_for_revision; approved; published; superseded; rejected; archived,Proposed technical vocabulary; verify domain transitions and institution labels
+VISIBILITY,department; authorized_audience; private; public_limited,Proposed technical vocabulary; verify domain transitions and institution labels
+WORKLOAD_KIND,lecture; tutorial; practical; administration; mentorship; project; exam; invigilation; substitution; other,Proposed technical vocabulary; verify domain transitions and institution labels

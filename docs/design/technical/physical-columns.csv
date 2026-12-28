@@ -1,0 +1,2203 @@
+﻿table,column,physical_type,nullable,default_policy,check_profile,logical_fk
+institutions,id,uuid,no,server-generated UUID,PK,
+institutions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+institutions,code,text,no,none,TEXT-DOMAIN,
+institutions,name,text,no,none,TEXT-DOMAIN,
+institutions,timezone,text,no,none,TEXT-DOMAIN,
+institutions,status,text,no,none,ENUM:ACTIVE,
+departments,id,uuid,no,server-generated UUID,PK,
+departments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+departments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+departments,code,text,no,none,TEXT-DOMAIN,
+departments,name,text,no,none,TEXT-DOMAIN,
+departments,status,text,no,none,ENUM:ACTIVE,
+institution_settings,id,uuid,no,server-generated UUID,PK,
+institution_settings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+institution_settings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+institution_settings,version,integer,no,none,POSITIVE-INTEGER,
+institution_settings,config,jsonb,no,none,TYPED-JSON,
+institution_settings,effective_from,date,no,none,TEMPORAL-DOMAIN,
+institution_settings,approved_by,uuid,yes,none,FK-SCOPE,accounts.id
+people,id,uuid,no,server-generated UUID,PK,
+people,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+people,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+people,full_name,text,no,none,TEXT-DOMAIN,
+people,status,text,no,none,ENUM:ACTIVE,
+people,photo_file_id,uuid,yes,none,FK-SCOPE,files.id
+person_private_profiles,id,uuid,no,server-generated UUID,PK,
+person_private_profiles,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+person_private_profiles,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+person_private_profiles,person_id,uuid,no,none,FK-SCOPE,people.id
+person_private_profiles,birth_date,date,yes,none,TEMPORAL-DOMAIN,
+person_private_profiles,gender,text,yes,none,TEXT-DOMAIN,
+person_private_profiles,blood_group,text,yes,none,TEXT-DOMAIN,
+person_private_profiles,address,text,yes,none,TEXT-DOMAIN,
+person_private_profiles,personal_email,text,yes,none,TEXT-DOMAIN,
+person_private_profiles,mobile,text,yes,none,TEXT-DOMAIN,
+identity_identifiers,id,uuid,no,server-generated UUID,PK,
+identity_identifiers,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+identity_identifiers,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+identity_identifiers,person_id,uuid,no,none,FK-SCOPE,people.id
+identity_identifiers,kind,text,no,none,ENUM:IDENTIFIER,
+identity_identifiers,normalized_value,text,no,none,TEXT-DOMAIN,
+identity_identifiers,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+identity_identifiers,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+identity_identifiers,verified_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+accounts,id,uuid,no,server-generated UUID,PK,
+accounts,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+accounts,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+accounts,person_id,uuid,no,none,FK-SCOPE,people.id
+accounts,auth_subject,uuid,no,none,COLUMN-TYPE,
+accounts,status,text,no,none,ENUM:ACCOUNT,
+accounts,first_login_required,boolean,no,none,COLUMN-TYPE,
+accounts,verified_recovery_contact,text,yes,none,TEXT-DOMAIN,
+accounts,credential_epoch,integer,no,none,NONNEGATIVE-INTEGER,
+department_memberships,id,uuid,no,server-generated UUID,PK,
+department_memberships,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+department_memberships,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+department_memberships,department_id,uuid,no,none,FK-SCOPE,departments.id
+department_memberships,person_id,uuid,no,none,FK-SCOPE,people.id
+department_memberships,membership_type,text,no,none,ENUM:MEMBERSHIP_KIND,
+department_memberships,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+department_memberships,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+department_memberships,status,text,no,none,ENUM:MEMBERSHIP,
+roles,id,uuid,no,server-generated UUID,PK,
+roles,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+roles,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+roles,code,text,no,none,TEXT-DOMAIN,
+roles,name,text,no,none,TEXT-DOMAIN,
+roles,is_privileged,boolean,no,none,COLUMN-TYPE,
+roles,status,text,no,none,ENUM:ACTIVE,
+permissions,id,uuid,no,server-generated UUID,PK,
+permissions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+permissions,code,text,no,none,TEXT-DOMAIN,
+permissions,resource_type,text,no,none,TEXT-DOMAIN,
+permissions,action,text,no,none,TEXT-DOMAIN,
+permissions,sensitivity,text,no,none,ENUM:CLASSIFICATION,
+role_permissions,id,uuid,no,server-generated UUID,PK,
+role_permissions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+role_permissions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+role_permissions,role_id,uuid,no,none,FK-SCOPE,roles.id
+role_permissions,permission_id,uuid,no,none,FK-SCOPE,permissions.id
+role_permissions,scope_kind,text,no,none,ENUM:SCOPE_KIND,
+role_permissions,delegable,boolean,no,none,COLUMN-TYPE,
+role_grants,id,uuid,no,server-generated UUID,PK,
+role_grants,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+role_grants,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+role_grants,department_id,uuid,no,none,FK-SCOPE,departments.id
+role_grants,account_id,uuid,no,none,FK-SCOPE,accounts.id
+role_grants,role_id,uuid,no,none,FK-SCOPE,roles.id
+role_grants,scope_key,text,no,none,TYPED-REFERENCE,
+role_grants,granted_by,uuid,no,none,FK-SCOPE,accounts.id
+role_grants,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+role_grants,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+role_grants,revoked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+role_grants,purpose,text,no,none,TEXT-DOMAIN,
+institution_grants,id,uuid,no,server-generated UUID,PK,
+institution_grants,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+institution_grants,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+institution_grants,account_id,uuid,no,none,FK-SCOPE,accounts.id
+institution_grants,role_id,uuid,no,none,FK-SCOPE,roles.id
+institution_grants,granted_by,uuid,no,none,FK-SCOPE,accounts.id
+institution_grants,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+institution_grants,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+institution_grants,revoked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+grant_scope_bindings,id,uuid,no,server-generated UUID,PK,
+grant_scope_bindings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+grant_scope_bindings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+grant_scope_bindings,department_id,uuid,no,none,FK-SCOPE,departments.id
+grant_scope_bindings,grant_id,uuid,no,none,FK-SCOPE,role_grants.id
+grant_scope_bindings,permission_id,uuid,no,none,FK-SCOPE,permissions.id
+grant_scope_bindings,scope_kind,text,no,none,ENUM:SCOPE_KIND,
+grant_scope_bindings,scope_key,text,no,none,TYPED-REFERENCE,
+grant_scope_bindings,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+grant_scope_bindings,purpose,text,no,none,TEXT-DOMAIN,
+parent_contacts,id,uuid,no,server-generated UUID,PK,
+parent_contacts,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+parent_contacts,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+parent_contacts,person_id,uuid,no,none,FK-SCOPE,people.id
+parent_contacts,contact_name,text,no,none,TEXT-DOMAIN,
+parent_contacts,contact_kind,text,no,none,ENUM:PARENT_CONTACT_KIND,
+parent_contacts,normalized_contact,text,no,none,TEXT-DOMAIN,
+parent_contacts,relationship,text,no,none,TEXT-DOMAIN,
+parent_contacts,verified_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+parent_contacts,is_emergency,boolean,no,none,COLUMN-TYPE,
+parent_contacts,status,text,no,none,ENUM:ACTIVE,
+communication_consents,id,uuid,no,server-generated UUID,PK,
+communication_consents,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+communication_consents,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+communication_consents,parent_contact_id,uuid,no,none,FK-SCOPE,parent_contacts.id
+communication_consents,channel,text,no,none,ENUM:CHANNEL,
+communication_consents,purpose,text,no,none,ENUM:PURPOSE,
+communication_consents,version,integer,no,none,POSITIVE-INTEGER,
+communication_consents,consent_state,text,no,none,ENUM:CONSENT,
+communication_consents,recorded_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+communication_consents,revoked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+communication_consents,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+user_preferences,id,uuid,no,server-generated UUID,PK,
+user_preferences,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+user_preferences,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+user_preferences,account_id,uuid,no,none,FK-SCOPE,accounts.id
+user_preferences,locale,text,no,none,TEXT-DOMAIN,
+user_preferences,theme,text,no,none,ENUM:THEME,
+user_preferences,dashboard_config,jsonb,no,none,TYPED-JSON,
+user_preferences,notification_options,jsonb,no,none,TYPED-JSON,
+students,id,uuid,no,server-generated UUID,PK,
+students,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+students,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+students,person_id,uuid,no,none,FK-SCOPE,people.id
+students,admission_type,text,no,none,ENUM:ADMISSION_TYPE,
+students,admission_date,date,yes,none,TEMPORAL-DOMAIN,
+students,status,text,no,none,ENUM:STUDENT,
+students,verified_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+faculty,id,uuid,no,server-generated UUID,PK,
+faculty,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+faculty,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+faculty,person_id,uuid,no,none,FK-SCOPE,people.id
+faculty,designation,text,no,none,TEXT-DOMAIN,
+faculty,employment_type,text,no,none,ENUM:EMPLOYMENT_TYPE,
+faculty,joining_date,date,yes,none,TEMPORAL-DOMAIN,
+faculty,employment_status,text,no,none,ENUM:EMPLOYMENT_STATUS,
+faculty,specialization,text,yes,none,TEXT-DOMAIN,
+faculty,teaching_experience_months,integer,yes,none,NONNEGATIVE-INTEGER,
+faculty_qualifications,id,uuid,no,server-generated UUID,PK,
+faculty_qualifications,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+faculty_qualifications,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+faculty_qualifications,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+faculty_qualifications,qualification,text,no,none,TEXT-DOMAIN,
+faculty_qualifications,institution_name,text,yes,none,TEXT-DOMAIN,
+faculty_qualifications,year,integer,yes,none,YEAR-VERIFIED,
+faculty_qualifications,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+faculty_qualifications,verification_state,text,no,none,ENUM:VERIFICATION,
+profile_change_requests,id,uuid,no,server-generated UUID,PK,
+profile_change_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+profile_change_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+profile_change_requests,person_id,uuid,no,none,FK-SCOPE,people.id
+profile_change_requests,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+profile_change_requests,field_changes,jsonb,no,none,TYPED-JSON,
+profile_change_requests,state,text,no,none,ENUM:REVIEW,
+profile_change_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+academic_years,id,uuid,no,server-generated UUID,PK,
+academic_years,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+academic_years,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+academic_years,code,text,no,none,TEXT-DOMAIN,
+academic_years,start_date,date,no,none,TEMPORAL-DOMAIN,
+academic_years,end_date,date,no,none,TEMPORAL-DOMAIN,
+academic_years,status,text,no,none,ENUM:PERIOD_LIFECYCLE,
+academic_terms,id,uuid,no,server-generated UUID,PK,
+academic_terms,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+academic_terms,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+academic_terms,academic_year_id,uuid,no,none,FK-SCOPE,academic_years.id
+academic_terms,term_code,text,no,none,TEXT-DOMAIN,
+academic_terms,start_date,date,no,none,TEMPORAL-DOMAIN,
+academic_terms,end_date,date,no,none,TEMPORAL-DOMAIN,
+academic_terms,status,text,no,none,ENUM:PERIOD_LIFECYCLE,
+regulations,id,uuid,no,server-generated UUID,PK,
+regulations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+regulations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+regulations,code,text,no,none,TEXT-DOMAIN,
+regulations,university,text,no,none,TEXT-DOMAIN,
+regulations,name,text,no,none,TEXT-DOMAIN,
+regulations,status,text,no,none,ENUM:ACTIVE,
+regulation_versions,id,uuid,no,server-generated UUID,PK,
+regulation_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+regulation_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+regulation_versions,regulation_id,uuid,no,none,FK-SCOPE,regulations.id
+regulation_versions,version,integer,no,none,POSITIVE-INTEGER,
+regulation_versions,effective_from,date,no,none,TEMPORAL-DOMAIN,
+regulation_versions,approved_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+regulation_versions,source_file_id,uuid,yes,none,FK-SCOPE,files.id
+regulation_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+regulation_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+academic_rule_sets,id,uuid,no,server-generated UUID,PK,
+academic_rule_sets,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+academic_rule_sets,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+academic_rule_sets,regulation_version_id,uuid,no,none,FK-SCOPE,regulation_versions.id
+academic_rule_sets,rule_type,text,no,none,ENUM:RULE_TYPE,
+academic_rule_sets,version,integer,no,none,POSITIVE-INTEGER,
+academic_rule_sets,parameters,jsonb,no,none,TYPED-JSON,
+academic_rule_sets,validation_state,text,no,none,ENUM:RULE_VALIDATION,
+admission_batches,id,uuid,no,server-generated UUID,PK,
+admission_batches,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+admission_batches,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+admission_batches,department_id,uuid,no,none,FK-SCOPE,departments.id
+admission_batches,admission_year,integer,no,none,YEAR-VERIFIED,
+admission_batches,program_code,text,no,none,TEXT-DOMAIN,
+admission_batches,regulation_version_id,uuid,no,none,FK-SCOPE,regulation_versions.id
+admission_batches,status,text,no,none,ENUM:PERIOD_LIFECYCLE,
+student_program_enrollments,id,uuid,no,server-generated UUID,PK,
+student_program_enrollments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+student_program_enrollments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+student_program_enrollments,department_id,uuid,no,none,FK-SCOPE,departments.id
+student_program_enrollments,student_id,uuid,no,none,FK-SCOPE,students.id
+student_program_enrollments,admission_batch_id,uuid,no,none,FK-SCOPE,admission_batches.id
+student_program_enrollments,start_date,date,no,none,TEMPORAL-DOMAIN,
+student_program_enrollments,end_date,date,yes,none,TEMPORAL-DOMAIN,
+student_program_enrollments,status,text,no,none,ENUM:PROGRAM_ENROLLMENT,
+student_program_enrollments,entry_type,text,no,none,ENUM:ADMISSION_TYPE,
+semester_enrollments,id,uuid,no,server-generated UUID,PK,
+semester_enrollments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+semester_enrollments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+semester_enrollments,department_id,uuid,no,none,FK-SCOPE,departments.id
+semester_enrollments,program_enrollment_id,uuid,no,none,FK-SCOPE,student_program_enrollments.id
+semester_enrollments,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+semester_enrollments,semester_number,integer,no,none,INTEGER-1-8,
+semester_enrollments,status,text,no,none,ENUM:SEMESTER_ENROLLMENT,
+semester_enrollments,promotion_approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+sections,id,uuid,no,server-generated UUID,PK,
+sections,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+sections,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+sections,department_id,uuid,no,none,FK-SCOPE,departments.id
+sections,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+sections,semester_number,integer,no,none,INTEGER-1-8,
+sections,section_code,text,no,none,TEXT-DOMAIN,
+sections,capacity,integer,yes,none,NONNEGATIVE-INTEGER,
+section_memberships,id,uuid,no,server-generated UUID,PK,
+section_memberships,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+section_memberships,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+section_memberships,department_id,uuid,no,none,FK-SCOPE,departments.id
+section_memberships,semester_enrollment_id,uuid,no,none,FK-SCOPE,semester_enrollments.id
+section_memberships,section_id,uuid,no,none,FK-SCOPE,sections.id
+section_memberships,valid_from,date,no,none,TEMPORAL-DOMAIN,
+section_memberships,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+lab_batches,id,uuid,no,server-generated UUID,PK,
+lab_batches,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lab_batches,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lab_batches,department_id,uuid,no,none,FK-SCOPE,departments.id
+lab_batches,section_id,uuid,no,none,FK-SCOPE,sections.id
+lab_batches,batch_code,text,no,none,TEXT-DOMAIN,
+lab_batches,capacity,integer,yes,none,NONNEGATIVE-INTEGER,
+lab_batch_memberships,id,uuid,no,server-generated UUID,PK,
+lab_batch_memberships,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lab_batch_memberships,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lab_batch_memberships,department_id,uuid,no,none,FK-SCOPE,departments.id
+lab_batch_memberships,lab_batch_id,uuid,no,none,FK-SCOPE,lab_batches.id
+lab_batch_memberships,semester_enrollment_id,uuid,no,none,FK-SCOPE,semester_enrollments.id
+lab_batch_memberships,valid_from,date,no,none,TEMPORAL-DOMAIN,
+lab_batch_memberships,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+courses,id,uuid,no,server-generated UUID,PK,
+courses,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+courses,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+courses,department_id,uuid,no,none,FK-SCOPE,departments.id
+courses,regulation_version_id,uuid,no,none,FK-SCOPE,regulation_versions.id
+courses,course_code,text,no,none,TEXT-DOMAIN,
+courses,course_name,text,no,none,TEXT-DOMAIN,
+courses,semester_number,integer,no,none,INTEGER-1-8,
+courses,course_type,text,no,none,ENUM:COURSE_TYPE,
+courses,category,text,no,none,ENUM:COURSE_CATEGORY,
+courses,credits,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,lecture_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,tutorial_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,practical_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,ia_max,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,see_max,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+courses,pass_rule_id,uuid,yes,none,FK-SCOPE,academic_rule_sets.id
+courses,status,text,no,none,ENUM:ACTIVE,
+course_prerequisites,id,uuid,no,server-generated UUID,PK,
+course_prerequisites,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_prerequisites,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_prerequisites,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_prerequisites,course_id,uuid,no,none,FK-SCOPE,courses.id
+course_prerequisites,prerequisite_course_id,uuid,no,none,FK-SCOPE,courses.id
+course_offerings,id,uuid,no,server-generated UUID,PK,
+course_offerings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_offerings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_offerings,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_offerings,course_id,uuid,no,none,FK-SCOPE,courses.id
+course_offerings,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+course_offerings,offering_code,text,no,none,TEXT-DOMAIN,
+course_offerings,status,text,no,none,ENUM:OFFERING,
+course_offerings,approved_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+offering_sections,id,uuid,no,server-generated UUID,PK,
+offering_sections,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+offering_sections,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+offering_sections,department_id,uuid,no,none,FK-SCOPE,departments.id
+offering_sections,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+offering_sections,section_id,uuid,no,none,FK-SCOPE,sections.id
+offering_sections,cross_department_approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+course_enrollments,id,uuid,no,server-generated UUID,PK,
+course_enrollments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_enrollments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_enrollments,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_enrollments,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+course_enrollments,semester_enrollment_id,uuid,no,none,FK-SCOPE,semester_enrollments.id
+course_enrollments,attempt_no,integer,no,none,POSITIVE-INTEGER,
+course_enrollments,enrollment_kind,text,no,none,ENUM:ENROLLMENT_KIND,
+course_enrollments,valid_from,date,no,none,TEMPORAL-DOMAIN,
+course_enrollments,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+course_enrollments,status,text,no,none,ENUM:COURSE_ENROLLMENT,
+course_enrollments,cross_department_approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+teaching_assignments,id,uuid,no,server-generated UUID,PK,
+teaching_assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+teaching_assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+teaching_assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+teaching_assignments,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+teaching_assignments,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+teaching_assignments,section_id,uuid,yes,none,FK-SCOPE,sections.id
+teaching_assignments,lab_batch_id,uuid,yes,none,FK-SCOPE,lab_batches.id
+teaching_assignments,teaching_kind,text,no,none,ENUM:TEACHING_KIND,
+teaching_assignments,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+teaching_assignments,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+teaching_assignments,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+record_handovers,id,uuid,no,server-generated UUID,PK,
+record_handovers,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+record_handovers,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+record_handovers,student_id,uuid,no,none,FK-SCOPE,students.id
+record_handovers,from_department_id,uuid,no,none,FK-SCOPE,departments.id
+record_handovers,to_department_id,uuid,no,none,FK-SCOPE,departments.id
+record_handovers,approval_id,uuid,no,none,FK-SCOPE,approval_requests.id
+record_handovers,effective_date,date,no,none,TEMPORAL-DOMAIN,
+record_handovers,manifest,jsonb,no,none,TYPED-JSON,
+record_handovers,state,text,no,none,ENUM:REVIEW,
+rooms,id,uuid,no,server-generated UUID,PK,
+rooms,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+rooms,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+rooms,room_code,text,no,none,TEXT-DOMAIN,
+rooms,home_department_id,uuid,yes,none,FK-SCOPE,departments.id
+rooms,room_type,text,no,none,ENUM:ROOM_TYPE,
+rooms,capacity,integer,no,none,NONNEGATIVE-INTEGER,
+rooms,status,text,no,none,ENUM:ACTIVE,
+room_authorizations,id,uuid,no,server-generated UUID,PK,
+room_authorizations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+room_authorizations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+room_authorizations,department_id,uuid,no,none,FK-SCOPE,departments.id
+room_authorizations,room_id,uuid,no,none,FK-SCOPE,rooms.id
+room_authorizations,valid_from,date,no,none,TEMPORAL-DOMAIN,
+room_authorizations,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+room_authorizations,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+working_day_templates,id,uuid,no,server-generated UUID,PK,
+working_day_templates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+working_day_templates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+working_day_templates,department_id,uuid,no,none,FK-SCOPE,departments.id
+working_day_templates,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+working_day_templates,day_of_week,integer,no,none,INTEGER-1-7,
+working_day_templates,version,integer,no,none,POSITIVE-INTEGER,
+working_day_templates,is_working,boolean,no,none,COLUMN-TYPE,
+working_day_templates,effective_from,date,no,none,TEMPORAL-DOMAIN,
+working_day_templates,state,text,no,none,ENUM:VERSION_REVIEW,
+periods,id,uuid,no,server-generated UUID,PK,
+periods,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+periods,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+periods,department_id,uuid,no,none,FK-SCOPE,departments.id
+periods,working_day_template_id,uuid,no,none,FK-SCOPE,working_day_templates.id
+periods,period_no,integer,no,none,POSITIVE-INTEGER,
+periods,start_time,time without time zone,no,none,TEMPORAL-DOMAIN,
+periods,end_time,time without time zone,no,none,TEMPORAL-DOMAIN,
+periods,kind,text,no,none,ENUM:PERIOD_KIND,
+calendar_events,id,uuid,no,server-generated UUID,PK,
+calendar_events,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+calendar_events,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+calendar_events,department_id,uuid,no,none,FK-SCOPE,departments.id
+calendar_events,academic_term_id,uuid,yes,none,FK-SCOPE,academic_terms.id
+calendar_events,title,text,no,none,TEXT-DOMAIN,
+calendar_events,kind,text,no,none,ENUM:CALENDAR_KIND,
+calendar_events,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+calendar_events,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+calendar_events,visibility,text,no,none,ENUM:VISIBILITY,
+calendar_events,state,text,no,none,ENUM:CALENDAR_STATE,
+timetable_versions,id,uuid,no,server-generated UUID,PK,
+timetable_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+timetable_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+timetable_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+timetable_versions,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+timetable_versions,version,integer,no,none,POSITIVE-INTEGER,
+timetable_versions,effective_from,date,no,none,TEMPORAL-DOMAIN,
+timetable_versions,effective_until,date,yes,none,TEMPORAL-DOMAIN,
+timetable_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+timetable_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+timetable_slots,id,uuid,no,server-generated UUID,PK,
+timetable_slots,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+timetable_slots,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+timetable_slots,department_id,uuid,no,none,FK-SCOPE,departments.id
+timetable_slots,timetable_version_id,uuid,no,none,FK-SCOPE,timetable_versions.id
+timetable_slots,slot_code,text,no,none,TEXT-DOMAIN,
+timetable_slots,teaching_assignment_id,uuid,no,none,FK-SCOPE,teaching_assignments.id
+timetable_slots,period_id,uuid,no,none,FK-SCOPE,periods.id
+timetable_slots,room_id,uuid,yes,none,FK-SCOPE,rooms.id
+timetable_slots,duration_periods,integer,no,none,NONNEGATIVE-INTEGER,
+timetable_slots,day_of_week,integer,no,none,INTEGER-1-7,
+class_sessions,id,uuid,no,server-generated UUID,PK,
+class_sessions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+class_sessions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+class_sessions,department_id,uuid,no,none,FK-SCOPE,departments.id
+class_sessions,timetable_slot_id,uuid,yes,none,FK-SCOPE,timetable_slots.id
+class_sessions,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+class_sessions,section_id,uuid,yes,none,FK-SCOPE,sections.id
+class_sessions,lab_batch_id,uuid,yes,none,FK-SCOPE,lab_batches.id
+class_sessions,session_date,date,no,none,TEMPORAL-DOMAIN,
+class_sessions,sequence_no,integer,no,none,POSITIVE-INTEGER,
+class_sessions,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+class_sessions,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+class_sessions,kind,text,no,none,ENUM:SESSION_KIND,
+class_sessions,state,text,no,none,ENUM:SESSION_STATE,
+class_sessions,supersedes_session_id,uuid,yes,none,FK-SCOPE,class_sessions.id
+session_instructors,id,uuid,no,server-generated UUID,PK,
+session_instructors,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+session_instructors,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+session_instructors,department_id,uuid,no,none,FK-SCOPE,departments.id
+session_instructors,session_id,uuid,no,none,FK-SCOPE,class_sessions.id
+session_instructors,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+session_instructors,teaching_assignment_id,uuid,yes,none,FK-SCOPE,teaching_assignments.id
+session_instructors,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+session_instructors,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+session_instructors,authority_grant_id,uuid,yes,none,FK-SCOPE,role_grants.id
+substitution_requests,id,uuid,no,server-generated UUID,PK,
+substitution_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+substitution_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+substitution_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+substitution_requests,session_id,uuid,no,none,FK-SCOPE,class_sessions.id
+substitution_requests,unavailable_faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+substitution_requests,substitute_faculty_id,uuid,yes,none,FK-SCOPE,faculty.id
+substitution_requests,state,text,no,none,ENUM:SUBSTITUTION_STATE,
+substitution_requests,accepted_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+substitution_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+substitution_requests,reason_code,text,yes,none,TEXT-DOMAIN,
+faculty_availability,id,uuid,no,server-generated UUID,PK,
+faculty_availability,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+faculty_availability,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+faculty_availability,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+faculty_availability,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+faculty_availability,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+faculty_availability,availability,text,no,none,ENUM:AVAILABILITY,
+faculty_availability,scope_note,text,yes,none,TEXT-DOMAIN,
+room_reservations,id,uuid,no,server-generated UUID,PK,
+room_reservations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+room_reservations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+room_reservations,room_id,uuid,no,none,FK-SCOPE,rooms.id
+room_reservations,requester_department_id,uuid,no,none,FK-SCOPE,departments.id
+room_reservations,class_session_id,uuid,yes,none,FK-SCOPE,class_sessions.id
+room_reservations,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+room_reservations,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+room_reservations,state,text,no,none,ENUM:RESERVATION_STATE,
+room_reservations,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+workload_records,id,uuid,no,server-generated UUID,PK,
+workload_records,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+workload_records,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+workload_records,department_id,uuid,no,none,FK-SCOPE,departments.id
+workload_records,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+workload_records,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+workload_records,period_start,date,no,none,TEMPORAL-DOMAIN,
+workload_records,kind,text,no,none,ENUM:WORKLOAD_KIND,
+workload_records,version,integer,no,none,POSITIVE-INTEGER,
+workload_records,planned_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+workload_records,actual_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+workload_records,source_run_id,uuid,yes,none,FK-SCOPE,calculation_runs.id
+attendance_sessions,id,uuid,no,server-generated UUID,PK,
+attendance_sessions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_sessions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_sessions,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_sessions,class_session_id,uuid,no,none,FK-SCOPE,class_sessions.id
+attendance_sessions,state,text,no,none,ENUM:ATTENDANCE_SESSION_STATE,
+attendance_sessions,submitted_by,uuid,yes,none,FK-SCOPE,accounts.id
+attendance_sessions,submitted_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+attendance_sessions,edit_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+attendance_sessions,locked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+attendance_sessions,row_version,bigint,no,1,POSITIVE-INTEGER,
+attendance_records,id,uuid,no,server-generated UUID,PK,
+attendance_records,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_records,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_records,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_records,attendance_session_id,uuid,no,none,FK-SCOPE,attendance_sessions.id
+attendance_records,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+attendance_records,actual_status,text,no,none,ENUM:ATTENDANCE_STATUS,
+attendance_records,recorded_by,uuid,no,none,FK-SCOPE,accounts.id
+attendance_records,row_version,bigint,no,1,POSITIVE-INTEGER,
+attendance_revisions,id,uuid,no,server-generated UUID,PK,
+attendance_revisions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_revisions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_revisions,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_revisions,attendance_record_id,uuid,no,none,FK-SCOPE,attendance_records.id
+attendance_revisions,revision_no,integer,no,none,POSITIVE-INTEGER,
+attendance_revisions,previous_status,text,yes,none,ENUM:ATTENDANCE_STATUS,
+attendance_revisions,new_status,text,no,none,ENUM:ATTENDANCE_STATUS,
+attendance_revisions,changed_by,uuid,no,none,FK-SCOPE,accounts.id
+attendance_revisions,change_reason,text,yes,none,TEXT-DOMAIN,
+attendance_revisions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+attendance_revisions,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+attendance_adjustments,id,uuid,no,server-generated UUID,PK,
+attendance_adjustments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_adjustments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_adjustments,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_adjustments,attendance_record_id,uuid,no,none,FK-SCOPE,attendance_records.id
+attendance_adjustments,revision_no,integer,no,none,POSITIVE-INTEGER,
+attendance_adjustments,adjusted_status,text,no,none,ENUM:ATTENDANCE_STATUS,
+attendance_adjustments,rule_set_id,uuid,no,none,FK-SCOPE,academic_rule_sets.id
+attendance_adjustments,approval_id,uuid,no,none,FK-SCOPE,approval_requests.id
+attendance_adjustments,reason,text,no,none,TEXT-DOMAIN,
+attendance_adjustments,state,text,no,none,ENUM:ATT_ADJUSTMENT,
+attendance_correction_requests,id,uuid,no,server-generated UUID,PK,
+attendance_correction_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_correction_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_correction_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_correction_requests,attendance_record_id,uuid,no,none,FK-SCOPE,attendance_records.id
+attendance_correction_requests,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+attendance_correction_requests,desired_status,text,no,none,ENUM:ATTENDANCE_STATUS,
+attendance_correction_requests,reason,text,no,none,TEXT-DOMAIN,
+attendance_correction_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+attendance_correction_requests,state,text,no,none,ENUM:REVIEW,
+attendance_summaries,id,uuid,no,server-generated UUID,PK,
+attendance_summaries,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attendance_summaries,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attendance_summaries,department_id,uuid,no,none,FK-SCOPE,departments.id
+attendance_summaries,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+attendance_summaries,calculation_run_id,uuid,no,none,FK-SCOPE,calculation_runs.id
+attendance_summaries,conducted,integer,no,none,NONNEGATIVE-INTEGER,
+attendance_summaries,attended,integer,no,none,NONNEGATIVE-INTEGER,
+attendance_summaries,absent,integer,no,none,NONNEGATIVE-INTEGER,
+attendance_summaries,adjusted_attended,integer,yes,none,NONNEGATIVE-INTEGER,
+attendance_summaries,percentage,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+attendance_summaries,eligibility,text,no,none,ENUM:ELIGIBILITY,
+offline_sync_operations,id,uuid,no,server-generated UUID,PK,
+offline_sync_operations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+offline_sync_operations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+offline_sync_operations,department_id,uuid,no,none,FK-SCOPE,departments.id
+offline_sync_operations,account_id,uuid,no,none,FK-SCOPE,accounts.id
+offline_sync_operations,attendance_session_id,uuid,yes,none,FK-SCOPE,attendance_sessions.id
+offline_sync_operations,client_operation_id,uuid,no,none,COLUMN-TYPE,
+offline_sync_operations,base_version,bigint,no,none,NONNEGATIVE-INTEGER,
+offline_sync_operations,received_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+offline_sync_operations,result_state,text,no,none,ENUM:OFFLINE_STATE,
+offline_sync_operations,result_version,bigint,yes,none,NONNEGATIVE-INTEGER,
+offline_sync_operations,error_code,text,yes,none,TEXT-DOMAIN,
+assessment_definitions,id,uuid,no,server-generated UUID,PK,
+assessment_definitions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assessment_definitions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assessment_definitions,department_id,uuid,no,none,FK-SCOPE,departments.id
+assessment_definitions,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+assessment_definitions,component_code,text,no,none,TEXT-DOMAIN,
+assessment_definitions,version,integer,no,none,POSITIVE-INTEGER,
+assessment_definitions,component_kind,text,no,none,ENUM:COMPONENT,
+assessment_definitions,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assessment_definitions,weight,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assessment_definitions,rule_set_id,uuid,no,none,FK-SCOPE,academic_rule_sets.id
+assessment_definitions,due_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+assessment_definitions,state,text,no,none,ENUM:VERSION_REVIEW,
+assessment_definitions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+assessment_questions,id,uuid,no,server-generated UUID,PK,
+assessment_questions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assessment_questions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assessment_questions,department_id,uuid,no,none,FK-SCOPE,departments.id
+assessment_questions,assessment_definition_id,uuid,no,none,FK-SCOPE,assessment_definitions.id
+assessment_questions,question_code,text,no,none,TEXT-DOMAIN,
+assessment_questions,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assessment_questions,bloom_level,text,yes,none,ENUM:BLOOM,
+assessment_questions,question_file_id,uuid,yes,none,FK-SCOPE,files.id
+mark_submissions,id,uuid,no,server-generated UUID,PK,
+mark_submissions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+mark_submissions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+mark_submissions,department_id,uuid,no,none,FK-SCOPE,departments.id
+mark_submissions,assessment_definition_id,uuid,no,none,FK-SCOPE,assessment_definitions.id
+mark_submissions,submission_version,integer,no,none,POSITIVE-INTEGER,
+mark_submissions,submitted_by,uuid,no,none,FK-SCOPE,accounts.id
+mark_submissions,submitted_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+mark_submissions,edit_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+mark_submissions,state,text,no,none,ENUM:MARK_SUBMISSION_STATE,
+mark_submissions,locked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+mark_submissions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+assessment_scores,id,uuid,no,server-generated UUID,PK,
+assessment_scores,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assessment_scores,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assessment_scores,department_id,uuid,no,none,FK-SCOPE,departments.id
+assessment_scores,mark_submission_id,uuid,no,none,FK-SCOPE,mark_submissions.id
+assessment_scores,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+assessment_scores,score_status,text,no,none,ENUM:SCORE_STATUS,
+assessment_scores,marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assessment_scores,evaluator_id,uuid,no,none,FK-SCOPE,accounts.id
+assessment_scores,row_version,bigint,no,1,POSITIVE-INTEGER,
+question_scores,id,uuid,no,server-generated UUID,PK,
+question_scores,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+question_scores,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+question_scores,department_id,uuid,no,none,FK-SCOPE,departments.id
+question_scores,assessment_score_id,uuid,no,none,FK-SCOPE,assessment_scores.id
+question_scores,assessment_question_id,uuid,no,none,FK-SCOPE,assessment_questions.id
+question_scores,marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+question_scores,score_status,text,no,none,ENUM:SCORE_STATUS,
+mark_revisions,id,uuid,no,server-generated UUID,PK,
+mark_revisions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+mark_revisions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+mark_revisions,department_id,uuid,no,none,FK-SCOPE,departments.id
+mark_revisions,assessment_score_id,uuid,no,none,FK-SCOPE,assessment_scores.id
+mark_revisions,revision_no,integer,no,none,POSITIVE-INTEGER,
+mark_revisions,previous_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+mark_revisions,new_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+mark_revisions,previous_status,text,no,none,ENUM:SCORE_STATUS,
+mark_revisions,new_status,text,no,none,ENUM:SCORE_STATUS,
+mark_revisions,changed_by,uuid,no,none,FK-SCOPE,accounts.id
+mark_revisions,reason,text,yes,none,TEXT-DOMAIN,
+mark_revisions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+mark_correction_requests,id,uuid,no,server-generated UUID,PK,
+mark_correction_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+mark_correction_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+mark_correction_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+mark_correction_requests,assessment_score_id,uuid,no,none,FK-SCOPE,assessment_scores.id
+mark_correction_requests,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+mark_correction_requests,requested_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+mark_correction_requests,requested_status,text,no,none,ENUM:SCORE_STATUS,
+mark_correction_requests,reason,text,no,none,TEXT-DOMAIN,
+mark_correction_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+mark_correction_requests,state,text,no,none,ENUM:REVIEW,
+assessment_publications,id,uuid,no,server-generated UUID,PK,
+assessment_publications,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assessment_publications,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assessment_publications,department_id,uuid,no,none,FK-SCOPE,departments.id
+assessment_publications,mark_submission_id,uuid,no,none,FK-SCOPE,mark_submissions.id
+assessment_publications,publication_no,integer,no,none,POSITIVE-INTEGER,
+assessment_publications,published_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+assessment_publications,published_by,uuid,no,none,FK-SCOPE,accounts.id
+assessment_publications,is_final,boolean,no,none,COLUMN-TYPE,
+assessment_publications,state,text,no,none,ENUM:PUBLICATION_STATE,
+internal_mark_results,id,uuid,no,server-generated UUID,PK,
+internal_mark_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+internal_mark_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+internal_mark_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+internal_mark_results,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+internal_mark_results,calculation_run_id,uuid,no,none,FK-SCOPE,calculation_runs.id
+internal_mark_results,final_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+internal_mark_results,result_state,text,no,none,ENUM:INTERNAL_RESULT_STATE,
+internal_mark_results,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+exam_events,id,uuid,no,server-generated UUID,PK,
+exam_events,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+exam_events,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+exam_events,department_id,uuid,no,none,FK-SCOPE,departments.id
+exam_events,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+exam_events,exam_code,text,no,none,TEXT-DOMAIN,
+exam_events,kind,text,no,none,ENUM:EXAM_KIND,
+exam_events,state,text,no,none,ENUM:EXAM_STATE,
+exam_events,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+exam_papers,id,uuid,no,server-generated UUID,PK,
+exam_papers,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+exam_papers,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+exam_papers,department_id,uuid,no,none,FK-SCOPE,departments.id
+exam_papers,exam_event_id,uuid,no,none,FK-SCOPE,exam_events.id
+exam_papers,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+exam_papers,paper_code,text,no,none,TEXT-DOMAIN,
+exam_papers,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+exam_papers,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+exam_papers,paper_file_id,uuid,yes,none,FK-SCOPE,files.id
+exam_papers,answer_key_file_id,uuid,yes,none,FK-SCOPE,files.id
+exam_papers,state,text,no,none,ENUM:EXAM_STATE,
+exam_seats,id,uuid,no,server-generated UUID,PK,
+exam_seats,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+exam_seats,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+exam_seats,department_id,uuid,no,none,FK-SCOPE,departments.id
+exam_seats,exam_paper_id,uuid,no,none,FK-SCOPE,exam_papers.id
+exam_seats,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+exam_seats,room_id,uuid,no,none,FK-SCOPE,rooms.id
+exam_seats,seat_label,text,no,none,TEXT-DOMAIN,
+invigilation_assignments,id,uuid,no,server-generated UUID,PK,
+invigilation_assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+invigilation_assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+invigilation_assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+invigilation_assignments,exam_paper_id,uuid,no,none,FK-SCOPE,exam_papers.id
+invigilation_assignments,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+invigilation_assignments,room_id,uuid,no,none,FK-SCOPE,rooms.id
+invigilation_assignments,state,text,no,none,ENUM:INVIGILATION_STATE,
+exam_attendance,id,uuid,no,server-generated UUID,PK,
+exam_attendance,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+exam_attendance,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+exam_attendance,department_id,uuid,no,none,FK-SCOPE,departments.id
+exam_attendance,exam_paper_id,uuid,no,none,FK-SCOPE,exam_papers.id
+exam_attendance,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+exam_attendance,status,text,no,none,ENUM:PRESENCE,
+exam_attendance,recorded_by,uuid,no,none,FK-SCOPE,accounts.id
+university_result_imports,id,uuid,no,server-generated UUID,PK,
+university_result_imports,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+university_result_imports,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+university_result_imports,department_id,uuid,no,none,FK-SCOPE,departments.id
+university_result_imports,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+university_result_imports,source_file_id,uuid,yes,none,FK-SCOPE,files.id
+university_result_imports,source_reference,text,no,none,TEXT-DOMAIN,
+university_result_imports,import_batch_id,uuid,yes,none,FK-SCOPE,import_batches.id
+university_result_imports,state,text,no,none,ENUM:IMPORT_RESULT_STATE,
+university_result_imports,verified_by,uuid,yes,none,FK-SCOPE,accounts.id
+university_course_results,id,uuid,no,server-generated UUID,PK,
+university_course_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+university_course_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+university_course_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+university_course_results,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+university_course_results,attempt_no,integer,no,none,POSITIVE-INTEGER,
+university_course_results,revision_no,integer,no,none,POSITIVE-INTEGER,
+university_course_results,result_import_id,uuid,no,none,FK-SCOPE,university_result_imports.id
+university_course_results,see_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+university_course_results,ia_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+university_course_results,grade,text,yes,none,TEXT-DOMAIN,
+university_course_results,grade_points,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+university_course_results,status,text,no,none,ENUM:RESULT_STATUS,
+university_course_results,revision_kind,text,no,none,ENUM:REVISION_KIND,
+university_course_results,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+semester_results,id,uuid,no,server-generated UUID,PK,
+semester_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+semester_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+semester_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+semester_results,semester_enrollment_id,uuid,no,none,FK-SCOPE,semester_enrollments.id
+semester_results,calculation_run_id,uuid,no,none,FK-SCOPE,calculation_runs.id
+semester_results,sgpa,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+semester_results,cgpa,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+semester_results,credits_earned,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+semester_results,status,text,no,none,ENUM:RESULT_STATUS,
+syllabus_modules,id,uuid,no,server-generated UUID,PK,
+syllabus_modules,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+syllabus_modules,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+syllabus_modules,department_id,uuid,no,none,FK-SCOPE,departments.id
+syllabus_modules,course_id,uuid,no,none,FK-SCOPE,courses.id
+syllabus_modules,module_no,integer,no,none,POSITIVE-INTEGER,
+syllabus_modules,title,text,no,none,TEXT-DOMAIN,
+syllabus_modules,planned_hours,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+syllabus_topics,id,uuid,no,server-generated UUID,PK,
+syllabus_topics,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+syllabus_topics,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+syllabus_topics,department_id,uuid,no,none,FK-SCOPE,departments.id
+syllabus_topics,syllabus_module_id,uuid,no,none,FK-SCOPE,syllabus_modules.id
+syllabus_topics,topic_no,integer,no,none,POSITIVE-INTEGER,
+syllabus_topics,title,text,no,none,TEXT-DOMAIN,
+syllabus_topics,planned_hours,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+lesson_plan_versions,id,uuid,no,server-generated UUID,PK,
+lesson_plan_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lesson_plan_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lesson_plan_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+lesson_plan_versions,teaching_assignment_id,uuid,no,none,FK-SCOPE,teaching_assignments.id
+lesson_plan_versions,version,integer,no,none,POSITIVE-INTEGER,
+lesson_plan_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+lesson_plan_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+lesson_plan_items,id,uuid,no,server-generated UUID,PK,
+lesson_plan_items,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lesson_plan_items,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lesson_plan_items,department_id,uuid,no,none,FK-SCOPE,departments.id
+lesson_plan_items,lesson_plan_version_id,uuid,no,none,FK-SCOPE,lesson_plan_versions.id
+lesson_plan_items,syllabus_topic_id,uuid,no,none,FK-SCOPE,syllabus_topics.id
+lesson_plan_items,expected_completion,date,yes,none,TEMPORAL-DOMAIN,
+lesson_plan_items,planned_hours,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+teaching_diary_entries,id,uuid,no,server-generated UUID,PK,
+teaching_diary_entries,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+teaching_diary_entries,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+teaching_diary_entries,department_id,uuid,no,none,FK-SCOPE,departments.id
+teaching_diary_entries,class_session_id,uuid,no,none,FK-SCOPE,class_sessions.id
+teaching_diary_entries,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+teaching_diary_entries,remarks,text,yes,none,TEXT-DOMAIN,
+teaching_diary_entries,state,text,no,none,ENUM:DIARY_STATE,
+teaching_diary_entries,row_version,bigint,no,1,POSITIVE-INTEGER,
+diary_topic_coverage,id,uuid,no,server-generated UUID,PK,
+diary_topic_coverage,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+diary_topic_coverage,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+diary_topic_coverage,department_id,uuid,no,none,FK-SCOPE,departments.id
+diary_topic_coverage,diary_entry_id,uuid,no,none,FK-SCOPE,teaching_diary_entries.id
+diary_topic_coverage,syllabus_topic_id,uuid,no,none,FK-SCOPE,syllabus_topics.id
+diary_topic_coverage,hours_covered,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+diary_topic_coverage,completion_state,text,no,none,ENUM:COMPLETION,
+assignments,id,uuid,no,server-generated UUID,PK,
+assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignments,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+assignments,assignment_code,text,no,none,TEXT-DOMAIN,
+assignments,title,text,no,none,TEXT-DOMAIN,
+assignments,instructions,text,no,none,TEXT-DOMAIN,
+assignments,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assignments,publish_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+assignments,deadline,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+assignments,mode,text,no,none,ENUM:ASSIGNMENT_MODE,
+assignments,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+assignments,assessment_definition_id,uuid,yes,none,FK-SCOPE,assessment_definitions.id
+assignments,source_assignment_id,uuid,yes,none,FK-SCOPE,assignments.id
+assignment_attachments,id,uuid,no,server-generated UUID,PK,
+assignment_attachments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_attachments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_attachments,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_attachments,assignment_id,uuid,no,none,FK-SCOPE,assignments.id
+assignment_attachments,file_id,uuid,no,none,FK-SCOPE,files.id
+assignment_groups,id,uuid,no,server-generated UUID,PK,
+assignment_groups,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_groups,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_groups,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_groups,assignment_id,uuid,no,none,FK-SCOPE,assignments.id
+assignment_groups,group_code,text,no,none,TEXT-DOMAIN,
+assignment_groups,state,text,no,none,ENUM:TEAM_STATE,
+assignment_group_members,id,uuid,no,server-generated UUID,PK,
+assignment_group_members,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_group_members,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_group_members,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_group_members,assignment_group_id,uuid,no,none,FK-SCOPE,assignment_groups.id
+assignment_group_members,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+assignment_submissions,id,uuid,no,server-generated UUID,PK,
+assignment_submissions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_submissions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_submissions,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_submissions,assignment_id,uuid,no,none,FK-SCOPE,assignments.id
+assignment_submissions,course_enrollment_id,uuid,yes,none,FK-SCOPE,course_enrollments.id
+assignment_submissions,assignment_group_id,uuid,yes,none,FK-SCOPE,assignment_groups.id
+assignment_submissions,submitter_key,text,no,none,TYPED-REFERENCE,
+assignment_submissions,revision_no,integer,no,none,POSITIVE-INTEGER,
+assignment_submissions,submitted_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+assignment_submissions,submission_mode,text,no,none,ENUM:SUBMISSION_MODE,
+assignment_submissions,text_content,text,yes,none,TEXT-DOMAIN,
+assignment_submissions,state,text,no,none,ENUM:SUBMISSION_STATE,
+assignment_submissions,is_late,boolean,no,none,COLUMN-TYPE,
+submission_files,id,uuid,no,server-generated UUID,PK,
+submission_files,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+submission_files,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+submission_files,department_id,uuid,no,none,FK-SCOPE,departments.id
+submission_files,submission_id,uuid,no,none,FK-SCOPE,assignment_submissions.id
+submission_files,file_id,uuid,no,none,FK-SCOPE,files.id
+assignment_rubric_items,id,uuid,no,server-generated UUID,PK,
+assignment_rubric_items,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_rubric_items,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_rubric_items,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_rubric_items,assignment_id,uuid,no,none,FK-SCOPE,assignments.id
+assignment_rubric_items,item_no,integer,no,none,POSITIVE-INTEGER,
+assignment_rubric_items,criteria,text,no,none,TEXT-DOMAIN,
+assignment_rubric_items,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assignment_evaluations,id,uuid,no,server-generated UUID,PK,
+assignment_evaluations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assignment_evaluations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assignment_evaluations,department_id,uuid,no,none,FK-SCOPE,departments.id
+assignment_evaluations,submission_id,uuid,no,none,FK-SCOPE,assignment_submissions.id
+assignment_evaluations,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+assignment_evaluations,revision_no,integer,no,none,POSITIVE-INTEGER,
+assignment_evaluations,marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assignment_evaluations,feedback,text,yes,none,TEXT-DOMAIN,
+assignment_evaluations,evaluated_by,uuid,no,none,FK-SCOPE,accounts.id
+assignment_evaluations,state,text,no,none,ENUM:EVALUATION_STATE,
+assignment_evaluations,published_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+assignment_evaluations,returned_file_id,uuid,yes,none,FK-SCOPE,files.id
+rubric_scores,id,uuid,no,server-generated UUID,PK,
+rubric_scores,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+rubric_scores,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+rubric_scores,department_id,uuid,no,none,FK-SCOPE,departments.id
+rubric_scores,evaluation_id,uuid,no,none,FK-SCOPE,assignment_evaluations.id
+rubric_scores,rubric_item_id,uuid,no,none,FK-SCOPE,assignment_rubric_items.id
+rubric_scores,marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+rubric_scores,feedback,text,yes,none,TEXT-DOMAIN,
+similarity_reviews,id,uuid,no,server-generated UUID,PK,
+similarity_reviews,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+similarity_reviews,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+similarity_reviews,department_id,uuid,no,none,FK-SCOPE,departments.id
+similarity_reviews,submission_id,uuid,yes,none,FK-SCOPE,assignment_submissions.id
+similarity_reviews,project_id,uuid,yes,none,FK-SCOPE,projects.id
+similarity_reviews,provider_reference,text,yes,none,TEXT-DOMAIN,
+similarity_reviews,match_score,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+similarity_reviews,review_state,text,no,none,ENUM:SIMILARITY_STATE,
+similarity_reviews,reviewer_id,uuid,yes,none,FK-SCOPE,accounts.id
+similarity_reviews,finding,text,yes,none,TEXT-DOMAIN,
+learning_resources,id,uuid,no,server-generated UUID,PK,
+learning_resources,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+learning_resources,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+learning_resources,department_id,uuid,no,none,FK-SCOPE,departments.id
+learning_resources,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+learning_resources,syllabus_module_id,uuid,yes,none,FK-SCOPE,syllabus_modules.id
+learning_resources,title,text,no,none,TEXT-DOMAIN,
+learning_resources,resource_kind,text,no,none,ENUM:RESOURCE_KIND,
+learning_resources,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+learning_resources,publish_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+resource_versions,id,uuid,no,server-generated UUID,PK,
+resource_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+resource_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+resource_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+resource_versions,resource_id,uuid,no,none,FK-SCOPE,learning_resources.id
+resource_versions,version,integer,no,none,POSITIVE-INTEGER,
+resource_versions,file_id,uuid,yes,none,FK-SCOPE,files.id
+resource_versions,external_url,text,yes,none,TEXT-DOMAIN,
+resource_versions,created_by,uuid,no,none,FK-SCOPE,accounts.id
+resource_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+quizzes,id,uuid,no,server-generated UUID,PK,
+quizzes,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+quizzes,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+quizzes,department_id,uuid,no,none,FK-SCOPE,departments.id
+quizzes,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+quizzes,quiz_code,text,no,none,TEXT-DOMAIN,
+quizzes,version,integer,no,none,POSITIVE-INTEGER,
+quizzes,title,text,no,none,TEXT-DOMAIN,
+quizzes,opens_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+quizzes,closes_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+quizzes,assessment_definition_id,uuid,yes,none,FK-SCOPE,assessment_definitions.id
+quizzes,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+quiz_questions,id,uuid,no,server-generated UUID,PK,
+quiz_questions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+quiz_questions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+quiz_questions,department_id,uuid,no,none,FK-SCOPE,departments.id
+quiz_questions,quiz_id,uuid,no,none,FK-SCOPE,quizzes.id
+quiz_questions,question_no,integer,no,none,POSITIVE-INTEGER,
+quiz_questions,prompt,text,no,none,TEXT-DOMAIN,
+quiz_questions,options,jsonb,no,none,TYPED-JSON,
+quiz_questions,answer_key,jsonb,no,none,TYPED-JSON,
+quiz_questions,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+quiz_attempts,id,uuid,no,server-generated UUID,PK,
+quiz_attempts,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+quiz_attempts,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+quiz_attempts,department_id,uuid,no,none,FK-SCOPE,departments.id
+quiz_attempts,quiz_id,uuid,no,none,FK-SCOPE,quizzes.id
+quiz_attempts,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+quiz_attempts,attempt_no,integer,no,none,POSITIVE-INTEGER,
+quiz_attempts,submitted_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+quiz_attempts,state,text,no,none,ENUM:QUIZ_ATTEMPT_STATE,
+quiz_attempts,score,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+quiz_responses,id,uuid,no,server-generated UUID,PK,
+quiz_responses,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+quiz_responses,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+quiz_responses,department_id,uuid,no,none,FK-SCOPE,departments.id
+quiz_responses,quiz_attempt_id,uuid,no,none,FK-SCOPE,quiz_attempts.id
+quiz_responses,quiz_question_id,uuid,no,none,FK-SCOPE,quiz_questions.id
+quiz_responses,answer,jsonb,no,none,TYPED-JSON,
+quiz_responses,score,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+discussion_threads,id,uuid,no,server-generated UUID,PK,
+discussion_threads,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+discussion_threads,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+discussion_threads,department_id,uuid,no,none,FK-SCOPE,departments.id
+discussion_threads,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+discussion_threads,author_id,uuid,no,none,FK-SCOPE,accounts.id
+discussion_threads,title,text,no,none,TEXT-DOMAIN,
+discussion_threads,kind,text,no,none,ENUM:DISCUSSION_KIND,
+discussion_threads,state,text,no,none,ENUM:DISCUSSION_STATE,
+discussion_posts,id,uuid,no,server-generated UUID,PK,
+discussion_posts,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+discussion_posts,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+discussion_posts,department_id,uuid,no,none,FK-SCOPE,departments.id
+discussion_posts,thread_id,uuid,no,none,FK-SCOPE,discussion_threads.id
+discussion_posts,author_id,uuid,no,none,FK-SCOPE,accounts.id
+discussion_posts,message,text,no,none,TEXT-DOMAIN,
+discussion_posts,state,text,no,none,ENUM:DISCUSSION_STATE,
+discussion_posts,parent_post_id,uuid,yes,none,FK-SCOPE,discussion_posts.id
+lab_experiments,id,uuid,no,server-generated UUID,PK,
+lab_experiments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lab_experiments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lab_experiments,department_id,uuid,no,none,FK-SCOPE,departments.id
+lab_experiments,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+lab_experiments,experiment_no,integer,no,none,POSITIVE-INTEGER,
+lab_experiments,title,text,no,none,TEXT-DOMAIN,
+lab_experiments,instructions_file_id,uuid,yes,none,FK-SCOPE,files.id
+lab_experiments,assessment_definition_id,uuid,yes,none,FK-SCOPE,assessment_definitions.id
+lab_record_submissions,id,uuid,no,server-generated UUID,PK,
+lab_record_submissions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lab_record_submissions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lab_record_submissions,department_id,uuid,no,none,FK-SCOPE,departments.id
+lab_record_submissions,lab_experiment_id,uuid,no,none,FK-SCOPE,lab_experiments.id
+lab_record_submissions,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+lab_record_submissions,revision_no,integer,no,none,POSITIVE-INTEGER,
+lab_record_submissions,file_id,uuid,yes,none,FK-SCOPE,files.id
+lab_record_submissions,state,text,no,none,ENUM:SUBMISSION_STATE,
+lab_record_submissions,marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+lab_record_submissions,feedback,text,yes,none,TEXT-DOMAIN,
+mentor_assignments,id,uuid,no,server-generated UUID,PK,
+mentor_assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+mentor_assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+mentor_assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+mentor_assignments,student_id,uuid,no,none,FK-SCOPE,students.id
+mentor_assignments,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+mentor_assignments,valid_from,date,no,none,TEMPORAL-DOMAIN,
+mentor_assignments,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+mentor_assignments,state,text,no,none,ENUM:MENTOR_ASSIGNMENT_STATE,
+mentor_assignments,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+mentor_meetings,id,uuid,no,server-generated UUID,PK,
+mentor_meetings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+mentor_meetings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+mentor_meetings,department_id,uuid,no,none,FK-SCOPE,departments.id
+mentor_meetings,mentor_assignment_id,uuid,no,none,FK-SCOPE,mentor_assignments.id
+mentor_meetings,scheduled_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+mentor_meetings,state,text,no,none,ENUM:MEETING_STATE,
+mentor_meetings,shared_summary,text,yes,none,TEXT-DOMAIN,
+mentor_meetings,parent_present,boolean,no,none,COLUMN-TYPE,
+counselling_cases,id,uuid,no,server-generated UUID,PK,
+counselling_cases,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+counselling_cases,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+counselling_cases,department_id,uuid,no,none,FK-SCOPE,departments.id
+counselling_cases,mentor_assignment_id,uuid,no,none,FK-SCOPE,mentor_assignments.id
+counselling_cases,case_state,text,no,none,ENUM:CASE_STATE,
+counselling_cases,opened_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+counselling_cases,closed_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+counselling_notes,id,uuid,no,server-generated UUID,PK,
+counselling_notes,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+counselling_notes,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+counselling_notes,department_id,uuid,no,none,FK-SCOPE,departments.id
+counselling_notes,counselling_case_id,uuid,no,none,FK-SCOPE,counselling_cases.id
+counselling_notes,revision_no,integer,no,none,POSITIVE-INTEGER,
+counselling_notes,author_id,uuid,no,none,FK-SCOPE,accounts.id
+counselling_notes,protected_note,text,no,none,PROTECTED-FIELD,
+counselling_notes,file_id,uuid,yes,none,FK-SCOPE,files.id
+improvement_plans,id,uuid,no,server-generated UUID,PK,
+improvement_plans,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+improvement_plans,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+improvement_plans,department_id,uuid,no,none,FK-SCOPE,departments.id
+improvement_plans,mentor_assignment_id,uuid,no,none,FK-SCOPE,mentor_assignments.id
+improvement_plans,goal,text,no,none,TEXT-DOMAIN,
+improvement_plans,start_date,date,no,none,TEMPORAL-DOMAIN,
+improvement_plans,review_date,date,yes,none,TEMPORAL-DOMAIN,
+improvement_plans,state,text,no,none,ENUM:PLAN_STATE,
+improvement_plans,shared_with_student,boolean,no,none,COLUMN-TYPE,
+improvement_followups,id,uuid,no,server-generated UUID,PK,
+improvement_followups,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+improvement_followups,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+improvement_followups,department_id,uuid,no,none,FK-SCOPE,departments.id
+improvement_followups,improvement_plan_id,uuid,no,none,FK-SCOPE,improvement_plans.id
+improvement_followups,followup_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+improvement_followups,progress,text,no,none,TEXT-DOMAIN,
+improvement_followups,state,text,no,none,ENUM:PLAN_STATE,
+grievances,id,uuid,no,server-generated UUID,PK,
+grievances,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+grievances,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+grievances,department_id,uuid,no,none,FK-SCOPE,departments.id
+grievances,tracking_public_id,uuid,no,none,COLUMN-TYPE,
+grievances,tracking_token_hash,text,yes,none,PROTECTED-FIELD,
+grievances,submitter_id,uuid,yes,none,FK-SCOPE,accounts.id
+grievances,is_anonymous,boolean,no,none,COLUMN-TYPE,
+grievances,category,text,no,none,ENUM:GRIEVANCE_CATEGORY,
+grievances,priority,text,no,none,ENUM:PRIORITY,
+grievances,body,text,no,none,TEXT-DOMAIN,
+grievances,state,text,no,none,ENUM:GRIEVANCE_STATE,
+grievances,due_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+grievance_assignments,id,uuid,no,server-generated UUID,PK,
+grievance_assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+grievance_assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+grievance_assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+grievance_assignments,grievance_id,uuid,no,none,FK-SCOPE,grievances.id
+grievance_assignments,reviewer_id,uuid,no,none,FK-SCOPE,accounts.id
+grievance_assignments,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+grievance_assignments,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+grievance_updates,id,uuid,no,server-generated UUID,PK,
+grievance_updates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+grievance_updates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+grievance_updates,department_id,uuid,no,none,FK-SCOPE,departments.id
+grievance_updates,grievance_id,uuid,no,none,FK-SCOPE,grievances.id
+grievance_updates,author_id,uuid,yes,none,FK-SCOPE,accounts.id
+grievance_updates,update_kind,text,no,none,ENUM:GRIEVANCE_UPDATE,
+grievance_updates,message,text,no,none,TEXT-DOMAIN,
+grievance_updates,file_id,uuid,yes,none,FK-SCOPE,files.id
+grievance_updates,visibility,text,no,none,ENUM:GRIEVANCE_VISIBILITY,
+surveys,id,uuid,no,server-generated UUID,PK,
+surveys,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+surveys,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+surveys,department_id,uuid,no,none,FK-SCOPE,departments.id
+surveys,survey_code,text,no,none,TEXT-DOMAIN,
+surveys,version,integer,no,none,POSITIVE-INTEGER,
+surveys,kind,text,no,none,ENUM:SURVEY_KIND,
+surveys,title,text,no,none,TEXT-DOMAIN,
+surveys,privacy_mode,text,no,none,ENUM:PRIVACY,
+surveys,opens_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+surveys,closes_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+surveys,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+survey_questions,id,uuid,no,server-generated UUID,PK,
+survey_questions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+survey_questions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+survey_questions,department_id,uuid,no,none,FK-SCOPE,departments.id
+survey_questions,survey_id,uuid,no,none,FK-SCOPE,surveys.id
+survey_questions,question_no,integer,no,none,POSITIVE-INTEGER,
+survey_questions,prompt,text,no,none,TEXT-DOMAIN,
+survey_questions,response_type,text,no,none,ENUM:RESPONSE_TYPE,
+survey_questions,rating_scale,jsonb,yes,none,TYPED-JSON,
+survey_audiences,id,uuid,no,server-generated UUID,PK,
+survey_audiences,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+survey_audiences,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+survey_audiences,department_id,uuid,no,none,FK-SCOPE,departments.id
+survey_audiences,survey_id,uuid,no,none,FK-SCOPE,surveys.id
+survey_audiences,audience_kind,text,no,none,ENUM:AUDIENCE_KIND,
+survey_audiences,audience_key,text,no,none,TYPED-REFERENCE,
+survey_responses,id,uuid,no,server-generated UUID,PK,
+survey_responses,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+survey_responses,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+survey_responses,department_id,uuid,no,none,FK-SCOPE,departments.id
+survey_responses,survey_id,uuid,no,none,FK-SCOPE,surveys.id
+survey_responses,respondent_id,uuid,yes,none,FK-SCOPE,accounts.id
+survey_responses,opaque_response_id,uuid,no,none,COLUMN-TYPE,
+survey_responses,submitted_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+survey_answers,id,uuid,no,server-generated UUID,PK,
+survey_answers,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+survey_answers,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+survey_answers,department_id,uuid,no,none,FK-SCOPE,departments.id
+survey_answers,response_id,uuid,no,none,FK-SCOPE,survey_responses.id
+survey_answers,question_id,uuid,no,none,FK-SCOPE,survey_questions.id
+survey_answers,value,jsonb,no,none,TYPED-JSON,
+projects,id,uuid,no,server-generated UUID,PK,
+projects,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+projects,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+projects,department_id,uuid,no,none,FK-SCOPE,departments.id
+projects,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+projects,project_code,text,no,none,TEXT-DOMAIN,
+projects,kind,text,no,none,ENUM:PROJECT_KIND,
+projects,title,text,no,none,TEXT-DOMAIN,
+projects,domain,text,yes,none,TEXT-DOMAIN,
+projects,proposal_file_id,uuid,yes,none,FK-SCOPE,files.id
+projects,repository_url,text,yes,none,TEXT-DOMAIN,
+projects,demo_url,text,yes,none,TEXT-DOMAIN,
+projects,state,text,no,none,ENUM:TEAM_STATE,
+projects,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+projects,final_report_file_id,uuid,yes,none,FK-SCOPE,files.id
+project_members,id,uuid,no,server-generated UUID,PK,
+project_members,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_members,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_members,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_members,project_id,uuid,no,none,FK-SCOPE,projects.id
+project_members,student_id,uuid,no,none,FK-SCOPE,students.id
+project_members,member_role,text,no,none,ENUM:MEMBER_ROLE,
+project_members,state,text,no,none,ENUM:TEAM_STATE,
+project_guides,id,uuid,no,server-generated UUID,PK,
+project_guides,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_guides,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_guides,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_guides,project_id,uuid,no,none,FK-SCOPE,projects.id
+project_guides,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+project_guides,valid_from,date,no,none,TEMPORAL-DOMAIN,
+project_guides,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+project_milestones,id,uuid,no,server-generated UUID,PK,
+project_milestones,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_milestones,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_milestones,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_milestones,project_id,uuid,no,none,FK-SCOPE,projects.id
+project_milestones,milestone_no,integer,no,none,POSITIVE-INTEGER,
+project_milestones,title,text,no,none,TEXT-DOMAIN,
+project_milestones,due_date,date,yes,none,TEMPORAL-DOMAIN,
+project_milestones,state,text,no,none,ENUM:PLAN_STATE,
+project_progress_updates,id,uuid,no,server-generated UUID,PK,
+project_progress_updates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_progress_updates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_progress_updates,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_progress_updates,project_id,uuid,no,none,FK-SCOPE,projects.id
+project_progress_updates,milestone_id,uuid,yes,none,FK-SCOPE,project_milestones.id
+project_progress_updates,author_id,uuid,no,none,FK-SCOPE,accounts.id
+project_progress_updates,summary,text,no,none,TEXT-DOMAIN,
+project_progress_updates,file_id,uuid,yes,none,FK-SCOPE,files.id
+project_reviews,id,uuid,no,server-generated UUID,PK,
+project_reviews,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_reviews,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_reviews,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_reviews,project_id,uuid,no,none,FK-SCOPE,projects.id
+project_reviews,review_no,integer,no,none,POSITIVE-INTEGER,
+project_reviews,review_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+project_reviews,max_marks,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+project_reviews,state,text,no,none,ENUM:PROJECT_REVIEW_STATE,
+review_panel_members,id,uuid,no,server-generated UUID,PK,
+review_panel_members,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+review_panel_members,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+review_panel_members,department_id,uuid,no,none,FK-SCOPE,departments.id
+review_panel_members,project_review_id,uuid,no,none,FK-SCOPE,project_reviews.id
+review_panel_members,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+review_panel_members,panel_role,text,no,none,ENUM:PANEL_ROLE,
+project_review_scores,id,uuid,no,server-generated UUID,PK,
+project_review_scores,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+project_review_scores,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+project_review_scores,department_id,uuid,no,none,FK-SCOPE,departments.id
+project_review_scores,project_review_id,uuid,no,none,FK-SCOPE,project_reviews.id
+project_review_scores,project_member_id,uuid,no,none,FK-SCOPE,project_members.id
+project_review_scores,reviewer_id,uuid,no,none,FK-SCOPE,accounts.id
+project_review_scores,revision_no,integer,no,none,POSITIVE-INTEGER,
+project_review_scores,marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+project_review_scores,feedback,text,yes,none,TEXT-DOMAIN,
+project_review_scores,rubric,jsonb,yes,none,TYPED-JSON,
+project_review_scores,state,text,no,none,ENUM:EVALUATION_STATE,
+student_placement_profiles,id,uuid,no,server-generated UUID,PK,
+student_placement_profiles,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+student_placement_profiles,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+student_placement_profiles,department_id,uuid,no,none,FK-SCOPE,departments.id
+student_placement_profiles,student_id,uuid,no,none,FK-SCOPE,students.id
+student_placement_profiles,skills,jsonb,no,none,TYPED-JSON,
+student_placement_profiles,resume_file_id,uuid,yes,none,FK-SCOPE,files.id
+student_placement_profiles,preferred_roles,jsonb,yes,none,TYPED-JSON,
+student_placement_profiles,state,text,no,none,ENUM:PROFILE_STATE,
+companies,id,uuid,no,server-generated UUID,PK,
+companies,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+companies,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+companies,company_code,text,no,none,TEXT-DOMAIN,
+companies,name,text,no,none,TEXT-DOMAIN,
+companies,contacts,jsonb,yes,none,TYPED-JSON,
+opportunities,id,uuid,no,server-generated UUID,PK,
+opportunities,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+opportunities,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+opportunities,department_id,uuid,no,none,FK-SCOPE,departments.id
+opportunities,company_id,uuid,yes,none,FK-SCOPE,companies.id
+opportunities,opportunity_code,text,no,none,TEXT-DOMAIN,
+opportunities,kind,text,no,none,ENUM:OPPORTUNITY_KIND,
+opportunities,title,text,no,none,TEXT-DOMAIN,
+opportunities,eligibility_rules,jsonb,no,none,TYPED-JSON,
+opportunities,opens_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+opportunities,deadline,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+opportunities,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+opportunity_registrations,id,uuid,no,server-generated UUID,PK,
+opportunity_registrations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+opportunity_registrations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+opportunity_registrations,department_id,uuid,no,none,FK-SCOPE,departments.id
+opportunity_registrations,opportunity_id,uuid,no,none,FK-SCOPE,opportunities.id
+opportunity_registrations,student_id,uuid,no,none,FK-SCOPE,students.id
+opportunity_registrations,eligibility_snapshot,jsonb,yes,none,TYPED-JSON,
+opportunity_registrations,state,text,no,none,ENUM:REGISTRATION_STATE,
+opportunity_registrations,registered_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+recruitment_rounds,id,uuid,no,server-generated UUID,PK,
+recruitment_rounds,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+recruitment_rounds,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+recruitment_rounds,department_id,uuid,no,none,FK-SCOPE,departments.id
+recruitment_rounds,opportunity_id,uuid,no,none,FK-SCOPE,opportunities.id
+recruitment_rounds,round_no,integer,no,none,POSITIVE-INTEGER,
+recruitment_rounds,round_kind,text,no,none,ENUM:ROUND_KIND,
+recruitment_rounds,scheduled_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+recruitment_results,id,uuid,no,server-generated UUID,PK,
+recruitment_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+recruitment_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+recruitment_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+recruitment_results,registration_id,uuid,no,none,FK-SCOPE,opportunity_registrations.id
+recruitment_results,round_id,uuid,no,none,FK-SCOPE,recruitment_rounds.id
+recruitment_results,revision_no,integer,no,none,POSITIVE-INTEGER,
+recruitment_results,state,text,no,none,ENUM:RECRUITMENT_STATE,
+recruitment_results,verified_by,uuid,yes,none,FK-SCOPE,accounts.id
+job_offers,id,uuid,no,server-generated UUID,PK,
+job_offers,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+job_offers,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+job_offers,department_id,uuid,no,none,FK-SCOPE,departments.id
+job_offers,registration_id,uuid,no,none,FK-SCOPE,opportunity_registrations.id
+job_offers,offer_code,text,no,none,TEXT-DOMAIN,
+job_offers,offer_file_id,uuid,yes,none,FK-SCOPE,files.id
+job_offers,state,text,no,none,ENUM:OFFER_STATE,
+job_offers,received_at,date,yes,none,TEMPORAL-DOMAIN,
+internships,id,uuid,no,server-generated UUID,PK,
+internships,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+internships,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+internships,department_id,uuid,no,none,FK-SCOPE,departments.id
+internships,student_id,uuid,no,none,FK-SCOPE,students.id
+internships,company_id,uuid,yes,none,FK-SCOPE,companies.id
+internships,opportunity_id,uuid,yes,none,FK-SCOPE,opportunities.id
+internships,organization_name,text,no,none,TEXT-DOMAIN,
+internships,start_date,date,no,none,TEMPORAL-DOMAIN,
+internships,end_date,date,no,none,TEMPORAL-DOMAIN,
+internships,state,text,no,none,ENUM:INTERNSHIP_STATE,
+internships,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+internships,certificate_file_id,uuid,yes,none,FK-SCOPE,files.id
+internship_updates,id,uuid,no,server-generated UUID,PK,
+internship_updates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+internship_updates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+internship_updates,department_id,uuid,no,none,FK-SCOPE,departments.id
+internship_updates,internship_id,uuid,no,none,FK-SCOPE,internships.id
+internship_updates,author_id,uuid,no,none,FK-SCOPE,accounts.id
+internship_updates,summary,text,no,none,TEXT-DOMAIN,
+internship_updates,evaluation_marks,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+internship_updates,file_id,uuid,yes,none,FK-SCOPE,files.id
+internship_updates,state,text,no,none,ENUM:INTERNSHIP_STATE,
+student_progression,id,uuid,no,server-generated UUID,PK,
+student_progression,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+student_progression,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+student_progression,department_id,uuid,no,none,FK-SCOPE,departments.id
+student_progression,student_id,uuid,no,none,FK-SCOPE,students.id
+student_progression,kind,text,no,none,ENUM:PROGRESSION_KIND,
+student_progression,organization,text,yes,none,TEXT-DOMAIN,
+student_progression,program_or_venture,text,yes,none,TEXT-DOMAIN,
+student_progression,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+student_progression,verification_state,text,no,none,ENUM:VERIFICATION,
+student_achievements,id,uuid,no,server-generated UUID,PK,
+student_achievements,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+student_achievements,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+student_achievements,department_id,uuid,no,none,FK-SCOPE,departments.id
+student_achievements,student_id,uuid,no,none,FK-SCOPE,students.id
+student_achievements,achievement_kind,text,no,none,ENUM:STUDENT_ACHIEVEMENT,
+student_achievements,title,text,no,none,TEXT-DOMAIN,
+student_achievements,date_achieved,date,yes,none,TEMPORAL-DOMAIN,
+student_achievements,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+student_achievements,verification_state,text,no,none,ENUM:VERIFICATION,
+student_achievements,verified_by,uuid,yes,none,FK-SCOPE,accounts.id
+clubs,id,uuid,no,server-generated UUID,PK,
+clubs,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+clubs,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+clubs,department_id,uuid,no,none,FK-SCOPE,departments.id
+clubs,club_code,text,no,none,TEXT-DOMAIN,
+clubs,name,text,no,none,TEXT-DOMAIN,
+clubs,description,text,yes,none,TEXT-DOMAIN,
+clubs,coordinator_faculty_id,uuid,yes,none,FK-SCOPE,faculty.id
+clubs,state,text,no,none,ENUM:CLUB_STATE,
+club_memberships,id,uuid,no,server-generated UUID,PK,
+club_memberships,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+club_memberships,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+club_memberships,department_id,uuid,no,none,FK-SCOPE,departments.id
+club_memberships,club_id,uuid,no,none,FK-SCOPE,clubs.id
+club_memberships,student_id,uuid,no,none,FK-SCOPE,students.id
+club_memberships,valid_from,date,no,none,TEMPORAL-DOMAIN,
+club_memberships,valid_until,date,yes,none,TEMPORAL-DOMAIN,
+club_memberships,state,text,no,none,ENUM:CLUB_STATE,
+events,id,uuid,no,server-generated UUID,PK,
+events,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+events,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+events,department_id,uuid,no,none,FK-SCOPE,departments.id
+events,event_code,text,no,none,TEXT-DOMAIN,
+events,club_id,uuid,yes,none,FK-SCOPE,clubs.id
+events,title,text,no,none,TEXT-DOMAIN,
+events,event_kind,text,no,none,ENUM:EVENT_KIND,
+events,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+events,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+events,state,text,no,none,ENUM:EVENT_STATE,
+events,feedback_survey_id,uuid,yes,none,FK-SCOPE,surveys.id
+event_registrations,id,uuid,no,server-generated UUID,PK,
+event_registrations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+event_registrations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+event_registrations,department_id,uuid,no,none,FK-SCOPE,departments.id
+event_registrations,event_id,uuid,no,none,FK-SCOPE,events.id
+event_registrations,participant_id,uuid,no,none,FK-SCOPE,people.id
+event_registrations,registered_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+event_registrations,state,text,no,none,ENUM:REGISTRATION_STATE,
+event_attendance,id,uuid,no,server-generated UUID,PK,
+event_attendance,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+event_attendance,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+event_attendance,department_id,uuid,no,none,FK-SCOPE,departments.id
+event_attendance,event_registration_id,uuid,no,none,FK-SCOPE,event_registrations.id
+event_attendance,status,text,no,none,ENUM:PRESENCE,
+event_attendance,recorded_by,uuid,no,none,FK-SCOPE,accounts.id
+event_evidence,id,uuid,no,server-generated UUID,PK,
+event_evidence,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+event_evidence,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+event_evidence,department_id,uuid,no,none,FK-SCOPE,departments.id
+event_evidence,event_id,uuid,no,none,FK-SCOPE,events.id
+event_evidence,file_id,uuid,no,none,FK-SCOPE,files.id
+event_evidence,kind,text,no,none,ENUM:EVENT_EVIDENCE_KIND,
+activity_point_entries,id,uuid,no,server-generated UUID,PK,
+activity_point_entries,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+activity_point_entries,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+activity_point_entries,department_id,uuid,no,none,FK-SCOPE,departments.id
+activity_point_entries,student_id,uuid,no,none,FK-SCOPE,students.id
+activity_point_entries,source_key,text,no,none,TYPED-REFERENCE,
+activity_point_entries,achievement_id,uuid,yes,none,FK-SCOPE,student_achievements.id
+activity_point_entries,event_registration_id,uuid,yes,none,FK-SCOPE,event_registrations.id
+activity_point_entries,revision_no,integer,no,none,POSITIVE-INTEGER,
+activity_point_entries,points,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+activity_point_entries,rule_set_id,uuid,no,none,FK-SCOPE,academic_rule_sets.id
+activity_point_entries,state,text,no,none,ENUM:ACTIVITY_POINTS_STATE,
+activity_point_entries,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+leave_categories,id,uuid,no,server-generated UUID,PK,
+leave_categories,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+leave_categories,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+leave_categories,department_id,uuid,no,none,FK-SCOPE,departments.id
+leave_categories,code,text,no,none,TEXT-DOMAIN,
+leave_categories,version,integer,no,none,POSITIVE-INTEGER,
+leave_categories,applicant_kind,text,no,none,ENUM:APPLICANT_KIND,
+leave_categories,name,text,no,none,TEXT-DOMAIN,
+leave_categories,limits,jsonb,yes,none,TYPED-JSON,
+leave_categories,requires_attachment,boolean,no,none,COLUMN-TYPE,
+leave_categories,state,text,no,none,ENUM:VERSION_REVIEW,
+leave_requests,id,uuid,no,server-generated UUID,PK,
+leave_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+leave_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+leave_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+leave_requests,applicant_id,uuid,no,none,FK-SCOPE,people.id
+leave_requests,category_id,uuid,no,none,FK-SCOPE,leave_categories.id
+leave_requests,starts_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+leave_requests,ends_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+leave_requests,state,text,no,none,ENUM:LEAVE_STATE,
+leave_requests,reason,text,yes,none,TEXT-DOMAIN,
+leave_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+leave_attachments,id,uuid,no,server-generated UUID,PK,
+leave_attachments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+leave_attachments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+leave_attachments,department_id,uuid,no,none,FK-SCOPE,departments.id
+leave_attachments,leave_request_id,uuid,no,none,FK-SCOPE,leave_requests.id
+leave_attachments,file_id,uuid,no,none,FK-SCOPE,files.id
+leave_attachments,is_medical,boolean,no,none,COLUMN-TYPE,
+leave_balance_entries,id,uuid,no,server-generated UUID,PK,
+leave_balance_entries,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+leave_balance_entries,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+leave_balance_entries,department_id,uuid,no,none,FK-SCOPE,departments.id
+leave_balance_entries,person_id,uuid,no,none,FK-SCOPE,people.id
+leave_balance_entries,category_id,uuid,no,none,FK-SCOPE,leave_categories.id
+leave_balance_entries,source_key,text,no,none,TYPED-REFERENCE,
+leave_balance_entries,delta_days,"numeric(18,4)",no,none,SIGNED-LEDGER,
+leave_balance_entries,effective_date,date,no,none,TEMPORAL-DOMAIN,
+meetings,id,uuid,no,server-generated UUID,PK,
+meetings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+meetings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+meetings,department_id,uuid,no,none,FK-SCOPE,departments.id
+meetings,meeting_code,text,no,none,TEXT-DOMAIN,
+meetings,title,text,no,none,TEXT-DOMAIN,
+meetings,agenda,text,yes,none,TEXT-DOMAIN,
+meetings,scheduled_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+meetings,state,text,no,none,ENUM:MEETING_STATE,
+meetings,chair_id,uuid,yes,none,FK-SCOPE,accounts.id
+meeting_participants,id,uuid,no,server-generated UUID,PK,
+meeting_participants,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+meeting_participants,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+meeting_participants,department_id,uuid,no,none,FK-SCOPE,departments.id
+meeting_participants,meeting_id,uuid,no,none,FK-SCOPE,meetings.id
+meeting_participants,person_id,uuid,no,none,FK-SCOPE,people.id
+meeting_participants,invite_state,text,no,none,ENUM:INVITE_STATE,
+meeting_participants,attendance_status,text,yes,none,ENUM:MEETING_PRESENCE,
+meeting_minutes,id,uuid,no,server-generated UUID,PK,
+meeting_minutes,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+meeting_minutes,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+meeting_minutes,department_id,uuid,no,none,FK-SCOPE,departments.id
+meeting_minutes,meeting_id,uuid,no,none,FK-SCOPE,meetings.id
+meeting_minutes,version,integer,no,none,POSITIVE-INTEGER,
+meeting_minutes,body,text,no,none,TEXT-DOMAIN,
+meeting_minutes,state,text,no,none,ENUM:MINUTES_STATE,
+meeting_minutes,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+meeting_minutes,file_id,uuid,yes,none,FK-SCOPE,files.id
+circulars,id,uuid,no,server-generated UUID,PK,
+circulars,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+circulars,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+circulars,department_id,uuid,no,none,FK-SCOPE,departments.id
+circulars,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+circulars,circular_no,text,no,none,TEXT-DOMAIN,
+circulars,title,text,no,none,TEXT-DOMAIN,
+circulars,body,text,no,none,TEXT-DOMAIN,
+circulars,priority,text,no,none,ENUM:CIRCULAR_PRIORITY,
+circulars,published_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+circulars,expires_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+circulars,ack_required,boolean,no,none,COLUMN-TYPE,
+circulars,state,text,no,none,ENUM:PUBLISHABLE_STATE,
+circular_audiences,id,uuid,no,server-generated UUID,PK,
+circular_audiences,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+circular_audiences,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+circular_audiences,department_id,uuid,no,none,FK-SCOPE,departments.id
+circular_audiences,circular_id,uuid,no,none,FK-SCOPE,circulars.id
+circular_audiences,audience_kind,text,no,none,ENUM:AUDIENCE_KIND,
+circular_audiences,audience_key,text,no,none,TYPED-REFERENCE,
+circular_attachments,id,uuid,no,server-generated UUID,PK,
+circular_attachments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+circular_attachments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+circular_attachments,department_id,uuid,no,none,FK-SCOPE,departments.id
+circular_attachments,circular_id,uuid,no,none,FK-SCOPE,circulars.id
+circular_attachments,file_id,uuid,no,none,FK-SCOPE,files.id
+circular_acknowledgements,id,uuid,no,server-generated UUID,PK,
+circular_acknowledgements,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+circular_acknowledgements,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+circular_acknowledgements,department_id,uuid,no,none,FK-SCOPE,departments.id
+circular_acknowledgements,circular_id,uuid,no,none,FK-SCOPE,circulars.id
+circular_acknowledgements,account_id,uuid,no,none,FK-SCOPE,accounts.id
+circular_acknowledgements,acknowledged_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+department_tasks,id,uuid,no,server-generated UUID,PK,
+department_tasks,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+department_tasks,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+department_tasks,department_id,uuid,no,none,FK-SCOPE,departments.id
+department_tasks,task_code,text,no,none,TEXT-DOMAIN,
+department_tasks,title,text,no,none,TEXT-DOMAIN,
+department_tasks,description,text,yes,none,TEXT-DOMAIN,
+department_tasks,priority,text,no,none,ENUM:PRIORITY,
+department_tasks,due_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+department_tasks,recurrence_rule,text,yes,none,TEXT-DOMAIN,
+department_tasks,parent_task_id,uuid,yes,none,FK-SCOPE,department_tasks.id
+department_tasks,meeting_id,uuid,yes,none,FK-SCOPE,meetings.id
+department_tasks,state,text,no,none,ENUM:PLAN_STATE,
+department_tasks,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+task_assignees,id,uuid,no,server-generated UUID,PK,
+task_assignees,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+task_assignees,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+task_assignees,department_id,uuid,no,none,FK-SCOPE,departments.id
+task_assignees,task_id,uuid,no,none,FK-SCOPE,department_tasks.id
+task_assignees,account_id,uuid,no,none,FK-SCOPE,accounts.id
+task_assignees,assigned_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+task_assignees,state,text,no,none,ENUM:PLAN_STATE,
+task_updates,id,uuid,no,server-generated UUID,PK,
+task_updates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+task_updates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+task_updates,department_id,uuid,no,none,FK-SCOPE,departments.id
+task_updates,task_id,uuid,no,none,FK-SCOPE,department_tasks.id
+task_updates,author_id,uuid,no,none,FK-SCOPE,accounts.id
+task_updates,state,text,no,none,ENUM:PLAN_STATE,
+task_updates,message,text,yes,none,TEXT-DOMAIN,
+task_updates,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+lab_facilities,id,uuid,no,server-generated UUID,PK,
+lab_facilities,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+lab_facilities,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+lab_facilities,department_id,uuid,no,none,FK-SCOPE,departments.id
+lab_facilities,room_id,uuid,no,none,FK-SCOPE,rooms.id
+lab_facilities,lab_name,text,no,none,TEXT-DOMAIN,
+lab_facilities,in_charge_faculty_id,uuid,yes,none,FK-SCOPE,faculty.id
+lab_facilities,state,text,no,none,ENUM:INVENTORY_STATE,
+inventory_assets,id,uuid,no,server-generated UUID,PK,
+inventory_assets,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+inventory_assets,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+inventory_assets,department_id,uuid,no,none,FK-SCOPE,departments.id
+inventory_assets,asset_tag,text,no,none,TEXT-DOMAIN,
+inventory_assets,lab_id,uuid,yes,none,FK-SCOPE,lab_facilities.id
+inventory_assets,asset_kind,text,no,none,ENUM:ASSET_KIND,
+inventory_assets,name,text,no,none,TEXT-DOMAIN,
+inventory_assets,specifications,jsonb,yes,none,TYPED-JSON,
+inventory_assets,purchase_date,date,yes,none,TEMPORAL-DOMAIN,
+inventory_assets,warranty_until,date,yes,none,TEMPORAL-DOMAIN,
+inventory_assets,condition,text,no,none,ENUM:ASSET_CONDITION,
+inventory_assets,state,text,no,none,ENUM:INVENTORY_STATE,
+software_licenses,id,uuid,no,server-generated UUID,PK,
+software_licenses,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+software_licenses,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+software_licenses,department_id,uuid,no,none,FK-SCOPE,departments.id
+software_licenses,license_code,text,no,none,TEXT-DOMAIN,
+software_licenses,product_name,text,no,none,TEXT-DOMAIN,
+software_licenses,seat_count,integer,yes,none,NONNEGATIVE-INTEGER,
+software_licenses,expiry_date,date,yes,none,TEMPORAL-DOMAIN,
+software_licenses,protected_license_ref,text,yes,none,PROTECTED-FIELD,
+asset_movements,id,uuid,no,server-generated UUID,PK,
+asset_movements,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+asset_movements,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+asset_movements,department_id,uuid,no,none,FK-SCOPE,departments.id
+asset_movements,asset_id,uuid,no,none,FK-SCOPE,inventory_assets.id
+asset_movements,movement_no,integer,no,none,POSITIVE-INTEGER,
+asset_movements,from_lab_id,uuid,yes,none,FK-SCOPE,lab_facilities.id
+asset_movements,to_lab_id,uuid,yes,none,FK-SCOPE,lab_facilities.id
+asset_movements,issued_to_id,uuid,yes,none,FK-SCOPE,people.id
+asset_movements,movement_kind,text,no,none,ENUM:ASSET_MOVEMENT,
+asset_movements,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+asset_movements,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+maintenance_requests,id,uuid,no,server-generated UUID,PK,
+maintenance_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+maintenance_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+maintenance_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+maintenance_requests,asset_id,uuid,no,none,FK-SCOPE,inventory_assets.id
+maintenance_requests,reported_by,uuid,no,none,FK-SCOPE,accounts.id
+maintenance_requests,fault,text,no,none,TEXT-DOMAIN,
+maintenance_requests,priority,text,no,none,ENUM:PRIORITY,
+maintenance_requests,state,text,no,none,ENUM:MAINTENANCE_STATE,
+maintenance_requests,resolved_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+maintenance_requests,resolution,text,yes,none,TEXT-DOMAIN,
+consumable_items,id,uuid,no,server-generated UUID,PK,
+consumable_items,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+consumable_items,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+consumable_items,department_id,uuid,no,none,FK-SCOPE,departments.id
+consumable_items,item_code,text,no,none,TEXT-DOMAIN,
+consumable_items,name,text,no,none,TEXT-DOMAIN,
+consumable_items,unit,text,no,none,TEXT-DOMAIN,
+consumable_items,reorder_level,"numeric(18,4)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+consumable_items,state,text,no,none,ENUM:INVENTORY_STATE,
+stock_movements,id,uuid,no,server-generated UUID,PK,
+stock_movements,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+stock_movements,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+stock_movements,department_id,uuid,no,none,FK-SCOPE,departments.id
+stock_movements,consumable_id,uuid,no,none,FK-SCOPE,consumable_items.id
+stock_movements,source_operation_id,uuid,no,none,COLUMN-TYPE,
+stock_movements,quantity_delta,"numeric(18,4)",no,none,SIGNED-LEDGER,
+stock_movements,kind,text,no,none,ENUM:STOCK_KIND,
+stock_movements,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+stock_movements,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+inventory_verifications,id,uuid,no,server-generated UUID,PK,
+inventory_verifications,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+inventory_verifications,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+inventory_verifications,department_id,uuid,no,none,FK-SCOPE,departments.id
+inventory_verifications,lab_id,uuid,no,none,FK-SCOPE,lab_facilities.id
+inventory_verifications,verification_date,date,no,none,TEMPORAL-DOMAIN,
+inventory_verifications,state,text,no,none,ENUM:VERIFICATION_STATE,
+inventory_verifications,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+inventory_verifications,report_file_id,uuid,yes,none,FK-SCOPE,files.id
+inventory_verification_items,id,uuid,no,server-generated UUID,PK,
+inventory_verification_items,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+inventory_verification_items,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+inventory_verification_items,department_id,uuid,no,none,FK-SCOPE,departments.id
+inventory_verification_items,verification_id,uuid,no,none,FK-SCOPE,inventory_verifications.id
+inventory_verification_items,asset_id,uuid,no,none,FK-SCOPE,inventory_assets.id
+inventory_verification_items,observed_condition,text,no,none,ENUM:ASSET_CONDITION,
+inventory_verification_items,observed_location,text,yes,none,TEXT-DOMAIN,
+inventory_verification_items,discrepancy,text,yes,none,TEXT-DOMAIN,
+financial_years,id,uuid,no,server-generated UUID,PK,
+financial_years,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+financial_years,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+financial_years,code,text,no,none,TEXT-DOMAIN,
+financial_years,start_date,date,no,none,TEMPORAL-DOMAIN,
+financial_years,end_date,date,no,none,TEMPORAL-DOMAIN,
+financial_years,state,text,no,none,ENUM:FINANCIAL_YEAR_STATE,
+budget_allocations,id,uuid,no,server-generated UUID,PK,
+budget_allocations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+budget_allocations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+budget_allocations,department_id,uuid,no,none,FK-SCOPE,departments.id
+budget_allocations,financial_year_id,uuid,no,none,FK-SCOPE,financial_years.id
+budget_allocations,category,text,no,none,TEXT-DOMAIN,
+budget_allocations,version,integer,no,none,POSITIVE-INTEGER,
+budget_allocations,approved_amount,"numeric(18,2)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+budget_allocations,currency,text,no,none,TEXT-DOMAIN,
+budget_allocations,state,text,no,none,ENUM:VERSION_REVIEW,
+budget_allocations,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+vendors,id,uuid,no,server-generated UUID,PK,
+vendors,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+vendors,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+vendors,department_id,uuid,no,none,FK-SCOPE,departments.id
+vendors,vendor_code,text,no,none,TEXT-DOMAIN,
+vendors,name,text,no,none,TEXT-DOMAIN,
+vendors,contact_details,jsonb,yes,none,TYPED-JSON,
+vendors,state,text,no,none,ENUM:VENDOR_STATE,
+purchase_requests,id,uuid,no,server-generated UUID,PK,
+purchase_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+purchase_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+purchase_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+purchase_requests,request_no,text,no,none,TEXT-DOMAIN,
+purchase_requests,budget_allocation_id,uuid,no,none,FK-SCOPE,budget_allocations.id
+purchase_requests,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+purchase_requests,description,text,no,none,TEXT-DOMAIN,
+purchase_requests,estimated_amount,"numeric(18,2)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+purchase_requests,state,text,no,none,ENUM:PURCHASE_STATE,
+purchase_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+purchase_documents,id,uuid,no,server-generated UUID,PK,
+purchase_documents,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+purchase_documents,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+purchase_documents,department_id,uuid,no,none,FK-SCOPE,departments.id
+purchase_documents,purchase_request_id,uuid,no,none,FK-SCOPE,purchase_requests.id
+purchase_documents,vendor_id,uuid,yes,none,FK-SCOPE,vendors.id
+purchase_documents,kind,text,no,none,ENUM:PURCHASE_DOC_KIND,
+purchase_documents,document_no,text,yes,none,TEXT-DOMAIN,
+purchase_documents,amount,"numeric(18,2)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+purchase_documents,file_id,uuid,yes,none,FK-SCOPE,files.id
+department_expenses,id,uuid,no,server-generated UUID,PK,
+department_expenses,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+department_expenses,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+department_expenses,department_id,uuid,no,none,FK-SCOPE,departments.id
+department_expenses,expense_no,text,no,none,TEXT-DOMAIN,
+department_expenses,budget_allocation_id,uuid,no,none,FK-SCOPE,budget_allocations.id
+department_expenses,purchase_request_id,uuid,yes,none,FK-SCOPE,purchase_requests.id
+department_expenses,event_id,uuid,yes,none,FK-SCOPE,events.id
+department_expenses,lab_id,uuid,yes,none,FK-SCOPE,lab_facilities.id
+department_expenses,amount,"numeric(18,2)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+department_expenses,incurred_date,date,no,none,TEMPORAL-DOMAIN,
+department_expenses,state,text,no,none,ENUM:PURCHASE_STATE,
+department_expenses,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+department_expenses,bill_file_id,uuid,yes,none,FK-SCOPE,files.id
+document_categories,id,uuid,no,server-generated UUID,PK,
+document_categories,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+document_categories,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+document_categories,department_id,uuid,no,none,FK-SCOPE,departments.id
+document_categories,category_code,text,no,none,TEXT-DOMAIN,
+document_categories,name,text,no,none,TEXT-DOMAIN,
+document_categories,classification,text,no,none,ENUM:CLASSIFICATION,
+document_categories,state,text,no,none,ENUM:DOC_CATEGORY_STATE,
+documents,id,uuid,no,server-generated UUID,PK,
+documents,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+documents,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+documents,department_id,uuid,no,none,FK-SCOPE,departments.id
+documents,category_id,uuid,no,none,FK-SCOPE,document_categories.id
+documents,document_no,text,no,none,TEXT-DOMAIN,
+documents,title,text,no,none,TEXT-DOMAIN,
+documents,academic_year_id,uuid,yes,none,FK-SCOPE,academic_years.id
+documents,state,text,no,none,ENUM:DOCUMENT_STATE,
+documents,classification,text,no,none,ENUM:CLASSIFICATION,
+document_versions,id,uuid,no,server-generated UUID,PK,
+document_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+document_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+document_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+document_versions,document_id,uuid,no,none,FK-SCOPE,documents.id
+document_versions,version,integer,no,none,POSITIVE-INTEGER,
+document_versions,file_id,uuid,no,none,FK-SCOPE,files.id
+document_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+document_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+document_templates,id,uuid,no,server-generated UUID,PK,
+document_templates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+document_templates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+document_templates,department_id,uuid,no,none,FK-SCOPE,departments.id
+document_templates,template_code,text,no,none,TEXT-DOMAIN,
+document_templates,version,integer,no,none,POSITIVE-INTEGER,
+document_templates,category_id,uuid,no,none,FK-SCOPE,document_categories.id
+document_templates,template_file_id,uuid,no,none,FK-SCOPE,files.id
+document_templates,auto_issuance_allowed,boolean,no,none,COLUMN-TYPE,
+document_templates,eligibility_rule,jsonb,yes,none,TYPED-JSON,
+document_templates,state,text,no,none,ENUM:VERSION_REVIEW,
+document_templates,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+signature_authorizations,id,uuid,no,server-generated UUID,PK,
+signature_authorizations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+signature_authorizations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+signature_authorizations,department_id,uuid,no,none,FK-SCOPE,departments.id
+signature_authorizations,signer_id,uuid,no,none,FK-SCOPE,accounts.id
+signature_authorizations,template_id,uuid,no,none,FK-SCOPE,document_templates.id
+signature_authorizations,protected_signature_ref,text,no,none,PROTECTED-FIELD,
+signature_authorizations,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+signature_authorizations,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+certificate_requests,id,uuid,no,server-generated UUID,PK,
+certificate_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+certificate_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+certificate_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+certificate_requests,request_no,text,no,none,TEXT-DOMAIN,
+certificate_requests,requester_id,uuid,no,none,FK-SCOPE,people.id
+certificate_requests,template_id,uuid,no,none,FK-SCOPE,document_templates.id
+certificate_requests,purpose,text,yes,none,TEXT-DOMAIN,
+certificate_requests,state,text,no,none,ENUM:CERTIFICATE_REQUEST_STATE,
+certificate_requests,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+issued_certificates,id,uuid,no,server-generated UUID,PK,
+issued_certificates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+issued_certificates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+issued_certificates,department_id,uuid,no,none,FK-SCOPE,departments.id
+issued_certificates,certificate_no,text,no,none,TEXT-DOMAIN,
+issued_certificates,verification_id,uuid,no,none,COLUMN-TYPE,
+issued_certificates,request_id,uuid,yes,none,FK-SCOPE,certificate_requests.id
+issued_certificates,recipient_id,uuid,no,none,FK-SCOPE,people.id
+issued_certificates,template_id,uuid,no,none,FK-SCOPE,document_templates.id
+issued_certificates,signature_authorization_id,uuid,yes,none,FK-SCOPE,signature_authorizations.id
+issued_certificates,generated_file_id,uuid,no,none,FK-SCOPE,files.id
+issued_certificates,issued_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+issued_certificates,state,text,no,none,ENUM:ISSUED_CERTIFICATE_STATE,
+issued_certificates,source_manifest,jsonb,no,none,TYPED-JSON,
+certificate_revocations,id,uuid,no,server-generated UUID,PK,
+certificate_revocations,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+certificate_revocations,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+certificate_revocations,department_id,uuid,no,none,FK-SCOPE,departments.id
+certificate_revocations,certificate_id,uuid,no,none,FK-SCOPE,issued_certificates.id
+certificate_revocations,revision_no,integer,no,none,POSITIVE-INTEGER,
+certificate_revocations,revoked_by,uuid,no,none,FK-SCOPE,accounts.id
+certificate_revocations,reason,text,no,none,TEXT-DOMAIN,
+certificate_revocations,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+certificate_revocations,revoked_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+program_outcome_versions,id,uuid,no,server-generated UUID,PK,
+program_outcome_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+program_outcome_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+program_outcome_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+program_outcome_versions,admission_batch_id,uuid,no,none,FK-SCOPE,admission_batches.id
+program_outcome_versions,outcome_code,text,no,none,TEXT-DOMAIN,
+program_outcome_versions,version,integer,no,none,POSITIVE-INTEGER,
+program_outcome_versions,outcome_kind,text,no,none,ENUM:OUTCOME_KIND,
+program_outcome_versions,description,text,no,none,TEXT-DOMAIN,
+program_outcome_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+program_outcome_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+course_outcome_versions,id,uuid,no,server-generated UUID,PK,
+course_outcome_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_outcome_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_outcome_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_outcome_versions,course_id,uuid,no,none,FK-SCOPE,courses.id
+course_outcome_versions,co_code,text,no,none,TEXT-DOMAIN,
+course_outcome_versions,version,integer,no,none,POSITIVE-INTEGER,
+course_outcome_versions,description,text,no,none,TEXT-DOMAIN,
+course_outcome_versions,bloom_level,text,yes,none,ENUM:BLOOM,
+course_outcome_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+course_outcome_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+co_program_mappings,id,uuid,no,server-generated UUID,PK,
+co_program_mappings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+co_program_mappings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+co_program_mappings,department_id,uuid,no,none,FK-SCOPE,departments.id
+co_program_mappings,course_outcome_id,uuid,no,none,FK-SCOPE,course_outcome_versions.id
+co_program_mappings,program_outcome_id,uuid,no,none,FK-SCOPE,program_outcome_versions.id
+co_program_mappings,version,integer,no,none,POSITIVE-INTEGER,
+co_program_mappings,strength,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+co_program_mappings,state,text,no,none,ENUM:VERSION_REVIEW,
+co_program_mappings,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+peo_po_mappings,id,uuid,no,server-generated UUID,PK,
+peo_po_mappings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+peo_po_mappings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+peo_po_mappings,department_id,uuid,no,none,FK-SCOPE,departments.id
+peo_po_mappings,peo_id,uuid,no,none,FK-SCOPE,program_outcome_versions.id
+peo_po_mappings,po_id,uuid,no,none,FK-SCOPE,program_outcome_versions.id
+peo_po_mappings,version,integer,no,none,POSITIVE-INTEGER,
+peo_po_mappings,strength,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+peo_po_mappings,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+topic_outcome_mappings,id,uuid,no,server-generated UUID,PK,
+topic_outcome_mappings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+topic_outcome_mappings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+topic_outcome_mappings,department_id,uuid,no,none,FK-SCOPE,departments.id
+topic_outcome_mappings,syllabus_topic_id,uuid,no,none,FK-SCOPE,syllabus_topics.id
+topic_outcome_mappings,course_outcome_id,uuid,no,none,FK-SCOPE,course_outcome_versions.id
+assessment_outcome_mappings,id,uuid,no,server-generated UUID,PK,
+assessment_outcome_mappings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+assessment_outcome_mappings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+assessment_outcome_mappings,department_id,uuid,no,none,FK-SCOPE,departments.id
+assessment_outcome_mappings,source_key,text,no,none,TYPED-REFERENCE,
+assessment_outcome_mappings,assessment_question_id,uuid,yes,none,FK-SCOPE,assessment_questions.id
+assessment_outcome_mappings,assessment_definition_id,uuid,yes,none,FK-SCOPE,assessment_definitions.id
+assessment_outcome_mappings,quiz_question_id,uuid,yes,none,FK-SCOPE,quiz_questions.id
+assessment_outcome_mappings,lab_experiment_id,uuid,yes,none,FK-SCOPE,lab_experiments.id
+assessment_outcome_mappings,course_outcome_id,uuid,no,none,FK-SCOPE,course_outcome_versions.id
+assessment_outcome_mappings,version,integer,no,none,POSITIVE-INTEGER,
+assessment_outcome_mappings,weight,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+assessment_outcome_mappings,state,text,no,none,ENUM:VERSION_REVIEW,
+survey_outcome_mappings,id,uuid,no,server-generated UUID,PK,
+survey_outcome_mappings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+survey_outcome_mappings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+survey_outcome_mappings,department_id,uuid,no,none,FK-SCOPE,departments.id
+survey_outcome_mappings,survey_question_id,uuid,no,none,FK-SCOPE,survey_questions.id
+survey_outcome_mappings,program_outcome_id,uuid,no,none,FK-SCOPE,program_outcome_versions.id
+survey_outcome_mappings,weight,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+attainment_config_versions,id,uuid,no,server-generated UUID,PK,
+attainment_config_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attainment_config_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attainment_config_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+attainment_config_versions,regulation_version_id,uuid,no,none,FK-SCOPE,regulation_versions.id
+attainment_config_versions,program_code,text,no,none,TEXT-DOMAIN,
+attainment_config_versions,version,integer,no,none,POSITIVE-INTEGER,
+attainment_config_versions,targets,jsonb,no,none,TYPED-JSON,
+attainment_config_versions,levels,jsonb,no,none,TYPED-JSON,
+attainment_config_versions,direct_weight,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+attainment_config_versions,indirect_weight,"numeric(16,6)",no,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+attainment_config_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+attainment_config_versions,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+attainment_runs,id,uuid,no,server-generated UUID,PK,
+attainment_runs,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+attainment_runs,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+attainment_runs,department_id,uuid,no,none,FK-SCOPE,departments.id
+attainment_runs,calculation_run_id,uuid,no,none,FK-SCOPE,calculation_runs.id
+attainment_runs,config_id,uuid,no,none,FK-SCOPE,attainment_config_versions.id
+attainment_runs,academic_term_id,uuid,no,none,FK-SCOPE,academic_terms.id
+attainment_runs,state,text,no,none,ENUM:ATTAINMENT_RUN_STATE,
+attainment_runs,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+student_co_results,id,uuid,no,server-generated UUID,PK,
+student_co_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+student_co_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+student_co_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+student_co_results,attainment_run_id,uuid,no,none,FK-SCOPE,attainment_runs.id
+student_co_results,course_enrollment_id,uuid,no,none,FK-SCOPE,course_enrollments.id
+student_co_results,course_outcome_id,uuid,no,none,FK-SCOPE,course_outcome_versions.id
+student_co_results,score,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+student_co_results,state,text,no,none,ENUM:ATTAINMENT_RESULT_STATE,
+outcome_attainment_results,id,uuid,no,server-generated UUID,PK,
+outcome_attainment_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+outcome_attainment_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+outcome_attainment_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+outcome_attainment_results,attainment_run_id,uuid,no,none,FK-SCOPE,attainment_runs.id
+outcome_attainment_results,course_outcome_id,uuid,yes,none,FK-SCOPE,course_outcome_versions.id
+outcome_attainment_results,program_outcome_id,uuid,yes,none,FK-SCOPE,program_outcome_versions.id
+outcome_attainment_results,outcome_key,text,no,none,TYPED-REFERENCE,
+outcome_attainment_results,direct_value,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+outcome_attainment_results,indirect_value,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+outcome_attainment_results,combined_value,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+outcome_attainment_results,target_value,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+outcome_attainment_results,state,text,no,none,ENUM:ATTAINMENT_RESULT_STATE,
+improvement_actions,id,uuid,no,server-generated UUID,PK,
+improvement_actions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+improvement_actions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+improvement_actions,department_id,uuid,no,none,FK-SCOPE,departments.id
+improvement_actions,attainment_result_id,uuid,no,none,FK-SCOPE,outcome_attainment_results.id
+improvement_actions,assigned_to_id,uuid,yes,none,FK-SCOPE,accounts.id
+improvement_actions,action_text,text,no,none,TEXT-DOMAIN,
+improvement_actions,due_date,date,yes,none,TEMPORAL-DOMAIN,
+improvement_actions,state,text,no,none,ENUM:PLAN_STATE,
+improvement_actions,action_taken,text,yes,none,TEXT-DOMAIN,
+improvement_actions,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+accreditation_frameworks,id,uuid,no,server-generated UUID,PK,
+accreditation_frameworks,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+accreditation_frameworks,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+accreditation_frameworks,framework_code,text,no,none,TEXT-DOMAIN,
+accreditation_frameworks,version,integer,no,none,POSITIVE-INTEGER,
+accreditation_frameworks,framework_kind,text,no,none,ENUM:FRAMEWORK_KIND,
+accreditation_frameworks,effective_from,date,no,none,TEMPORAL-DOMAIN,
+accreditation_frameworks,source_file_id,uuid,yes,none,FK-SCOPE,files.id
+accreditation_frameworks,state,text,no,none,ENUM:VERSION_REVIEW,
+accreditation_criteria,id,uuid,no,server-generated UUID,PK,
+accreditation_criteria,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+accreditation_criteria,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+accreditation_criteria,framework_id,uuid,no,none,FK-SCOPE,accreditation_frameworks.id
+accreditation_criteria,criterion_code,text,no,none,TEXT-DOMAIN,
+accreditation_criteria,parent_criterion_id,uuid,yes,none,FK-SCOPE,accreditation_criteria.id
+accreditation_criteria,description,text,no,none,TEXT-DOMAIN,
+accreditation_criteria,metric_definition,jsonb,yes,none,TYPED-JSON,
+criterion_assignments,id,uuid,no,server-generated UUID,PK,
+criterion_assignments,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+criterion_assignments,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+criterion_assignments,department_id,uuid,no,none,FK-SCOPE,departments.id
+criterion_assignments,criterion_id,uuid,no,none,FK-SCOPE,accreditation_criteria.id
+criterion_assignments,academic_year_id,uuid,no,none,FK-SCOPE,academic_years.id
+criterion_assignments,account_id,uuid,no,none,FK-SCOPE,accounts.id
+criterion_assignments,state,text,no,none,ENUM:CRITERION_STATE,
+accreditation_evidence,id,uuid,no,server-generated UUID,PK,
+accreditation_evidence,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+accreditation_evidence,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+accreditation_evidence,department_id,uuid,no,none,FK-SCOPE,departments.id
+accreditation_evidence,criterion_id,uuid,no,none,FK-SCOPE,accreditation_criteria.id
+accreditation_evidence,academic_year_id,uuid,no,none,FK-SCOPE,academic_years.id
+accreditation_evidence,file_id,uuid,yes,none,FK-SCOPE,files.id
+accreditation_evidence,source_manifest,jsonb,yes,none,TYPED-JSON,
+accreditation_evidence,state,text,no,none,ENUM:EVIDENCE_STATE,
+accreditation_evidence,approval_id,uuid,yes,none,FK-SCOPE,approval_requests.id
+criterion_metric_results,id,uuid,no,server-generated UUID,PK,
+criterion_metric_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+criterion_metric_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+criterion_metric_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+criterion_metric_results,criterion_id,uuid,no,none,FK-SCOPE,accreditation_criteria.id
+criterion_metric_results,academic_year_id,uuid,no,none,FK-SCOPE,academic_years.id
+criterion_metric_results,revision_no,integer,no,none,POSITIVE-INTEGER,
+criterion_metric_results,value,"numeric(16,6)",yes,none,NONNEGATIVE-DECIMAL/DOMAIN-BOUND,
+criterion_metric_results,source_manifest,jsonb,no,none,TYPED-JSON,
+criterion_metric_results,state,text,no,none,ENUM:EVIDENCE_STATE,
+faculty_achievements,id,uuid,no,server-generated UUID,PK,
+faculty_achievements,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+faculty_achievements,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+faculty_achievements,department_id,uuid,no,none,FK-SCOPE,departments.id
+faculty_achievements,faculty_id,uuid,no,none,FK-SCOPE,faculty.id
+faculty_achievements,achievement_kind,text,no,none,ENUM:FACULTY_ACHIEVEMENT,
+faculty_achievements,title,text,no,none,TEXT-DOMAIN,
+faculty_achievements,publisher_or_org,text,yes,none,TEXT-DOMAIN,
+faculty_achievements,doi_or_url,text,yes,none,TEXT-DOMAIN,
+faculty_achievements,event_date,date,yes,none,TEMPORAL-DOMAIN,
+faculty_achievements,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+faculty_achievements,verification_state,text,no,none,ENUM:VERIFICATION,
+course_files,id,uuid,no,server-generated UUID,PK,
+course_files,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_files,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_files,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_files,course_offering_id,uuid,no,none,FK-SCOPE,course_offerings.id
+course_files,version,integer,no,none,POSITIVE-INTEGER,
+course_files,manifest,jsonb,no,none,TYPED-JSON,
+course_files,custom_content,jsonb,yes,none,TYPED-JSON,
+course_files,state,text,no,none,ENUM:COURSE_FILE_STATE,
+course_files,generated_file_id,uuid,yes,none,FK-SCOPE,files.id
+course_file_checklist,id,uuid,no,server-generated UUID,PK,
+course_file_checklist,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+course_file_checklist,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+course_file_checklist,department_id,uuid,no,none,FK-SCOPE,departments.id
+course_file_checklist,course_file_id,uuid,no,none,FK-SCOPE,course_files.id
+course_file_checklist,item_code,text,no,none,TEXT-DOMAIN,
+course_file_checklist,required,boolean,no,none,COLUMN-TYPE,
+course_file_checklist,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+course_file_checklist,state,text,no,none,ENUM:CHECKLIST_STATE,
+academic_audits,id,uuid,no,server-generated UUID,PK,
+academic_audits,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+academic_audits,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+academic_audits,department_id,uuid,no,none,FK-SCOPE,departments.id
+academic_audits,audit_code,text,no,none,TEXT-DOMAIN,
+academic_audits,academic_year_id,uuid,no,none,FK-SCOPE,academic_years.id
+academic_audits,audit_kind,text,no,none,ENUM:AUDIT_KIND,
+academic_audits,scheduled_date,date,yes,none,TEMPORAL-DOMAIN,
+academic_audits,state,text,no,none,ENUM:AUDIT_STATE,
+academic_audits,report_file_id,uuid,yes,none,FK-SCOPE,files.id
+audit_findings,id,uuid,no,server-generated UUID,PK,
+audit_findings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+audit_findings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+audit_findings,department_id,uuid,no,none,FK-SCOPE,departments.id
+audit_findings,audit_id,uuid,no,none,FK-SCOPE,academic_audits.id
+audit_findings,finding_no,integer,no,none,POSITIVE-INTEGER,
+audit_findings,finding,text,no,none,TEXT-DOMAIN,
+audit_findings,severity,text,no,none,ENUM:SEVERITY,
+audit_findings,state,text,no,none,ENUM:FINDING_STATE,
+audit_findings,corrective_task_id,uuid,yes,none,FK-SCOPE,department_tasks.id
+audit_findings,action_taken,text,yes,none,TEXT-DOMAIN,
+audit_findings,evidence_file_id,uuid,yes,none,FK-SCOPE,files.id
+files,id,uuid,no,server-generated UUID,PK,
+files,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+files,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+files,storage_object_id,text,no,none,TEXT-DOMAIN,
+files,owner_account_id,uuid,no,none,FK-SCOPE,accounts.id
+files,department_id,uuid,yes,none,FK-SCOPE,departments.id
+files,classification,text,no,none,ENUM:CLASSIFICATION,
+files,purpose,text,no,none,TEXT-DOMAIN,
+files,original_name,text,no,none,TEXT-DOMAIN,
+files,mime_type,text,no,none,TEXT-DOMAIN,
+files,size_bytes,bigint,no,none,NONNEGATIVE-INTEGER,
+files,sha256,text,no,none,HEX-SHA256,
+files,scan_state,text,no,none,ENUM:SCAN_STATE,
+files,state,text,no,none,ENUM:FILE_STATE,
+files,retention_until,date,yes,none,TEMPORAL-DOMAIN,
+file_grants,id,uuid,no,server-generated UUID,PK,
+file_grants,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+file_grants,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+file_grants,department_id,uuid,no,none,FK-SCOPE,departments.id
+file_grants,file_id,uuid,no,none,FK-SCOPE,files.id
+file_grants,account_id,uuid,no,none,FK-SCOPE,accounts.id
+file_grants,purpose,text,no,none,TEXT-DOMAIN,
+file_grants,valid_from,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+file_grants,valid_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+file_grants,revoked_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+approval_workflow_versions,id,uuid,no,server-generated UUID,PK,
+approval_workflow_versions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+approval_workflow_versions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+approval_workflow_versions,department_id,uuid,no,none,FK-SCOPE,departments.id
+approval_workflow_versions,workflow_code,text,no,none,TEXT-DOMAIN,
+approval_workflow_versions,version,integer,no,none,POSITIVE-INTEGER,
+approval_workflow_versions,module,text,no,none,TEXT-DOMAIN,
+approval_workflow_versions,category,text,no,none,TEXT-DOMAIN,
+approval_workflow_versions,state,text,no,none,ENUM:VERSION_REVIEW,
+approval_workflow_versions,rule_config,jsonb,no,none,TYPED-JSON,
+approval_requests,id,uuid,no,server-generated UUID,PK,
+approval_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+approval_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+approval_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+approval_requests,workflow_version_id,uuid,no,none,FK-SCOPE,approval_workflow_versions.id
+approval_requests,request_key,uuid,no,none,COLUMN-TYPE,
+approval_requests,resource_type,text,no,none,TEXT-DOMAIN,
+approval_requests,resource_key,uuid,no,none,TYPED-REFERENCE,
+approval_requests,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+approval_requests,state,text,no,none,ENUM:REVIEW,
+approval_requests,submitted_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+approval_steps,id,uuid,no,server-generated UUID,PK,
+approval_steps,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+approval_steps,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+approval_steps,department_id,uuid,no,none,FK-SCOPE,departments.id
+approval_steps,approval_request_id,uuid,no,none,FK-SCOPE,approval_requests.id
+approval_steps,step_no,integer,no,none,POSITIVE-INTEGER,
+approval_steps,assigned_approver_id,uuid,yes,none,FK-SCOPE,accounts.id
+approval_steps,required_permission_id,uuid,no,none,FK-SCOPE,permissions.id
+approval_steps,state,text,no,none,ENUM:APPROVAL_STEP_STATE,
+approval_steps,due_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+approval_decisions,id,uuid,no,server-generated UUID,PK,
+approval_decisions,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+approval_decisions,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+approval_decisions,department_id,uuid,no,none,FK-SCOPE,departments.id
+approval_decisions,approval_step_id,uuid,no,none,FK-SCOPE,approval_steps.id
+approval_decisions,decision_no,integer,no,none,POSITIVE-INTEGER,
+approval_decisions,actor_id,uuid,no,none,FK-SCOPE,accounts.id
+approval_decisions,decision,text,no,none,ENUM:DECISION,
+approval_decisions,reason,text,yes,none,TEXT-DOMAIN,
+approval_decisions,decided_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+import_batches,id,uuid,no,server-generated UUID,PK,
+import_batches,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+import_batches,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+import_batches,department_id,uuid,no,none,FK-SCOPE,departments.id
+import_batches,idempotency_key,uuid,no,none,COLUMN-TYPE,
+import_batches,module,text,no,none,TEXT-DOMAIN,
+import_batches,source_file_id,uuid,no,none,FK-SCOPE,files.id
+import_batches,requested_by,uuid,no,none,FK-SCOPE,accounts.id
+import_batches,state,text,no,none,ENUM:IMPORT_STATE,
+import_batches,validation_summary,jsonb,yes,none,TYPED-JSON,
+import_batches,applied_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+import_row_results,id,uuid,no,server-generated UUID,PK,
+import_row_results,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+import_row_results,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+import_row_results,department_id,uuid,no,none,FK-SCOPE,departments.id
+import_row_results,import_batch_id,uuid,no,none,FK-SCOPE,import_batches.id
+import_row_results,row_no,integer,no,none,POSITIVE-INTEGER,
+import_row_results,state,text,no,none,ENUM:IMPORT_ROW_STATE,
+import_row_results,error_code,text,yes,none,TEXT-DOMAIN,
+import_row_results,safe_detail,text,yes,none,TEXT-DOMAIN,
+import_row_results,target_key,uuid,yes,none,TYPED-REFERENCE,
+calculation_runs,id,uuid,no,server-generated UUID,PK,
+calculation_runs,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+calculation_runs,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+calculation_runs,department_id,uuid,no,none,FK-SCOPE,departments.id
+calculation_runs,calculation_key,uuid,no,none,COLUMN-TYPE,
+calculation_runs,revision_no,integer,no,none,POSITIVE-INTEGER,
+calculation_runs,calculation_kind,text,no,none,ENUM:CALC_KIND,
+calculation_runs,rule_set_id,uuid,yes,none,FK-SCOPE,academic_rule_sets.id
+calculation_runs,source_manifest,jsonb,no,none,TYPED-JSON,
+calculation_runs,computed_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+calculation_runs,state,text,no,none,ENUM:CALC_STATE,
+calculation_runs,approved_by,uuid,yes,none,FK-SCOPE,accounts.id
+audit_events,id,uuid,no,server-generated UUID,PK,
+audit_events,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+audit_events,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+audit_events,event_id,uuid,no,none,COLUMN-TYPE,
+audit_events,actor_id,uuid,yes,none,FK-SCOPE,accounts.id
+audit_events,department_id,uuid,yes,none,FK-SCOPE,departments.id
+audit_events,action_code,text,no,none,TEXT-DOMAIN,
+audit_events,resource_type,text,no,none,TEXT-DOMAIN,
+audit_events,resource_key,uuid,yes,none,TYPED-REFERENCE,
+audit_events,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+audit_events,safe_metadata,jsonb,no,none,TYPED-JSON,
+audit_events,integrity_hash,text,yes,none,TEXT-DOMAIN,
+confidential_access_events,id,uuid,no,server-generated UUID,PK,
+confidential_access_events,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+confidential_access_events,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+confidential_access_events,department_id,uuid,no,none,FK-SCOPE,departments.id
+confidential_access_events,event_id,uuid,no,none,COLUMN-TYPE,
+confidential_access_events,actor_id,uuid,no,none,FK-SCOPE,accounts.id
+confidential_access_events,resource_type,text,no,none,TEXT-DOMAIN,
+confidential_access_events,resource_key,uuid,no,none,TYPED-REFERENCE,
+confidential_access_events,purpose,text,no,none,TEXT-DOMAIN,
+confidential_access_events,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+confidential_access_events,result,text,no,none,ENUM:ACCESS_RESULT,
+number_sequences,id,uuid,no,server-generated UUID,PK,
+number_sequences,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+number_sequences,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+number_sequences,department_id,uuid,no,none,FK-SCOPE,departments.id
+number_sequences,sequence_kind,text,no,none,ENUM:SEQUENCE_KIND,
+number_sequences,period_key,text,no,none,TEXT-DOMAIN,
+number_sequences,next_value,bigint,no,none,POSITIVE-INTEGER,
+report_templates,id,uuid,no,server-generated UUID,PK,
+report_templates,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+report_templates,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+report_templates,department_id,uuid,no,none,FK-SCOPE,departments.id
+report_templates,template_code,text,no,none,TEXT-DOMAIN,
+report_templates,version,integer,no,none,POSITIVE-INTEGER,
+report_templates,report_kind,text,no,none,ENUM:REPORT_KIND,
+report_templates,definition,jsonb,no,none,TYPED-JSON,
+report_templates,template_file_id,uuid,yes,none,FK-SCOPE,files.id
+report_templates,state,text,no,none,ENUM:VERSION_REVIEW,
+report_requests,id,uuid,no,server-generated UUID,PK,
+report_requests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+report_requests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+report_requests,department_id,uuid,no,none,FK-SCOPE,departments.id
+report_requests,request_key,uuid,no,none,COLUMN-TYPE,
+report_requests,requester_id,uuid,no,none,FK-SCOPE,accounts.id
+report_requests,template_id,uuid,no,none,FK-SCOPE,report_templates.id
+report_requests,filters,jsonb,no,none,TYPED-JSON,
+report_requests,requested_format,text,no,none,ENUM:REPORT_FORMAT,
+report_requests,state,text,no,none,ENUM:JOB_STATE,
+report_requests,scheduled_for,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+report_manifests,id,uuid,no,server-generated UUID,PK,
+report_manifests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+report_manifests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+report_manifests,department_id,uuid,no,none,FK-SCOPE,departments.id
+report_manifests,report_request_id,uuid,no,none,FK-SCOPE,report_requests.id
+report_manifests,revision_no,integer,no,none,POSITIVE-INTEGER,
+report_manifests,source_manifest,jsonb,no,none,TYPED-JSON,
+report_manifests,file_id,uuid,yes,none,FK-SCOPE,files.id
+report_manifests,checksum,text,yes,none,TEXT-DOMAIN,
+report_manifests,completeness_state,text,no,none,ENUM:COMPLETENESS,
+report_manifests,generated_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+report_manifests,expires_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+report_schedules,id,uuid,no,server-generated UUID,PK,
+report_schedules,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+report_schedules,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+report_schedules,department_id,uuid,no,none,FK-SCOPE,departments.id
+report_schedules,schedule_code,text,no,none,TEXT-DOMAIN,
+report_schedules,template_id,uuid,no,none,FK-SCOPE,report_templates.id
+report_schedules,owner_id,uuid,no,none,FK-SCOPE,accounts.id
+report_schedules,filters,jsonb,no,none,TYPED-JSON,
+report_schedules,recurrence_rule,text,no,none,TEXT-DOMAIN,
+report_schedules,next_run_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+report_schedules,state,text,no,none,ENUM:REPORT_SCHEDULE_STATE,
+report_recipients,id,uuid,no,server-generated UUID,PK,
+report_recipients,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+report_recipients,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+report_recipients,department_id,uuid,no,none,FK-SCOPE,departments.id
+report_recipients,report_schedule_id,uuid,no,none,FK-SCOPE,report_schedules.id
+report_recipients,account_id,uuid,no,none,FK-SCOPE,accounts.id
+report_recipients,state,text,no,none,ENUM:RECIPIENT_STATE,
+domain_outbox,id,uuid,no,server-generated UUID,PK,
+domain_outbox,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+domain_outbox,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+domain_outbox,department_id,uuid,no,none,FK-SCOPE,departments.id
+domain_outbox,event_key,uuid,no,none,COLUMN-TYPE,
+domain_outbox,event_type,text,no,none,TEXT-DOMAIN,
+domain_outbox,resource_type,text,no,none,TEXT-DOMAIN,
+domain_outbox,resource_key,uuid,no,none,TYPED-REFERENCE,
+domain_outbox,occurred_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+domain_outbox,safe_payload,jsonb,no,none,TYPED-JSON,
+domain_outbox,dispatch_state,text,no,none,ENUM:DISPATCH_STATE,
+background_jobs,id,uuid,no,server-generated UUID,PK,
+background_jobs,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+background_jobs,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+background_jobs,department_id,uuid,no,none,FK-SCOPE,departments.id
+background_jobs,deduplication_key,text,no,none,TEXT-DOMAIN,
+background_jobs,job_type,text,no,none,TEXT-DOMAIN,
+background_jobs,event_id,uuid,yes,none,FK-SCOPE,domain_outbox.id
+background_jobs,capability_scope,jsonb,no,none,TYPED-JSON,
+background_jobs,state,text,no,none,ENUM:JOB_STATE,
+background_jobs,run_after,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+background_jobs,lease_until,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+background_jobs,attempt_count,integer,no,none,NONNEGATIVE-INTEGER,
+background_jobs,last_error_code,text,yes,none,TEXT-DOMAIN,
+job_attempts,id,uuid,no,server-generated UUID,PK,
+job_attempts,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+job_attempts,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+job_attempts,department_id,uuid,no,none,FK-SCOPE,departments.id
+job_attempts,job_id,uuid,no,none,FK-SCOPE,background_jobs.id
+job_attempts,attempt_no,integer,no,none,POSITIVE-INTEGER,
+job_attempts,started_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+job_attempts,ended_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+job_attempts,state,text,no,none,ENUM:JOB_STATE,
+job_attempts,safe_error_code,text,yes,none,TEXT-DOMAIN,
+notifications,id,uuid,no,server-generated UUID,PK,
+notifications,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+notifications,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+notifications,department_id,uuid,no,none,FK-SCOPE,departments.id
+notifications,deduplication_key,text,no,none,TEXT-DOMAIN,
+notifications,event_id,uuid,yes,none,FK-SCOPE,domain_outbox.id
+notifications,recipient_account_id,uuid,yes,none,FK-SCOPE,accounts.id
+notifications,parent_contact_id,uuid,yes,none,FK-SCOPE,parent_contacts.id
+notifications,channel,text,no,none,ENUM:CHANNEL,
+notifications,template_code,text,no,none,TEXT-DOMAIN,
+notifications,purpose,text,no,none,ENUM:PURPOSE,
+notifications,state,text,no,none,ENUM:NOTIFICATION_STATE,
+notifications,scheduled_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+notifications,read_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+notification_deliveries,id,uuid,no,server-generated UUID,PK,
+notification_deliveries,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+notification_deliveries,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+notification_deliveries,department_id,uuid,no,none,FK-SCOPE,departments.id
+notification_deliveries,notification_id,uuid,no,none,FK-SCOPE,notifications.id
+notification_deliveries,attempt_no,integer,no,none,POSITIVE-INTEGER,
+notification_deliveries,provider_reference,text,yes,none,TEXT-DOMAIN,
+notification_deliveries,state,text,no,none,ENUM:NOTIFICATION_STATE,
+notification_deliveries,sent_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+notification_deliveries,safe_error_code,text,yes,none,TEXT-DOMAIN,
+integration_settings,id,uuid,no,server-generated UUID,PK,
+integration_settings,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+integration_settings,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+integration_settings,integration_kind,text,no,none,ENUM:INTEGRATION_KIND,
+integration_settings,environment,text,no,none,ENUM:ENVIRONMENT,
+integration_settings,provider_name,text,no,none,TEXT-DOMAIN,
+integration_settings,secret_ref,text,yes,none,PROTECTED-FIELD,
+integration_settings,state,text,no,none,ENUM:INTEGRATION_STATE,
+backup_manifests,id,uuid,no,server-generated UUID,PK,
+backup_manifests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+backup_manifests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+backup_manifests,backup_key,uuid,no,none,COLUMN-TYPE,
+backup_manifests,backup_kind,text,no,none,ENUM:BACKUP_KIND,
+backup_manifests,started_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+backup_manifests,completed_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+backup_manifests,checksum,text,yes,none,TEXT-DOMAIN,
+backup_manifests,protected_location_ref,text,yes,none,TEXT-DOMAIN,
+backup_manifests,expires_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+backup_manifests,state,text,no,none,ENUM:BACKUP_STATE,
+restore_tests,id,uuid,no,server-generated UUID,PK,
+restore_tests,created_at,timestamp with time zone,no,database transaction timestamp,TEMPORAL-DOMAIN,
+restore_tests,institution_id,uuid,no,none,FK-SCOPE,institutions.id
+restore_tests,backup_manifest_id,uuid,no,none,FK-SCOPE,backup_manifests.id
+restore_tests,authorized_by,uuid,no,none,FK-SCOPE,accounts.id
+restore_tests,started_at,timestamp with time zone,no,none,TEMPORAL-DOMAIN,
+restore_tests,completed_at,timestamp with time zone,yes,none,TEMPORAL-DOMAIN,
+restore_tests,state,text,no,none,ENUM:RESTORE_STATE,
+restore_tests,reconciliation_summary,jsonb,yes,none,TYPED-JSON,

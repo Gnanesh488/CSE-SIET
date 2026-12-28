@@ -1,0 +1,963 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:siet:cse:design:academic-rule-envelope:1.6",
+  "title": "Proposed strictly typed rule draft envelope; official rule values not supplied",
+  "description": "Only a draft. Server must verify versioned source and registry algorithm, cross-field constraints and approval. Unknown/other kinds blocked until specific approved schema added. No executable expressions.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "regulationVersionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sourceAuthority": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "sourceReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "sourceFileId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "effectiveFrom": {
+      "type": "string",
+      "format": "date"
+    },
+    "algorithmKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{2,79}$"
+    },
+    "schemaVersion": {
+      "const": "1.6-design"
+    },
+    "configuration": {
+      "$ref": "#/$defs/RuleConfig"
+    }
+  },
+  "required": [
+    "regulationVersionId",
+    "sourceAuthority",
+    "sourceReference",
+    "effectiveFrom",
+    "algorithmKey",
+    "schemaVersion",
+    "configuration"
+  ],
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
+    },
+    "Rounding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "half_up",
+            "half_even",
+            "floor",
+            "ceiling",
+            "truncate"
+          ]
+        }
+      },
+      "required": [
+        "scale",
+        "mode"
+      ]
+    },
+    "Attendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thresholdPercent": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "comparison": {
+          "type": "string",
+          "enum": [
+            "gte",
+            "gt"
+          ]
+        },
+        "adjustmentPolicy": {
+          "type": "string",
+          "enum": [
+            "actual_only",
+            "separately_approved_adjustment"
+          ]
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        },
+        "futurePredictionPolicy": {
+          "type": "string",
+          "enum": [
+            "configured_remaining_sessions",
+            "hypothetical_scenarios",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "thresholdPercent",
+        "comparison",
+        "adjustmentPolicy",
+        "rounding",
+        "futurePredictionPolicy"
+      ]
+    },
+    "Assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subjectCategory": {
+          "type": "string",
+          "enum": [
+            "theory",
+            "lab",
+            "integrated"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "componentCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "internal_exam",
+                  "assignment",
+                  "quiz",
+                  "seminar",
+                  "presentation",
+                  "lab_record",
+                  "project",
+                  "practical",
+                  "makeup",
+                  "improvement",
+                  "other"
+                ]
+              },
+              "maximum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minimum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "weight": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "componentCode",
+              "kind",
+              "maximum",
+              "required"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stageCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "best_n",
+                  "average",
+                  "weighted",
+                  "sum",
+                  "scale"
+                ]
+              },
+              "inputCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minItems": 1,
+                "maxItems": 100
+              },
+              "bestN": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "targetMaximum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Decimal"
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            },
+            "required": [
+              "stageCode",
+              "operation",
+              "inputCodes"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "finalMaximum": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "minimumEligibility": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        },
+        "missingPolicy": {
+          "type": "string",
+          "enum": [
+            "unavailable",
+            "approved_exclusion"
+          ]
+        },
+        "absentPolicy": {
+          "type": "string",
+          "enum": [
+            "distinct_state",
+            "approved_rule"
+          ]
+        },
+        "outputStageCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "subjectCategory",
+        "components",
+        "stages",
+        "finalMaximum",
+        "rounding",
+        "missingPolicy",
+        "absentPolicy",
+        "outputStageCode"
+      ]
+    },
+    "Grading": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gradeBands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "gradeCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "lowerBound": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "upperBound": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "lowerInclusive": {
+                "type": "boolean"
+              },
+              "upperInclusive": {
+                "type": "boolean"
+              },
+              "gradePoints": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "passed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "gradeCode",
+              "lowerBound",
+              "upperBound",
+              "lowerInclusive",
+              "upperInclusive",
+              "gradePoints",
+              "passed"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "creditBasis": {
+          "type": "string",
+          "enum": [
+            "scheme_credits",
+            "approved_attempt_credits"
+          ]
+        },
+        "repeatAttemptPolicy": {
+          "type": "string",
+          "enum": [
+            "latest_verified",
+            "best_verified",
+            "approved_special_rule"
+          ]
+        },
+        "incompletePolicy": {
+          "type": "string",
+          "enum": [
+            "unavailable",
+            "approved_exclusion"
+          ]
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        }
+      },
+      "required": [
+        "gradeBands",
+        "creditBasis",
+        "repeatAttemptPolicy",
+        "incompletePolicy",
+        "rounding"
+      ]
+    },
+    "Progression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minimumCreditsEarned": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "maximumActiveBacklogs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allowedTargetSemesters": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "requiresApprovedEligibility": {
+          "const": true
+        },
+        "unverifiedPolicy": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "allowedTargetSemesters",
+        "requiresApprovedEligibility",
+        "unverifiedPolicy"
+      ]
+    },
+    "Backlog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "countBasis": {
+          "type": "string",
+          "enum": [
+            "failed_or_absent_verified",
+            "approved_special_rule"
+          ]
+        },
+        "attemptPolicy": {
+          "type": "string",
+          "enum": [
+            "latest_verified",
+            "best_verified",
+            "approved_special_rule"
+          ]
+        },
+        "allowedRegistrationTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "backlog",
+              "supplementary",
+              "re_registration"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "unverifiedPolicy": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "countBasis",
+        "attemptPolicy",
+        "allowedRegistrationTypes",
+        "unverifiedPolicy"
+      ]
+    },
+    "Workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lectureMultiplier": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "tutorialMultiplier": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "practicalMultiplier": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "otherDutyMappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dutyCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "multiplier": {
+                "$ref": "#/$defs/Decimal"
+              }
+            },
+            "required": [
+              "dutyCode",
+              "multiplier"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "designationLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "designationCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minimumHours": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "maximumHours": {
+                "$ref": "#/$defs/Decimal"
+              }
+            },
+            "required": [
+              "designationCode",
+              "maximumHours"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        }
+      },
+      "required": [
+        "lectureMultiplier",
+        "tutorialMultiplier",
+        "practicalMultiplier",
+        "designationLimits",
+        "rounding"
+      ]
+    },
+    "Leave": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "categoryCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "applicantKind": {
+          "type": "string",
+          "enum": [
+            "student",
+            "faculty"
+          ]
+        },
+        "maximumDurationDays": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "balanceTracked": {
+          "type": "boolean"
+        },
+        "requiresAttachment": {
+          "type": "boolean"
+        },
+        "approvalWorkflowVersionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "parentNotificationPolicy": {
+          "type": "string",
+          "enum": [
+            "approved_consent_required",
+            "suppressed"
+          ]
+        },
+        "actualAttendanceUnchanged": {
+          "const": true
+        }
+      },
+      "required": [
+        "categoryCode",
+        "applicantKind",
+        "balanceTracked",
+        "requiresAttachment",
+        "approvalWorkflowVersionId",
+        "parentNotificationPolicy",
+        "actualAttendanceUnchanged"
+      ]
+    },
+    "Syllabus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "denominator": {
+          "type": "string",
+          "enum": [
+            "approved_hours",
+            "approved_topics",
+            "approved_weighted_coverage"
+          ]
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        },
+        "excludeCancelledSessions": {
+          "const": true
+        },
+        "missingPolicy": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "denominator",
+        "rounding",
+        "excludeCancelledSessions",
+        "missingPolicy"
+      ]
+    },
+    "Attainment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "directWeight": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "indirectWeight": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "mappingStrengthScale": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Decimal"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outcomeCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "target": {
+                "$ref": "#/$defs/Decimal"
+              }
+            },
+            "required": [
+              "outcomeCode",
+              "target"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "lowerBound": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "upperBound": {
+                "$ref": "#/$defs/Decimal"
+              }
+            },
+            "required": [
+              "label",
+              "lowerBound",
+              "upperBound"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        },
+        "missingEvidencePolicy": {
+          "const": "incomplete"
+        },
+        "surveyPrivacyMode": {
+          "type": "string",
+          "enum": [
+            "anonymous",
+            "identified"
+          ]
+        },
+        "minimumAggregateResponseCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "directWeight",
+        "indirectWeight",
+        "mappingStrengthScale",
+        "targets",
+        "levels",
+        "rounding",
+        "missingEvidencePolicy",
+        "surveyPrivacyMode",
+        "minimumAggregateResponseCount"
+      ]
+    },
+    "ActivityPoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "categoryCode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "points": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "maximumPerPeriod": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "requiresVerification": {
+                "const": true
+              }
+            },
+            "required": [
+              "categoryCode",
+              "points",
+              "requiresVerification"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        }
+      },
+      "required": [
+        "categories",
+        "rounding"
+      ]
+    },
+    "Eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subjectCategory": {
+          "type": "string",
+          "enum": [
+            "theory",
+            "lab",
+            "integrated"
+          ]
+        },
+        "attendanceRuleVersionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assessmentRuleVersionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "gradeRuleVersionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requireVerifiedSources": {
+          "const": true
+        }
+      },
+      "required": [
+        "requireVerifiedSources"
+      ]
+    },
+    "RuleConfig": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "attendance"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Attendance"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "assessment"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Assessment"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "grading"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Grading"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "promotion"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Progression"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "backlog"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Backlog"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "re_registration"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Backlog"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "workload"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Workload"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "leave"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Leave"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "syllabus"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Syllabus"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "attainment"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Attainment"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "activity_points"
+            },
+            "parameters": {
+              "$ref": "#/$defs/ActivityPoints"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "eligibility"
+            },
+            "parameters": {
+              "$ref": "#/$defs/Eligibility"
+            }
+          },
+          "required": [
+            "kind",
+            "parameters"
+          ]
+        }
+      ]
+    }
+  }
+}

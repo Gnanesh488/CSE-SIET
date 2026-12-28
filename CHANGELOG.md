@@ -1,5 +1,12 @@
 # Changelog
 
+## Technical design refinement baseline 1.6 — 2026-12-28
+
+- Specified candidate physical types/keys/constraints for all 227 logical tables, 2,202 baseline columns, 215 supplemental columns and 889 FK edges; 161 controlled technical enum domains and 40 JSON-field contracts.
+- Added standalone 135-operation OpenAPI supplement (147 schemas), proposed 70 versioned write/read ETag mappings, 135 planned contract checks and strict draft rule schema for 12 categories.
+- Recorded all 18 UI dependency dispositions, unresolved institutional/implementation gates, proposed project layout/environment/CI and development readiness plan.
+- No application code, SQL migrations, runtime tests, actual provider/official rule verification, production data or deployment. Supplement remains separate pending review/merge.
+
 ## Testing and QA design baseline 1.5 — 2026-12-28
 
 - Added 128 detailed scenario families and individual planned checks for all 1,244 requirement entries across 69 groups.
