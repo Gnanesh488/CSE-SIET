@@ -1,0 +1,1073 @@
+﻿case_id,permission_id,role,scope_code,expectation,test_profile,candidate_api_operation_ids,status
+AUTHZ-PERM-001-super_admin,PERM-001,super_admin,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-hod,PERM-001,hod,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-faculty,PERM-001,faculty,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-student,PERM-001,student,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-mentor,PERM-001,mentor,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-coordinator,PERM-001,coordinator,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-office_staff,PERM-001,office_staff,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-001-lab_staff,PERM-001,lab_staff,S,CONDITIONAL,AZ-S,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Planned; not executed
+AUTHZ-PERM-002-super_admin,PERM-002,super_admin,I,CONDITIONAL,AZ-I,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-hod,PERM-002,hod,D,CONDITIONAL,AZ-D,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-faculty,PERM-002,faculty,—,DENY,AZ-DENY,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-student,PERM-002,student,—,DENY,AZ-DENY,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-mentor,PERM-002,mentor,—,DENY,AZ-DENY,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-coordinator,PERM-002,coordinator,G,CONDITIONAL,AZ-G,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-office_staff,PERM-002,office_staff,G,CONDITIONAL,AZ-G,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-002-lab_staff,PERM-002,lab_staff,—,DENY,AZ-DENY,provisionAccount; deactivateAccount; resetCredential,Planned; not executed
+AUTHZ-PERM-003-super_admin,PERM-003,super_admin,I,CONDITIONAL,AZ-I,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-hod,PERM-003,hod,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-faculty,PERM-003,faculty,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-student,PERM-003,student,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-mentor,PERM-003,mentor,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-coordinator,PERM-003,coordinator,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-office_staff,PERM-003,office_staff,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-003-lab_staff,PERM-003,lab_staff,—,DENY,AZ-DENY,listDepartments; createDepartment; updateDepartment,Planned; not executed
+AUTHZ-PERM-004-super_admin,PERM-004,super_admin,I,CONDITIONAL,AZ-I,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-hod,PERM-004,hod,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-faculty,PERM-004,faculty,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-student,PERM-004,student,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-mentor,PERM-004,mentor,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-coordinator,PERM-004,coordinator,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-office_staff,PERM-004,office_staff,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-004-lab_staff,PERM-004,lab_staff,—,DENY,AZ-DENY,grantInstitutionRole; revokeInstitutionRole,Planned; not executed
+AUTHZ-PERM-005-super_admin,PERM-005,super_admin,I,CONDITIONAL,AZ-I,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-hod,PERM-005,hod,D,CONDITIONAL,AZ-D,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-faculty,PERM-005,faculty,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-student,PERM-005,student,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-mentor,PERM-005,mentor,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-coordinator,PERM-005,coordinator,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-office_staff,PERM-005,office_staff,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-005-lab_staff,PERM-005,lab_staff,—,DENY,AZ-DENY,grantDepartmentRole; revokeDepartmentRole,Planned; not executed
+AUTHZ-PERM-006-super_admin,PERM-006,super_admin,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-hod,PERM-006,hod,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-faculty,PERM-006,faculty,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-student,PERM-006,student,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-mentor,PERM-006,mentor,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-coordinator,PERM-006,coordinator,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-office_staff,PERM-006,office_staff,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-006-lab_staff,PERM-006,lab_staff,S,CONDITIONAL,AZ-S,listOwnRoles; listDepartments,Planned; not executed
+AUTHZ-PERM-007-super_admin,PERM-007,super_admin,I,CONDITIONAL,AZ-I,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-hod,PERM-007,hod,D,CONDITIONAL,AZ-D,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-faculty,PERM-007,faculty,—,DENY,AZ-DENY,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-student,PERM-007,student,—,DENY,AZ-DENY,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-mentor,PERM-007,mentor,—,DENY,AZ-DENY,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-coordinator,PERM-007,coordinator,G,CONDITIONAL,AZ-G,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-office_staff,PERM-007,office_staff,—,DENY,AZ-DENY,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-007-lab_staff,PERM-007,lab_staff,—,DENY,AZ-DENY,listDepartmentGrants,Planned; not executed
+AUTHZ-PERM-008-super_admin,PERM-008,super_admin,G,CONDITIONAL,AZ-G,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-hod,PERM-008,hod,D,CONDITIONAL,AZ-D,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-faculty,PERM-008,faculty,—,DENY,AZ-DENY,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-student,PERM-008,student,—,DENY,AZ-DENY,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-mentor,PERM-008,mentor,—,DENY,AZ-DENY,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-coordinator,PERM-008,coordinator,G,CONDITIONAL,AZ-G,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-office_staff,PERM-008,office_staff,G,CONDITIONAL,AZ-G,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-008-lab_staff,PERM-008,lab_staff,—,DENY,AZ-DENY,createAcademicYear; createTerm; createRegulation; draftRuleSet,Planned; not executed
+AUTHZ-PERM-009-super_admin,PERM-009,super_admin,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-hod,PERM-009,hod,D,CONDITIONAL,AZ-D,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-faculty,PERM-009,faculty,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-student,PERM-009,student,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-mentor,PERM-009,mentor,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-coordinator,PERM-009,coordinator,G,CONDITIONAL,AZ-G,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-office_staff,PERM-009,office_staff,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-009-lab_staff,PERM-009,lab_staff,—,DENY,AZ-DENY,approveRuleSet; approveStudentPromotion,Planned; not executed
+AUTHZ-PERM-010-super_admin,PERM-010,super_admin,A,CONDITIONAL,AZ-A,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-hod,PERM-010,hod,D,CONDITIONAL,AZ-D,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-faculty,PERM-010,faculty,C,CONDITIONAL,AZ-C,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-student,PERM-010,student,E,CONDITIONAL,AZ-E,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-mentor,PERM-010,mentor,M,CONDITIONAL,AZ-M,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-coordinator,PERM-010,coordinator,G,CONDITIONAL,AZ-G,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-office_staff,PERM-010,office_staff,D,CONDITIONAL,AZ-D,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-010-lab_staff,PERM-010,lab_staff,L,CONDITIONAL,AZ-L,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Planned; not executed
+AUTHZ-PERM-011-super_admin,PERM-011,super_admin,—,DENY,AZ-DENY,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-hod,PERM-011,hod,D,CONDITIONAL,AZ-D,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-faculty,PERM-011,faculty,C,CONDITIONAL,AZ-C,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-student,PERM-011,student,S,CONDITIONAL,AZ-S,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-mentor,PERM-011,mentor,M,CONDITIONAL,AZ-M,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-coordinator,PERM-011,coordinator,G,CONDITIONAL,AZ-G,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-office_staff,PERM-011,office_staff,G,CONDITIONAL,AZ-G,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-011-lab_staff,PERM-011,lab_staff,L,CONDITIONAL,AZ-L,listStudentRoster; readOwnStudentProfile,Planned; not executed
+AUTHZ-PERM-012-super_admin,PERM-012,super_admin,—,DENY,AZ-DENY,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-hod,PERM-012,hod,G,CONDITIONAL,AZ-G,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-faculty,PERM-012,faculty,G,CONDITIONAL,AZ-G,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-student,PERM-012,student,S,CONDITIONAL,AZ-S,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-mentor,PERM-012,mentor,G,CONDITIONAL,AZ-G,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-coordinator,PERM-012,coordinator,G,CONDITIONAL,AZ-G,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-office_staff,PERM-012,office_staff,G,CONDITIONAL,AZ-G,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-012-lab_staff,PERM-012,lab_staff,—,DENY,AZ-DENY,readStudentPrivate,Planned; not executed
+AUTHZ-PERM-013-super_admin,PERM-013,super_admin,—,DENY,AZ-DENY,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-hod,PERM-013,hod,D,CONDITIONAL,AZ-D,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-faculty,PERM-013,faculty,—,DENY,AZ-DENY,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-student,PERM-013,student,—,DENY,AZ-DENY,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-mentor,PERM-013,mentor,—,DENY,AZ-DENY,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-coordinator,PERM-013,coordinator,G,CONDITIONAL,AZ-G,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-office_staff,PERM-013,office_staff,G,CONDITIONAL,AZ-G,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-013-lab_staff,PERM-013,lab_staff,—,DENY,AZ-DENY,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-014-super_admin,PERM-014,super_admin,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-hod,PERM-014,hod,D,CONDITIONAL,AZ-D,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-faculty,PERM-014,faculty,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-student,PERM-014,student,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-mentor,PERM-014,mentor,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-coordinator,PERM-014,coordinator,G,CONDITIONAL,AZ-G,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-office_staff,PERM-014,office_staff,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-014-lab_staff,PERM-014,lab_staff,—,DENY,AZ-DENY,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Planned; not executed
+AUTHZ-PERM-015-super_admin,PERM-015,super_admin,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-hod,PERM-015,hod,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-faculty,PERM-015,faculty,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-student,PERM-015,student,S,CONDITIONAL,AZ-S,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-mentor,PERM-015,mentor,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-coordinator,PERM-015,coordinator,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-office_staff,PERM-015,office_staff,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-015-lab_staff,PERM-015,lab_staff,—,DENY,AZ-DENY,requestOfficialStudentChange; editOwnStudentContact,Planned; not executed
+AUTHZ-PERM-016-super_admin,PERM-016,super_admin,A,CONDITIONAL,AZ-A,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-hod,PERM-016,hod,D,CONDITIONAL,AZ-D,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-faculty,PERM-016,faculty,D,CONDITIONAL,AZ-D,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-student,PERM-016,student,A,CONDITIONAL,AZ-A,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-mentor,PERM-016,mentor,D,CONDITIONAL,AZ-D,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-coordinator,PERM-016,coordinator,G,CONDITIONAL,AZ-G,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-office_staff,PERM-016,office_staff,G,CONDITIONAL,AZ-G,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-016-lab_staff,PERM-016,lab_staff,L,CONDITIONAL,AZ-L,listFacultyDirectory; readOwnFacultyProfile,Planned; not executed
+AUTHZ-PERM-017-super_admin,PERM-017,super_admin,—,DENY,AZ-DENY,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-hod,PERM-017,hod,G,CONDITIONAL,AZ-G,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-faculty,PERM-017,faculty,S,CONDITIONAL,AZ-S,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-student,PERM-017,student,—,DENY,AZ-DENY,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-mentor,PERM-017,mentor,—,DENY,AZ-DENY,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-coordinator,PERM-017,coordinator,G,CONDITIONAL,AZ-G,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-office_staff,PERM-017,office_staff,G,CONDITIONAL,AZ-G,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-017-lab_staff,PERM-017,lab_staff,—,DENY,AZ-DENY,readFacultyPrivate,Planned; not executed
+AUTHZ-PERM-018-super_admin,PERM-018,super_admin,—,DENY,AZ-DENY,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-hod,PERM-018,hod,D,CONDITIONAL,AZ-D,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-faculty,PERM-018,faculty,—,DENY,AZ-DENY,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-student,PERM-018,student,—,DENY,AZ-DENY,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-mentor,PERM-018,mentor,—,DENY,AZ-DENY,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-coordinator,PERM-018,coordinator,G,CONDITIONAL,AZ-G,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-office_staff,PERM-018,office_staff,G,CONDITIONAL,AZ-G,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-018-lab_staff,PERM-018,lab_staff,—,DENY,AZ-DENY,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-019-super_admin,PERM-019,super_admin,—,DENY,AZ-DENY,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-hod,PERM-019,hod,—,DENY,AZ-DENY,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-faculty,PERM-019,faculty,S,CONDITIONAL,AZ-S,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-student,PERM-019,student,—,DENY,AZ-DENY,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-mentor,PERM-019,mentor,S,CONDITIONAL,AZ-S,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-coordinator,PERM-019,coordinator,S,CONDITIONAL,AZ-S,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-office_staff,PERM-019,office_staff,S,CONDITIONAL,AZ-S,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-019-lab_staff,PERM-019,lab_staff,S,CONDITIONAL,AZ-S,editOwnFacultyProfile; requestOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-super_admin,PERM-020,super_admin,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-hod,PERM-020,hod,D,CONDITIONAL,AZ-D,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-faculty,PERM-020,faculty,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-student,PERM-020,student,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-mentor,PERM-020,mentor,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-coordinator,PERM-020,coordinator,G,CONDITIONAL,AZ-G,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-office_staff,PERM-020,office_staff,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-020-lab_staff,PERM-020,lab_staff,—,DENY,AZ-DENY,approveOfficialFacultyChange,Planned; not executed
+AUTHZ-PERM-021-super_admin,PERM-021,super_admin,—,DENY,AZ-DENY,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-hod,PERM-021,hod,D,CONDITIONAL,AZ-D,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-faculty,PERM-021,faculty,—,DENY,AZ-DENY,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-student,PERM-021,student,—,DENY,AZ-DENY,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-mentor,PERM-021,mentor,—,DENY,AZ-DENY,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-coordinator,PERM-021,coordinator,G,CONDITIONAL,AZ-G,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-office_staff,PERM-021,office_staff,G,CONDITIONAL,AZ-G,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-021-lab_staff,PERM-021,lab_staff,G,CONDITIONAL,AZ-G,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Planned; not executed
+AUTHZ-PERM-022-super_admin,PERM-022,super_admin,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-hod,PERM-022,hod,D,CONDITIONAL,AZ-D,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-faculty,PERM-022,faculty,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-student,PERM-022,student,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-mentor,PERM-022,mentor,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-coordinator,PERM-022,coordinator,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-office_staff,PERM-022,office_staff,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-022-lab_staff,PERM-022,lab_staff,—,DENY,AZ-DENY,approveTeachingAssignment; publishCourseOffering,Planned; not executed
+AUTHZ-PERM-023-super_admin,PERM-023,super_admin,—,DENY,AZ-DENY,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-hod,PERM-023,hod,D,CONDITIONAL,AZ-D,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-faculty,PERM-023,faculty,C,CONDITIONAL,AZ-C,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-student,PERM-023,student,E,CONDITIONAL,AZ-E,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-mentor,PERM-023,mentor,M,CONDITIONAL,AZ-M,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-coordinator,PERM-023,coordinator,G,CONDITIONAL,AZ-G,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-office_staff,PERM-023,office_staff,G,CONDITIONAL,AZ-G,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-023-lab_staff,PERM-023,lab_staff,L,CONDITIONAL,AZ-L,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Planned; not executed
+AUTHZ-PERM-024-super_admin,PERM-024,super_admin,—,DENY,AZ-DENY,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-hod,PERM-024,hod,D,CONDITIONAL,AZ-D,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-faculty,PERM-024,faculty,—,DENY,AZ-DENY,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-student,PERM-024,student,—,DENY,AZ-DENY,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-mentor,PERM-024,mentor,—,DENY,AZ-DENY,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-coordinator,PERM-024,coordinator,G,CONDITIONAL,AZ-G,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-office_staff,PERM-024,office_staff,G,CONDITIONAL,AZ-G,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-024-lab_staff,PERM-024,lab_staff,L,CONDITIONAL,AZ-L,createRoom; listRooms,Planned; not executed
+AUTHZ-PERM-025-super_admin,PERM-025,super_admin,A,CONDITIONAL,AZ-A,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-hod,PERM-025,hod,D,CONDITIONAL,AZ-D,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-faculty,PERM-025,faculty,C,CONDITIONAL,AZ-C,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-student,PERM-025,student,E,CONDITIONAL,AZ-E,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-mentor,PERM-025,mentor,M,CONDITIONAL,AZ-M,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-coordinator,PERM-025,coordinator,G,CONDITIONAL,AZ-G,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-office_staff,PERM-025,office_staff,G,CONDITIONAL,AZ-G,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-025-lab_staff,PERM-025,lab_staff,L,CONDITIONAL,AZ-L,readPublishedTimetable,Planned; not executed
+AUTHZ-PERM-026-super_admin,PERM-026,super_admin,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-hod,PERM-026,hod,D,CONDITIONAL,AZ-D,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-faculty,PERM-026,faculty,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-student,PERM-026,student,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-mentor,PERM-026,mentor,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-coordinator,PERM-026,coordinator,G,CONDITIONAL,AZ-G,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-office_staff,PERM-026,office_staff,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-026-lab_staff,PERM-026,lab_staff,—,DENY,AZ-DENY,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-027-super_admin,PERM-027,super_admin,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-hod,PERM-027,hod,D,CONDITIONAL,AZ-D,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-faculty,PERM-027,faculty,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-student,PERM-027,student,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-mentor,PERM-027,mentor,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-coordinator,PERM-027,coordinator,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-office_staff,PERM-027,office_staff,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-027-lab_staff,PERM-027,lab_staff,—,DENY,AZ-DENY,publishTimetable; cancelClassSession; rescheduleClassSession,Planned; not executed
+AUTHZ-PERM-028-super_admin,PERM-028,super_admin,—,DENY,AZ-DENY,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-hod,PERM-028,hod,D,CONDITIONAL,AZ-D,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-faculty,PERM-028,faculty,C,CONDITIONAL,AZ-C,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-student,PERM-028,student,G,CONDITIONAL,AZ-G,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-mentor,PERM-028,mentor,G,CONDITIONAL,AZ-G,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-coordinator,PERM-028,coordinator,G,CONDITIONAL,AZ-G,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-office_staff,PERM-028,office_staff,G,CONDITIONAL,AZ-G,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-028-lab_staff,PERM-028,lab_staff,L,CONDITIONAL,AZ-L,listRooms; requestRoomReservation; listRoomAvailability,Planned; not executed
+AUTHZ-PERM-029-super_admin,PERM-029,super_admin,—,DENY,AZ-DENY,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-hod,PERM-029,hod,D,CONDITIONAL,AZ-D,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-faculty,PERM-029,faculty,—,DENY,AZ-DENY,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-student,PERM-029,student,—,DENY,AZ-DENY,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-mentor,PERM-029,mentor,—,DENY,AZ-DENY,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-coordinator,PERM-029,coordinator,G,CONDITIONAL,AZ-G,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-office_staff,PERM-029,office_staff,G,CONDITIONAL,AZ-G,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-029-lab_staff,PERM-029,lab_staff,G,CONDITIONAL,AZ-G,approveRoomReservation; createRoomMaintenanceBlock,Planned; not executed
+AUTHZ-PERM-030-super_admin,PERM-030,super_admin,—,DENY,AZ-DENY,readWorkload,Planned; not executed
+AUTHZ-PERM-030-hod,PERM-030,hod,D,CONDITIONAL,AZ-D,readWorkload,Planned; not executed
+AUTHZ-PERM-030-faculty,PERM-030,faculty,S,CONDITIONAL,AZ-S,readWorkload,Planned; not executed
+AUTHZ-PERM-030-student,PERM-030,student,—,DENY,AZ-DENY,readWorkload,Planned; not executed
+AUTHZ-PERM-030-mentor,PERM-030,mentor,S,CONDITIONAL,AZ-S,readWorkload,Planned; not executed
+AUTHZ-PERM-030-coordinator,PERM-030,coordinator,G,CONDITIONAL,AZ-G,readWorkload,Planned; not executed
+AUTHZ-PERM-030-office_staff,PERM-030,office_staff,G,CONDITIONAL,AZ-G,readWorkload,Planned; not executed
+AUTHZ-PERM-030-lab_staff,PERM-030,lab_staff,—,DENY,AZ-DENY,readWorkload,Planned; not executed
+AUTHZ-PERM-031-super_admin,PERM-031,super_admin,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-hod,PERM-031,hod,D,CONDITIONAL,AZ-D,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-faculty,PERM-031,faculty,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-student,PERM-031,student,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-mentor,PERM-031,mentor,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-coordinator,PERM-031,coordinator,G,CONDITIONAL,AZ-G,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-office_staff,PERM-031,office_staff,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-031-lab_staff,PERM-031,lab_staff,—,DENY,AZ-DENY,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Planned; not executed
+AUTHZ-PERM-032-super_admin,PERM-032,super_admin,—,DENY,AZ-DENY,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-hod,PERM-032,hod,—,DENY,AZ-DENY,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-faculty,PERM-032,faculty,S,CONDITIONAL,AZ-S,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-student,PERM-032,student,—,DENY,AZ-DENY,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-mentor,PERM-032,mentor,S,CONDITIONAL,AZ-S,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-coordinator,PERM-032,coordinator,S,CONDITIONAL,AZ-S,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-office_staff,PERM-032,office_staff,—,DENY,AZ-DENY,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-032-lab_staff,PERM-032,lab_staff,—,DENY,AZ-DENY,respondToSubstitution,Planned; not executed
+AUTHZ-PERM-033-super_admin,PERM-033,super_admin,—,DENY,AZ-DENY,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-hod,PERM-033,hod,D,CONDITIONAL,AZ-D,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-faculty,PERM-033,faculty,C,CONDITIONAL,AZ-C,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-student,PERM-033,student,—,DENY,AZ-DENY,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-mentor,PERM-033,mentor,—,DENY,AZ-DENY,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-coordinator,PERM-033,coordinator,G,CONDITIONAL,AZ-G,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-office_staff,PERM-033,office_staff,—,DENY,AZ-DENY,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-033-lab_staff,PERM-033,lab_staff,G,CONDITIONAL,AZ-G,getAttendanceRoster,Planned; not executed
+AUTHZ-PERM-034-super_admin,PERM-034,super_admin,—,DENY,AZ-DENY,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-hod,PERM-034,hod,G,CONDITIONAL,AZ-G,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-faculty,PERM-034,faculty,C,CONDITIONAL,AZ-C,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-student,PERM-034,student,—,DENY,AZ-DENY,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-mentor,PERM-034,mentor,—,DENY,AZ-DENY,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-coordinator,PERM-034,coordinator,G,CONDITIONAL,AZ-G,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-office_staff,PERM-034,office_staff,—,DENY,AZ-DENY,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-034-lab_staff,PERM-034,lab_staff,G,CONDITIONAL,AZ-G,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Planned; not executed
+AUTHZ-PERM-035-super_admin,PERM-035,super_admin,—,DENY,AZ-DENY,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-hod,PERM-035,hod,D,CONDITIONAL,AZ-D,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-faculty,PERM-035,faculty,C,CONDITIONAL,AZ-C,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-student,PERM-035,student,S,CONDITIONAL,AZ-S,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-mentor,PERM-035,mentor,M,CONDITIONAL,AZ-M,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-coordinator,PERM-035,coordinator,G,CONDITIONAL,AZ-G,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-office_staff,PERM-035,office_staff,G,CONDITIONAL,AZ-G,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-035-lab_staff,PERM-035,lab_staff,G,CONDITIONAL,AZ-G,readStudentAttendance,Planned; not executed
+AUTHZ-PERM-036-super_admin,PERM-036,super_admin,—,DENY,AZ-DENY,editAttendance,Planned; not executed
+AUTHZ-PERM-036-hod,PERM-036,hod,G,CONDITIONAL,AZ-G,editAttendance,Planned; not executed
+AUTHZ-PERM-036-faculty,PERM-036,faculty,C,CONDITIONAL,AZ-C,editAttendance,Planned; not executed
+AUTHZ-PERM-036-student,PERM-036,student,—,DENY,AZ-DENY,editAttendance,Planned; not executed
+AUTHZ-PERM-036-mentor,PERM-036,mentor,—,DENY,AZ-DENY,editAttendance,Planned; not executed
+AUTHZ-PERM-036-coordinator,PERM-036,coordinator,G,CONDITIONAL,AZ-G,editAttendance,Planned; not executed
+AUTHZ-PERM-036-office_staff,PERM-036,office_staff,—,DENY,AZ-DENY,editAttendance,Planned; not executed
+AUTHZ-PERM-036-lab_staff,PERM-036,lab_staff,G,CONDITIONAL,AZ-G,editAttendance,Planned; not executed
+AUTHZ-PERM-037-super_admin,PERM-037,super_admin,—,DENY,AZ-DENY,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-hod,PERM-037,hod,D,CONDITIONAL,AZ-D,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-faculty,PERM-037,faculty,C,CONDITIONAL,AZ-C,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-student,PERM-037,student,S,CONDITIONAL,AZ-S,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-mentor,PERM-037,mentor,M,CONDITIONAL,AZ-M,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-coordinator,PERM-037,coordinator,G,CONDITIONAL,AZ-G,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-office_staff,PERM-037,office_staff,G,CONDITIONAL,AZ-G,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-037-lab_staff,PERM-037,lab_staff,G,CONDITIONAL,AZ-G,requestAttendanceCorrection,Planned; not executed
+AUTHZ-PERM-038-super_admin,PERM-038,super_admin,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-hod,PERM-038,hod,D,CONDITIONAL,AZ-D,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-faculty,PERM-038,faculty,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-student,PERM-038,student,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-mentor,PERM-038,mentor,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-coordinator,PERM-038,coordinator,G,CONDITIONAL,AZ-G,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-office_staff,PERM-038,office_staff,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-038-lab_staff,PERM-038,lab_staff,—,DENY,AZ-DENY,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Planned; not executed
+AUTHZ-PERM-039-super_admin,PERM-039,super_admin,—,DENY,AZ-DENY,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-hod,PERM-039,hod,G,CONDITIONAL,AZ-G,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-faculty,PERM-039,faculty,C,CONDITIONAL,AZ-C,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-student,PERM-039,student,—,DENY,AZ-DENY,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-mentor,PERM-039,mentor,—,DENY,AZ-DENY,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-coordinator,PERM-039,coordinator,G,CONDITIONAL,AZ-G,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-office_staff,PERM-039,office_staff,—,DENY,AZ-DENY,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-039-lab_staff,PERM-039,lab_staff,G,CONDITIONAL,AZ-G,syncOfflineAttendance,Planned; not executed
+AUTHZ-PERM-040-super_admin,PERM-040,super_admin,—,DENY,AZ-DENY,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-hod,PERM-040,hod,D,CONDITIONAL,AZ-D,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-faculty,PERM-040,faculty,C,CONDITIONAL,AZ-C,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-student,PERM-040,student,—,DENY,AZ-DENY,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-mentor,PERM-040,mentor,—,DENY,AZ-DENY,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-coordinator,PERM-040,coordinator,G,CONDITIONAL,AZ-G,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-office_staff,PERM-040,office_staff,—,DENY,AZ-DENY,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-040-lab_staff,PERM-040,lab_staff,—,DENY,AZ-DENY,createAssessmentDefinition; addAssessmentQuestion,Planned; not executed
+AUTHZ-PERM-041-super_admin,PERM-041,super_admin,—,DENY,AZ-DENY,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-hod,PERM-041,hod,G,CONDITIONAL,AZ-G,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-faculty,PERM-041,faculty,C,CONDITIONAL,AZ-C,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-student,PERM-041,student,—,DENY,AZ-DENY,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-mentor,PERM-041,mentor,—,DENY,AZ-DENY,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-coordinator,PERM-041,coordinator,G,CONDITIONAL,AZ-G,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-office_staff,PERM-041,office_staff,—,DENY,AZ-DENY,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-041-lab_staff,PERM-041,lab_staff,G,CONDITIONAL,AZ-G,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-042-super_admin,PERM-042,super_admin,—,DENY,AZ-DENY,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-hod,PERM-042,hod,D,CONDITIONAL,AZ-D,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-faculty,PERM-042,faculty,C,CONDITIONAL,AZ-C,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-student,PERM-042,student,S,CONDITIONAL,AZ-S,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-mentor,PERM-042,mentor,M,CONDITIONAL,AZ-M,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-coordinator,PERM-042,coordinator,G,CONDITIONAL,AZ-G,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-office_staff,PERM-042,office_staff,G,CONDITIONAL,AZ-G,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-042-lab_staff,PERM-042,lab_staff,G,CONDITIONAL,AZ-G,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Planned; not executed
+AUTHZ-PERM-043-super_admin,PERM-043,super_admin,—,DENY,AZ-DENY,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-hod,PERM-043,hod,G,CONDITIONAL,AZ-G,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-faculty,PERM-043,faculty,C,CONDITIONAL,AZ-C,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-student,PERM-043,student,—,DENY,AZ-DENY,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-mentor,PERM-043,mentor,—,DENY,AZ-DENY,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-coordinator,PERM-043,coordinator,G,CONDITIONAL,AZ-G,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-office_staff,PERM-043,office_staff,—,DENY,AZ-DENY,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-043-lab_staff,PERM-043,lab_staff,G,CONDITIONAL,AZ-G,editMarksSubmission,Planned; not executed
+AUTHZ-PERM-044-super_admin,PERM-044,super_admin,—,DENY,AZ-DENY,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-hod,PERM-044,hod,D,CONDITIONAL,AZ-D,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-faculty,PERM-044,faculty,C,CONDITIONAL,AZ-C,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-student,PERM-044,student,S,CONDITIONAL,AZ-S,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-mentor,PERM-044,mentor,M,CONDITIONAL,AZ-M,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-coordinator,PERM-044,coordinator,G,CONDITIONAL,AZ-G,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-office_staff,PERM-044,office_staff,G,CONDITIONAL,AZ-G,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-044-lab_staff,PERM-044,lab_staff,—,DENY,AZ-DENY,requestMarkCorrection,Planned; not executed
+AUTHZ-PERM-045-super_admin,PERM-045,super_admin,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-hod,PERM-045,hod,D,CONDITIONAL,AZ-D,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-faculty,PERM-045,faculty,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-student,PERM-045,student,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-mentor,PERM-045,mentor,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-coordinator,PERM-045,coordinator,G,CONDITIONAL,AZ-G,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-office_staff,PERM-045,office_staff,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-045-lab_staff,PERM-045,lab_staff,—,DENY,AZ-DENY,reviewAndLockMarks; publishAssessmentMarks,Planned; not executed
+AUTHZ-PERM-046-super_admin,PERM-046,super_admin,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-hod,PERM-046,hod,D,CONDITIONAL,AZ-D,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-faculty,PERM-046,faculty,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-student,PERM-046,student,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-mentor,PERM-046,mentor,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-coordinator,PERM-046,coordinator,G,CONDITIONAL,AZ-G,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-office_staff,PERM-046,office_staff,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-046-lab_staff,PERM-046,lab_staff,—,DENY,AZ-DENY,approveMarkCorrection,Planned; not executed
+AUTHZ-PERM-047-super_admin,PERM-047,super_admin,—,DENY,AZ-DENY,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-hod,PERM-047,hod,D,CONDITIONAL,AZ-D,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-faculty,PERM-047,faculty,—,DENY,AZ-DENY,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-student,PERM-047,student,—,DENY,AZ-DENY,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-mentor,PERM-047,mentor,—,DENY,AZ-DENY,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-coordinator,PERM-047,coordinator,G,CONDITIONAL,AZ-G,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-office_staff,PERM-047,office_staff,G,CONDITIONAL,AZ-G,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-047-lab_staff,PERM-047,lab_staff,—,DENY,AZ-DENY,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Planned; not executed
+AUTHZ-PERM-048-super_admin,PERM-048,super_admin,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-hod,PERM-048,hod,D,CONDITIONAL,AZ-D,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-faculty,PERM-048,faculty,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-student,PERM-048,student,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-mentor,PERM-048,mentor,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-coordinator,PERM-048,coordinator,G,CONDITIONAL,AZ-G,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-office_staff,PERM-048,office_staff,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-048-lab_staff,PERM-048,lab_staff,—,DENY,AZ-DENY,publishExamSchedule; listExamSchedule,Planned; not executed
+AUTHZ-PERM-049-super_admin,PERM-049,super_admin,—,DENY,AZ-DENY,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-hod,PERM-049,hod,G,CONDITIONAL,AZ-G,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-faculty,PERM-049,faculty,G,CONDITIONAL,AZ-G,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-student,PERM-049,student,—,DENY,AZ-DENY,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-mentor,PERM-049,mentor,—,DENY,AZ-DENY,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-coordinator,PERM-049,coordinator,G,CONDITIONAL,AZ-G,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-office_staff,PERM-049,office_staff,G,CONDITIONAL,AZ-G,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-049-lab_staff,PERM-049,lab_staff,—,DENY,AZ-DENY,recordExamAttendance,Planned; not executed
+AUTHZ-PERM-050-super_admin,PERM-050,super_admin,—,DENY,AZ-DENY,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-hod,PERM-050,hod,G,CONDITIONAL,AZ-G,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-faculty,PERM-050,faculty,G,CONDITIONAL,AZ-G,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-student,PERM-050,student,—,DENY,AZ-DENY,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-mentor,PERM-050,mentor,—,DENY,AZ-DENY,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-coordinator,PERM-050,coordinator,G,CONDITIONAL,AZ-G,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-office_staff,PERM-050,office_staff,—,DENY,AZ-DENY,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-050-lab_staff,PERM-050,lab_staff,—,DENY,AZ-DENY,attachRestrictedExamPaper; getRestrictedExamPaper,Planned; not executed
+AUTHZ-PERM-051-super_admin,PERM-051,super_admin,—,DENY,AZ-DENY,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-hod,PERM-051,hod,D,CONDITIONAL,AZ-D,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-faculty,PERM-051,faculty,—,DENY,AZ-DENY,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-student,PERM-051,student,—,DENY,AZ-DENY,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-mentor,PERM-051,mentor,—,DENY,AZ-DENY,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-coordinator,PERM-051,coordinator,G,CONDITIONAL,AZ-G,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-office_staff,PERM-051,office_staff,G,CONDITIONAL,AZ-G,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-051-lab_staff,PERM-051,lab_staff,—,DENY,AZ-DENY,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Planned; not executed
+AUTHZ-PERM-052-super_admin,PERM-052,super_admin,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-hod,PERM-052,hod,D,CONDITIONAL,AZ-D,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-faculty,PERM-052,faculty,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-student,PERM-052,student,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-mentor,PERM-052,mentor,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-coordinator,PERM-052,coordinator,G,CONDITIONAL,AZ-G,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-office_staff,PERM-052,office_staff,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-052-lab_staff,PERM-052,lab_staff,—,DENY,AZ-DENY,verifyUniversityResults,Planned; not executed
+AUTHZ-PERM-053-super_admin,PERM-053,super_admin,—,DENY,AZ-DENY,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-hod,PERM-053,hod,D,CONDITIONAL,AZ-D,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-faculty,PERM-053,faculty,C,CONDITIONAL,AZ-C,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-student,PERM-053,student,S,CONDITIONAL,AZ-S,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-mentor,PERM-053,mentor,M,CONDITIONAL,AZ-M,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-coordinator,PERM-053,coordinator,G,CONDITIONAL,AZ-G,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-office_staff,PERM-053,office_staff,G,CONDITIONAL,AZ-G,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-053-lab_staff,PERM-053,lab_staff,—,DENY,AZ-DENY,listExamSchedule; getSemesterResults,Planned; not executed
+AUTHZ-PERM-054-super_admin,PERM-054,super_admin,—,DENY,AZ-DENY,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-hod,PERM-054,hod,G,CONDITIONAL,AZ-G,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-faculty,PERM-054,faculty,C,CONDITIONAL,AZ-C,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-student,PERM-054,student,—,DENY,AZ-DENY,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-mentor,PERM-054,mentor,—,DENY,AZ-DENY,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-coordinator,PERM-054,coordinator,G,CONDITIONAL,AZ-G,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-office_staff,PERM-054,office_staff,—,DENY,AZ-DENY,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-054-lab_staff,PERM-054,lab_staff,—,DENY,AZ-DENY,createAssignment; publishAssignment,Planned; not executed
+AUTHZ-PERM-055-super_admin,PERM-055,super_admin,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-hod,PERM-055,hod,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-faculty,PERM-055,faculty,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-student,PERM-055,student,E,CONDITIONAL,AZ-E,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-mentor,PERM-055,mentor,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-coordinator,PERM-055,coordinator,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-office_staff,PERM-055,office_staff,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-055-lab_staff,PERM-055,lab_staff,—,DENY,AZ-DENY,createAssignmentGroup; submitAssignment,Planned; not executed
+AUTHZ-PERM-056-super_admin,PERM-056,super_admin,—,DENY,AZ-DENY,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-hod,PERM-056,hod,G,CONDITIONAL,AZ-G,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-faculty,PERM-056,faculty,C,CONDITIONAL,AZ-C,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-student,PERM-056,student,—,DENY,AZ-DENY,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-mentor,PERM-056,mentor,—,DENY,AZ-DENY,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-coordinator,PERM-056,coordinator,G,CONDITIONAL,AZ-G,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-office_staff,PERM-056,office_staff,—,DENY,AZ-DENY,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-056-lab_staff,PERM-056,lab_staff,G,CONDITIONAL,AZ-G,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-057-super_admin,PERM-057,super_admin,—,DENY,AZ-DENY,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-hod,PERM-057,hod,G,CONDITIONAL,AZ-G,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-faculty,PERM-057,faculty,C,CONDITIONAL,AZ-C,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-student,PERM-057,student,S,CONDITIONAL,AZ-S,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-mentor,PERM-057,mentor,M,CONDITIONAL,AZ-M,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-coordinator,PERM-057,coordinator,G,CONDITIONAL,AZ-G,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-office_staff,PERM-057,office_staff,—,DENY,AZ-DENY,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-057-lab_staff,PERM-057,lab_staff,G,CONDITIONAL,AZ-G,listAssignments; listAssignmentSubmissions,Planned; not executed
+AUTHZ-PERM-058-super_admin,PERM-058,super_admin,—,DENY,AZ-DENY,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-hod,PERM-058,hod,G,CONDITIONAL,AZ-G,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-faculty,PERM-058,faculty,C,CONDITIONAL,AZ-C,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-student,PERM-058,student,—,DENY,AZ-DENY,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-mentor,PERM-058,mentor,—,DENY,AZ-DENY,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-coordinator,PERM-058,coordinator,G,CONDITIONAL,AZ-G,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-office_staff,PERM-058,office_staff,—,DENY,AZ-DENY,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-058-lab_staff,PERM-058,lab_staff,—,DENY,AZ-DENY,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Planned; not executed
+AUTHZ-PERM-059-super_admin,PERM-059,super_admin,—,DENY,AZ-DENY,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-hod,PERM-059,hod,G,CONDITIONAL,AZ-G,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-faculty,PERM-059,faculty,C,CONDITIONAL,AZ-C,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-student,PERM-059,student,—,DENY,AZ-DENY,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-mentor,PERM-059,mentor,—,DENY,AZ-DENY,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-coordinator,PERM-059,coordinator,G,CONDITIONAL,AZ-G,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-office_staff,PERM-059,office_staff,—,DENY,AZ-DENY,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-059-lab_staff,PERM-059,lab_staff,G,CONDITIONAL,AZ-G,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Planned; not executed
+AUTHZ-PERM-060-super_admin,PERM-060,super_admin,—,DENY,AZ-DENY,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-hod,PERM-060,hod,D,CONDITIONAL,AZ-D,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-faculty,PERM-060,faculty,C,CONDITIONAL,AZ-C,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-student,PERM-060,student,E,CONDITIONAL,AZ-E,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-mentor,PERM-060,mentor,M,CONDITIONAL,AZ-M,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-coordinator,PERM-060,coordinator,G,CONDITIONAL,AZ-G,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-office_staff,PERM-060,office_staff,—,DENY,AZ-DENY,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-060-lab_staff,PERM-060,lab_staff,L,CONDITIONAL,AZ-L,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Planned; not executed
+AUTHZ-PERM-061-super_admin,PERM-061,super_admin,—,DENY,AZ-DENY,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-hod,PERM-061,hod,G,CONDITIONAL,AZ-G,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-faculty,PERM-061,faculty,C,CONDITIONAL,AZ-C,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-student,PERM-061,student,E,CONDITIONAL,AZ-E,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-mentor,PERM-061,mentor,—,DENY,AZ-DENY,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-coordinator,PERM-061,coordinator,G,CONDITIONAL,AZ-G,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-office_staff,PERM-061,office_staff,—,DENY,AZ-DENY,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-061-lab_staff,PERM-061,lab_staff,G,CONDITIONAL,AZ-G,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Planned; not executed
+AUTHZ-PERM-062-super_admin,PERM-062,super_admin,—,DENY,AZ-DENY,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-hod,PERM-062,hod,G,CONDITIONAL,AZ-G,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-faculty,PERM-062,faculty,C,CONDITIONAL,AZ-C,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-student,PERM-062,student,—,DENY,AZ-DENY,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-mentor,PERM-062,mentor,—,DENY,AZ-DENY,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-coordinator,PERM-062,coordinator,G,CONDITIONAL,AZ-G,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-office_staff,PERM-062,office_staff,—,DENY,AZ-DENY,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-062-lab_staff,PERM-062,lab_staff,G,CONDITIONAL,AZ-G,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Planned; not executed
+AUTHZ-PERM-063-super_admin,PERM-063,super_admin,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-hod,PERM-063,hod,D,CONDITIONAL,AZ-D,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-faculty,PERM-063,faculty,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-student,PERM-063,student,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-mentor,PERM-063,mentor,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-coordinator,PERM-063,coordinator,G,CONDITIONAL,AZ-G,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-office_staff,PERM-063,office_staff,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-063-lab_staff,PERM-063,lab_staff,—,DENY,AZ-DENY,approveLessonPlan,Planned; not executed
+AUTHZ-PERM-064-super_admin,PERM-064,super_admin,—,DENY,AZ-DENY,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-hod,PERM-064,hod,D,CONDITIONAL,AZ-D,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-faculty,PERM-064,faculty,C,CONDITIONAL,AZ-C,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-student,PERM-064,student,E,CONDITIONAL,AZ-E,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-mentor,PERM-064,mentor,M,CONDITIONAL,AZ-M,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-coordinator,PERM-064,coordinator,G,CONDITIONAL,AZ-G,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-office_staff,PERM-064,office_staff,—,DENY,AZ-DENY,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-064-lab_staff,PERM-064,lab_staff,L,CONDITIONAL,AZ-L,getSyllabusProgress; getPublishedSyllabus,Planned; not executed
+AUTHZ-PERM-065-super_admin,PERM-065,super_admin,—,DENY,AZ-DENY,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-hod,PERM-065,hod,D,CONDITIONAL,AZ-D,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-faculty,PERM-065,faculty,—,DENY,AZ-DENY,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-student,PERM-065,student,—,DENY,AZ-DENY,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-mentor,PERM-065,mentor,—,DENY,AZ-DENY,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-coordinator,PERM-065,coordinator,G,CONDITIONAL,AZ-G,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-office_staff,PERM-065,office_staff,G,CONDITIONAL,AZ-G,allocateMentors,Planned; not executed
+AUTHZ-PERM-065-lab_staff,PERM-065,lab_staff,—,DENY,AZ-DENY,allocateMentors,Planned; not executed
+AUTHZ-PERM-066-super_admin,PERM-066,super_admin,—,DENY,AZ-DENY,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-hod,PERM-066,hod,D,CONDITIONAL,AZ-D,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-faculty,PERM-066,faculty,—,DENY,AZ-DENY,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-student,PERM-066,student,S,CONDITIONAL,AZ-S,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-mentor,PERM-066,mentor,M,CONDITIONAL,AZ-M,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-coordinator,PERM-066,coordinator,G,CONDITIONAL,AZ-G,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-office_staff,PERM-066,office_staff,—,DENY,AZ-DENY,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-066-lab_staff,PERM-066,lab_staff,—,DENY,AZ-DENY,listAssignedMentees,Planned; not executed
+AUTHZ-PERM-067-super_admin,PERM-067,super_admin,—,DENY,AZ-DENY,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-hod,PERM-067,hod,G,CONDITIONAL,AZ-G,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-faculty,PERM-067,faculty,—,DENY,AZ-DENY,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-student,PERM-067,student,S,CONDITIONAL,AZ-S,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-mentor,PERM-067,mentor,M,CONDITIONAL,AZ-M,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-coordinator,PERM-067,coordinator,G,CONDITIONAL,AZ-G,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-office_staff,PERM-067,office_staff,—,DENY,AZ-DENY,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-067-lab_staff,PERM-067,lab_staff,—,DENY,AZ-DENY,requestMentorAppointment,Planned; not executed
+AUTHZ-PERM-068-super_admin,PERM-068,super_admin,—,DENY,AZ-DENY,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-hod,PERM-068,hod,G,CONDITIONAL,AZ-G,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-faculty,PERM-068,faculty,—,DENY,AZ-DENY,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-student,PERM-068,student,—,DENY,AZ-DENY,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-mentor,PERM-068,mentor,M,CONDITIONAL,AZ-M,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-coordinator,PERM-068,coordinator,G,CONDITIONAL,AZ-G,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-office_staff,PERM-068,office_staff,—,DENY,AZ-DENY,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-068-lab_staff,PERM-068,lab_staff,—,DENY,AZ-DENY,createCounsellingNote,Planned; not executed
+AUTHZ-PERM-069-super_admin,PERM-069,super_admin,—,DENY,AZ-DENY,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-hod,PERM-069,hod,G,CONDITIONAL,AZ-G,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-faculty,PERM-069,faculty,—,DENY,AZ-DENY,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-student,PERM-069,student,—,DENY,AZ-DENY,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-mentor,PERM-069,mentor,M,CONDITIONAL,AZ-M,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-coordinator,PERM-069,coordinator,G,CONDITIONAL,AZ-G,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-office_staff,PERM-069,office_staff,—,DENY,AZ-DENY,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-069-lab_staff,PERM-069,lab_staff,—,DENY,AZ-DENY,readCounsellingNotes,Planned; not executed
+AUTHZ-PERM-070-super_admin,PERM-070,super_admin,—,DENY,AZ-DENY,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-hod,PERM-070,hod,G,CONDITIONAL,AZ-G,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-faculty,PERM-070,faculty,—,DENY,AZ-DENY,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-student,PERM-070,student,S,CONDITIONAL,AZ-S,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-mentor,PERM-070,mentor,M,CONDITIONAL,AZ-M,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-coordinator,PERM-070,coordinator,G,CONDITIONAL,AZ-G,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-office_staff,PERM-070,office_staff,—,DENY,AZ-DENY,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-070-lab_staff,PERM-070,lab_staff,—,DENY,AZ-DENY,createImprovementPlan; recordImprovementFollowup,Planned; not executed
+AUTHZ-PERM-071-super_admin,PERM-071,super_admin,—,DENY,AZ-DENY,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-hod,PERM-071,hod,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-faculty,PERM-071,faculty,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-student,PERM-071,student,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-mentor,PERM-071,mentor,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-coordinator,PERM-071,coordinator,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-office_staff,PERM-071,office_staff,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-071-lab_staff,PERM-071,lab_staff,S,CONDITIONAL,AZ-S,submitGrievance; submitSurvey,Planned; not executed
+AUTHZ-PERM-072-super_admin,PERM-072,super_admin,—,DENY,AZ-DENY,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-hod,PERM-072,hod,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-faculty,PERM-072,faculty,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-student,PERM-072,student,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-mentor,PERM-072,mentor,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-coordinator,PERM-072,coordinator,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-office_staff,PERM-072,office_staff,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-072-lab_staff,PERM-072,lab_staff,S,CONDITIONAL,AZ-S,trackAnonymousGrievance; listOwnGrievances,Planned; not executed
+AUTHZ-PERM-073-super_admin,PERM-073,super_admin,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-hod,PERM-073,hod,G,CONDITIONAL,AZ-G,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-faculty,PERM-073,faculty,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-student,PERM-073,student,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-mentor,PERM-073,mentor,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-coordinator,PERM-073,coordinator,G,CONDITIONAL,AZ-G,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-office_staff,PERM-073,office_staff,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-073-lab_staff,PERM-073,lab_staff,—,DENY,AZ-DENY,manageGrievance,Planned; not executed
+AUTHZ-PERM-074-super_admin,PERM-074,super_admin,—,DENY,AZ-DENY,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-hod,PERM-074,hod,G,CONDITIONAL,AZ-G,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-faculty,PERM-074,faculty,G,CONDITIONAL,AZ-G,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-student,PERM-074,student,—,DENY,AZ-DENY,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-mentor,PERM-074,mentor,G,CONDITIONAL,AZ-G,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-coordinator,PERM-074,coordinator,G,CONDITIONAL,AZ-G,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-office_staff,PERM-074,office_staff,—,DENY,AZ-DENY,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-074-lab_staff,PERM-074,lab_staff,—,DENY,AZ-DENY,createSurvey; readSurvey; getSurveyAnalysis,Planned; not executed
+AUTHZ-PERM-075-super_admin,PERM-075,super_admin,—,DENY,AZ-DENY,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-hod,PERM-075,hod,G,CONDITIONAL,AZ-G,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-faculty,PERM-075,faculty,—,DENY,AZ-DENY,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-student,PERM-075,student,S,CONDITIONAL,AZ-S,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-mentor,PERM-075,mentor,G,CONDITIONAL,AZ-G,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-coordinator,PERM-075,coordinator,G,CONDITIONAL,AZ-G,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-office_staff,PERM-075,office_staff,G,CONDITIONAL,AZ-G,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-075-lab_staff,PERM-075,lab_staff,—,DENY,AZ-DENY,createParentContact; verifyParentContact; recordParentConsent,Planned; not executed
+AUTHZ-PERM-076-super_admin,PERM-076,super_admin,—,DENY,AZ-DENY,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-hod,PERM-076,hod,G,CONDITIONAL,AZ-G,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-faculty,PERM-076,faculty,G,CONDITIONAL,AZ-G,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-student,PERM-076,student,—,DENY,AZ-DENY,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-mentor,PERM-076,mentor,M,CONDITIONAL,AZ-M,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-coordinator,PERM-076,coordinator,G,CONDITIONAL,AZ-G,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-office_staff,PERM-076,office_staff,G,CONDITIONAL,AZ-G,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-076-lab_staff,PERM-076,lab_staff,—,DENY,AZ-DENY,requestAcademicNotification,Planned; not executed
+AUTHZ-PERM-077-super_admin,PERM-077,super_admin,—,DENY,AZ-DENY,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-hod,PERM-077,hod,G,CONDITIONAL,AZ-G,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-faculty,PERM-077,faculty,G,CONDITIONAL,AZ-G,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-student,PERM-077,student,S,CONDITIONAL,AZ-S,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-mentor,PERM-077,mentor,M,CONDITIONAL,AZ-M,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-coordinator,PERM-077,coordinator,G,CONDITIONAL,AZ-G,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-office_staff,PERM-077,office_staff,G,CONDITIONAL,AZ-G,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-077-lab_staff,PERM-077,lab_staff,—,DENY,AZ-DENY,listDeliveryHistory; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-078-super_admin,PERM-078,super_admin,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-078-hod,PERM-078,hod,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-078-faculty,PERM-078,faculty,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-078-student,PERM-078,student,E,CONDITIONAL,AZ-E,registerProject,Planned; not executed
+AUTHZ-PERM-078-mentor,PERM-078,mentor,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-078-coordinator,PERM-078,coordinator,G,CONDITIONAL,AZ-G,registerProject,Planned; not executed
+AUTHZ-PERM-078-office_staff,PERM-078,office_staff,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-078-lab_staff,PERM-078,lab_staff,—,DENY,AZ-DENY,registerProject,Planned; not executed
+AUTHZ-PERM-079-super_admin,PERM-079,super_admin,—,DENY,AZ-DENY,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-hod,PERM-079,hod,D,CONDITIONAL,AZ-D,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-faculty,PERM-079,faculty,G,CONDITIONAL,AZ-G,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-student,PERM-079,student,—,DENY,AZ-DENY,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-mentor,PERM-079,mentor,—,DENY,AZ-DENY,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-coordinator,PERM-079,coordinator,G,CONDITIONAL,AZ-G,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-office_staff,PERM-079,office_staff,—,DENY,AZ-DENY,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-079-lab_staff,PERM-079,lab_staff,—,DENY,AZ-DENY,approveProject; assignProjectGuide; scheduleProjectReview,Planned; not executed
+AUTHZ-PERM-080-super_admin,PERM-080,super_admin,—,DENY,AZ-DENY,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-hod,PERM-080,hod,—,DENY,AZ-DENY,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-faculty,PERM-080,faculty,G,CONDITIONAL,AZ-G,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-student,PERM-080,student,P,CONDITIONAL,AZ-P,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-mentor,PERM-080,mentor,—,DENY,AZ-DENY,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-coordinator,PERM-080,coordinator,G,CONDITIONAL,AZ-G,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-office_staff,PERM-080,office_staff,—,DENY,AZ-DENY,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-080-lab_staff,PERM-080,lab_staff,—,DENY,AZ-DENY,listProjects; createProjectMilestone; recordProjectProgress,Planned; not executed
+AUTHZ-PERM-081-super_admin,PERM-081,super_admin,—,DENY,AZ-DENY,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-hod,PERM-081,hod,G,CONDITIONAL,AZ-G,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-faculty,PERM-081,faculty,G,CONDITIONAL,AZ-G,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-student,PERM-081,student,P,CONDITIONAL,AZ-P,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-mentor,PERM-081,mentor,—,DENY,AZ-DENY,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-coordinator,PERM-081,coordinator,G,CONDITIONAL,AZ-G,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-office_staff,PERM-081,office_staff,—,DENY,AZ-DENY,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-081-lab_staff,PERM-081,lab_staff,—,DENY,AZ-DENY,listProjects; evaluateProjectReview,Planned; not executed
+AUTHZ-PERM-082-super_admin,PERM-082,super_admin,—,DENY,AZ-DENY,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-hod,PERM-082,hod,D,CONDITIONAL,AZ-D,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-faculty,PERM-082,faculty,G,CONDITIONAL,AZ-G,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-student,PERM-082,student,—,DENY,AZ-DENY,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-mentor,PERM-082,mentor,—,DENY,AZ-DENY,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-coordinator,PERM-082,coordinator,G,CONDITIONAL,AZ-G,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-office_staff,PERM-082,office_staff,—,DENY,AZ-DENY,approveFinalProject,Planned; not executed
+AUTHZ-PERM-082-lab_staff,PERM-082,lab_staff,—,DENY,AZ-DENY,approveFinalProject,Planned; not executed
+AUTHZ-PERM-083-super_admin,PERM-083,super_admin,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-hod,PERM-083,hod,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-faculty,PERM-083,faculty,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-student,PERM-083,student,S,CONDITIONAL,AZ-S,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-mentor,PERM-083,mentor,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-coordinator,PERM-083,coordinator,G,CONDITIONAL,AZ-G,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-office_staff,PERM-083,office_staff,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-083-lab_staff,PERM-083,lab_staff,—,DENY,AZ-DENY,updatePlacementProfile,Planned; not executed
+AUTHZ-PERM-084-super_admin,PERM-084,super_admin,—,DENY,AZ-DENY,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-hod,PERM-084,hod,D,CONDITIONAL,AZ-D,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-faculty,PERM-084,faculty,—,DENY,AZ-DENY,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-student,PERM-084,student,—,DENY,AZ-DENY,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-mentor,PERM-084,mentor,—,DENY,AZ-DENY,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-coordinator,PERM-084,coordinator,G,CONDITIONAL,AZ-G,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-office_staff,PERM-084,office_staff,G,CONDITIONAL,AZ-G,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-084-lab_staff,PERM-084,lab_staff,—,DENY,AZ-DENY,createCompany; createOpportunity; scheduleRecruitmentRound,Planned; not executed
+AUTHZ-PERM-085-super_admin,PERM-085,super_admin,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-hod,PERM-085,hod,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-faculty,PERM-085,faculty,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-student,PERM-085,student,S,CONDITIONAL,AZ-S,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-mentor,PERM-085,mentor,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-coordinator,PERM-085,coordinator,G,CONDITIONAL,AZ-G,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-office_staff,PERM-085,office_staff,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-085-lab_staff,PERM-085,lab_staff,—,DENY,AZ-DENY,listEligibleOpportunities; registerOpportunity,Planned; not executed
+AUTHZ-PERM-086-super_admin,PERM-086,super_admin,—,DENY,AZ-DENY,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-hod,PERM-086,hod,G,CONDITIONAL,AZ-G,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-faculty,PERM-086,faculty,G,CONDITIONAL,AZ-G,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-student,PERM-086,student,S,CONDITIONAL,AZ-S,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-mentor,PERM-086,mentor,G,CONDITIONAL,AZ-G,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-coordinator,PERM-086,coordinator,G,CONDITIONAL,AZ-G,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-office_staff,PERM-086,office_staff,G,CONDITIONAL,AZ-G,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-086-lab_staff,PERM-086,lab_staff,—,DENY,AZ-DENY,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Planned; not executed
+AUTHZ-PERM-087-super_admin,PERM-087,super_admin,—,DENY,AZ-DENY,approveInternship,Planned; not executed
+AUTHZ-PERM-087-hod,PERM-087,hod,D,CONDITIONAL,AZ-D,approveInternship,Planned; not executed
+AUTHZ-PERM-087-faculty,PERM-087,faculty,G,CONDITIONAL,AZ-G,approveInternship,Planned; not executed
+AUTHZ-PERM-087-student,PERM-087,student,—,DENY,AZ-DENY,approveInternship,Planned; not executed
+AUTHZ-PERM-087-mentor,PERM-087,mentor,—,DENY,AZ-DENY,approveInternship,Planned; not executed
+AUTHZ-PERM-087-coordinator,PERM-087,coordinator,G,CONDITIONAL,AZ-G,approveInternship,Planned; not executed
+AUTHZ-PERM-087-office_staff,PERM-087,office_staff,—,DENY,AZ-DENY,approveInternship,Planned; not executed
+AUTHZ-PERM-087-lab_staff,PERM-087,lab_staff,—,DENY,AZ-DENY,approveInternship,Planned; not executed
+AUTHZ-PERM-088-super_admin,PERM-088,super_admin,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-hod,PERM-088,hod,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-faculty,PERM-088,faculty,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-student,PERM-088,student,S,CONDITIONAL,AZ-S,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-mentor,PERM-088,mentor,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-coordinator,PERM-088,coordinator,G,CONDITIONAL,AZ-G,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-office_staff,PERM-088,office_staff,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-088-lab_staff,PERM-088,lab_staff,—,DENY,AZ-DENY,submitAchievement; listAchievements,Planned; not executed
+AUTHZ-PERM-089-super_admin,PERM-089,super_admin,—,DENY,AZ-DENY,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-hod,PERM-089,hod,D,CONDITIONAL,AZ-D,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-faculty,PERM-089,faculty,G,CONDITIONAL,AZ-G,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-student,PERM-089,student,—,DENY,AZ-DENY,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-mentor,PERM-089,mentor,—,DENY,AZ-DENY,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-coordinator,PERM-089,coordinator,G,CONDITIONAL,AZ-G,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-office_staff,PERM-089,office_staff,—,DENY,AZ-DENY,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-089-lab_staff,PERM-089,lab_staff,—,DENY,AZ-DENY,listAchievements; verifyAchievement; recordActivityPoints,Planned; not executed
+AUTHZ-PERM-090-super_admin,PERM-090,super_admin,—,DENY,AZ-DENY,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-hod,PERM-090,hod,D,CONDITIONAL,AZ-D,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-faculty,PERM-090,faculty,G,CONDITIONAL,AZ-G,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-student,PERM-090,student,E,CONDITIONAL,AZ-E,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-mentor,PERM-090,mentor,—,DENY,AZ-DENY,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-coordinator,PERM-090,coordinator,G,CONDITIONAL,AZ-G,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-office_staff,PERM-090,office_staff,G,CONDITIONAL,AZ-G,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-090-lab_staff,PERM-090,lab_staff,—,DENY,AZ-DENY,createClub; joinClub; createEvent; listEvents; registerEvent,Planned; not executed
+AUTHZ-PERM-091-super_admin,PERM-091,super_admin,—,DENY,AZ-DENY,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-hod,PERM-091,hod,G,CONDITIONAL,AZ-G,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-faculty,PERM-091,faculty,G,CONDITIONAL,AZ-G,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-student,PERM-091,student,S,CONDITIONAL,AZ-S,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-mentor,PERM-091,mentor,—,DENY,AZ-DENY,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-coordinator,PERM-091,coordinator,G,CONDITIONAL,AZ-G,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-office_staff,PERM-091,office_staff,G,CONDITIONAL,AZ-G,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-091-lab_staff,PERM-091,lab_staff,—,DENY,AZ-DENY,recordEventAttendance,Planned; not executed
+AUTHZ-PERM-092-super_admin,PERM-092,super_admin,—,DENY,AZ-DENY,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-hod,PERM-092,hod,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-faculty,PERM-092,faculty,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-student,PERM-092,student,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-mentor,PERM-092,mentor,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-coordinator,PERM-092,coordinator,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-office_staff,PERM-092,office_staff,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-092-lab_staff,PERM-092,lab_staff,S,CONDITIONAL,AZ-S,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-093-super_admin,PERM-093,super_admin,—,DENY,AZ-DENY,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-hod,PERM-093,hod,D,CONDITIONAL,AZ-D,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-faculty,PERM-093,faculty,G,CONDITIONAL,AZ-G,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-student,PERM-093,student,—,DENY,AZ-DENY,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-mentor,PERM-093,mentor,M,CONDITIONAL,AZ-M,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-coordinator,PERM-093,coordinator,G,CONDITIONAL,AZ-G,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-office_staff,PERM-093,office_staff,—,DENY,AZ-DENY,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-093-lab_staff,PERM-093,lab_staff,—,DENY,AZ-DENY,approveStudentLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-super_admin,PERM-094,super_admin,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-hod,PERM-094,hod,D,CONDITIONAL,AZ-D,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-faculty,PERM-094,faculty,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-student,PERM-094,student,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-mentor,PERM-094,mentor,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-coordinator,PERM-094,coordinator,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-office_staff,PERM-094,office_staff,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-094-lab_staff,PERM-094,lab_staff,—,DENY,AZ-DENY,approveFacultyLeave; createLeaveCategory,Planned; not executed
+AUTHZ-PERM-095-super_admin,PERM-095,super_admin,—,DENY,AZ-DENY,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-hod,PERM-095,hod,D,CONDITIONAL,AZ-D,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-faculty,PERM-095,faculty,S,CONDITIONAL,AZ-S,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-student,PERM-095,student,S,CONDITIONAL,AZ-S,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-mentor,PERM-095,mentor,M,CONDITIONAL,AZ-M,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-coordinator,PERM-095,coordinator,G,CONDITIONAL,AZ-G,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-office_staff,PERM-095,office_staff,G,CONDITIONAL,AZ-G,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-095-lab_staff,PERM-095,lab_staff,L,CONDITIONAL,AZ-L,listLeaveRequests; readLeaveBalances; listLeaveCategories,Planned; not executed
+AUTHZ-PERM-096-super_admin,PERM-096,super_admin,—,DENY,AZ-DENY,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-hod,PERM-096,hod,G,CONDITIONAL,AZ-G,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-faculty,PERM-096,faculty,S,CONDITIONAL,AZ-S,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-student,PERM-096,student,S,CONDITIONAL,AZ-S,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-mentor,PERM-096,mentor,G,CONDITIONAL,AZ-G,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-coordinator,PERM-096,coordinator,G,CONDITIONAL,AZ-G,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-office_staff,PERM-096,office_staff,G,CONDITIONAL,AZ-G,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-096-lab_staff,PERM-096,lab_staff,—,DENY,AZ-DENY,readMedicalLeaveFile,Planned; not executed
+AUTHZ-PERM-097-super_admin,PERM-097,super_admin,—,DENY,AZ-DENY,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-hod,PERM-097,hod,D,CONDITIONAL,AZ-D,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-faculty,PERM-097,faculty,P,CONDITIONAL,AZ-P,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-student,PERM-097,student,—,DENY,AZ-DENY,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-mentor,PERM-097,mentor,P,CONDITIONAL,AZ-P,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-coordinator,PERM-097,coordinator,G,CONDITIONAL,AZ-G,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-office_staff,PERM-097,office_staff,G,CONDITIONAL,AZ-G,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-097-lab_staff,PERM-097,lab_staff,P,CONDITIONAL,AZ-P,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Planned; not executed
+AUTHZ-PERM-098-super_admin,PERM-098,super_admin,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-hod,PERM-098,hod,D,CONDITIONAL,AZ-D,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-faculty,PERM-098,faculty,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-student,PERM-098,student,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-mentor,PERM-098,mentor,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-coordinator,PERM-098,coordinator,G,CONDITIONAL,AZ-G,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-office_staff,PERM-098,office_staff,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-098-lab_staff,PERM-098,lab_staff,—,DENY,AZ-DENY,approveMeetingMinutes,Planned; not executed
+AUTHZ-PERM-099-super_admin,PERM-099,super_admin,—,DENY,AZ-DENY,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-hod,PERM-099,hod,D,CONDITIONAL,AZ-D,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-faculty,PERM-099,faculty,G,CONDITIONAL,AZ-G,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-student,PERM-099,student,—,DENY,AZ-DENY,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-mentor,PERM-099,mentor,G,CONDITIONAL,AZ-G,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-coordinator,PERM-099,coordinator,G,CONDITIONAL,AZ-G,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-office_staff,PERM-099,office_staff,G,CONDITIONAL,AZ-G,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-099-lab_staff,PERM-099,lab_staff,G,CONDITIONAL,AZ-G,createCircular; publishCircular; createCalendarEvent,Planned; not executed
+AUTHZ-PERM-100-super_admin,PERM-100,super_admin,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-hod,PERM-100,hod,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-faculty,PERM-100,faculty,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-student,PERM-100,student,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-mentor,PERM-100,mentor,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-coordinator,PERM-100,coordinator,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-office_staff,PERM-100,office_staff,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-100-lab_staff,PERM-100,lab_staff,A,CONDITIONAL,AZ-A,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Planned; not executed
+AUTHZ-PERM-101-super_admin,PERM-101,super_admin,—,DENY,AZ-DENY,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-hod,PERM-101,hod,D,CONDITIONAL,AZ-D,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-faculty,PERM-101,faculty,G,CONDITIONAL,AZ-G,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-student,PERM-101,student,—,DENY,AZ-DENY,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-mentor,PERM-101,mentor,—,DENY,AZ-DENY,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-coordinator,PERM-101,coordinator,G,CONDITIONAL,AZ-G,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-office_staff,PERM-101,office_staff,G,CONDITIONAL,AZ-G,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-101-lab_staff,PERM-101,lab_staff,L,CONDITIONAL,AZ-L,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-super_admin,PERM-102,super_admin,—,DENY,AZ-DENY,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-hod,PERM-102,hod,D,CONDITIONAL,AZ-D,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-faculty,PERM-102,faculty,C,CONDITIONAL,AZ-C,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-student,PERM-102,student,E,CONDITIONAL,AZ-E,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-mentor,PERM-102,mentor,—,DENY,AZ-DENY,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-coordinator,PERM-102,coordinator,G,CONDITIONAL,AZ-G,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-office_staff,PERM-102,office_staff,G,CONDITIONAL,AZ-G,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-102-lab_staff,PERM-102,lab_staff,L,CONDITIONAL,AZ-L,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Planned; not executed
+AUTHZ-PERM-103-super_admin,PERM-103,super_admin,—,DENY,AZ-DENY,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-hod,PERM-103,hod,D,CONDITIONAL,AZ-D,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-faculty,PERM-103,faculty,—,DENY,AZ-DENY,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-student,PERM-103,student,—,DENY,AZ-DENY,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-mentor,PERM-103,mentor,—,DENY,AZ-DENY,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-coordinator,PERM-103,coordinator,G,CONDITIONAL,AZ-G,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-office_staff,PERM-103,office_staff,G,CONDITIONAL,AZ-G,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-103-lab_staff,PERM-103,lab_staff,G,CONDITIONAL,AZ-G,approveAssetMovement; approveStockVerification,Planned; not executed
+AUTHZ-PERM-104-super_admin,PERM-104,super_admin,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-hod,PERM-104,hod,D,CONDITIONAL,AZ-D,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-faculty,PERM-104,faculty,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-student,PERM-104,student,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-mentor,PERM-104,mentor,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-coordinator,PERM-104,coordinator,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-office_staff,PERM-104,office_staff,G,CONDITIONAL,AZ-G,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-104-lab_staff,PERM-104,lab_staff,—,DENY,AZ-DENY,listAuthorizedBudget; listVendors,Planned; not executed
+AUTHZ-PERM-105-super_admin,PERM-105,super_admin,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-hod,PERM-105,hod,D,CONDITIONAL,AZ-D,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-faculty,PERM-105,faculty,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-student,PERM-105,student,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-mentor,PERM-105,mentor,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-coordinator,PERM-105,coordinator,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-office_staff,PERM-105,office_staff,G,CONDITIONAL,AZ-G,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-105-lab_staff,PERM-105,lab_staff,—,DENY,AZ-DENY,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Planned; not executed
+AUTHZ-PERM-106-super_admin,PERM-106,super_admin,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-hod,PERM-106,hod,D,CONDITIONAL,AZ-D,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-faculty,PERM-106,faculty,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-student,PERM-106,student,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-mentor,PERM-106,mentor,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-coordinator,PERM-106,coordinator,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-office_staff,PERM-106,office_staff,G,CONDITIONAL,AZ-G,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-106-lab_staff,PERM-106,lab_staff,—,DENY,AZ-DENY,approveBudget; approvePurchase; approveExpense,Planned; not executed
+AUTHZ-PERM-107-super_admin,PERM-107,super_admin,—,DENY,AZ-DENY,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-hod,PERM-107,hod,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-faculty,PERM-107,faculty,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-student,PERM-107,student,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-mentor,PERM-107,mentor,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-coordinator,PERM-107,coordinator,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-office_staff,PERM-107,office_staff,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-107-lab_staff,PERM-107,lab_staff,G,CONDITIONAL,AZ-G,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Planned; not executed
+AUTHZ-PERM-108-super_admin,PERM-108,super_admin,—,DENY,AZ-DENY,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-hod,PERM-108,hod,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-faculty,PERM-108,faculty,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-student,PERM-108,student,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-mentor,PERM-108,mentor,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-coordinator,PERM-108,coordinator,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-office_staff,PERM-108,office_staff,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-108-lab_staff,PERM-108,lab_staff,S,CONDITIONAL,AZ-S,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Planned; not executed
+AUTHZ-PERM-109-super_admin,PERM-109,super_admin,—,DENY,AZ-DENY,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-hod,PERM-109,hod,D,CONDITIONAL,AZ-D,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-faculty,PERM-109,faculty,—,DENY,AZ-DENY,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-student,PERM-109,student,—,DENY,AZ-DENY,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-mentor,PERM-109,mentor,—,DENY,AZ-DENY,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-coordinator,PERM-109,coordinator,G,CONDITIONAL,AZ-G,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-office_staff,PERM-109,office_staff,G,CONDITIONAL,AZ-G,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-109-lab_staff,PERM-109,lab_staff,—,DENY,AZ-DENY,createDocumentTemplate; verifyCertificateRequest,Planned; not executed
+AUTHZ-PERM-110-super_admin,PERM-110,super_admin,—,DENY,AZ-DENY,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-hod,PERM-110,hod,D,CONDITIONAL,AZ-D,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-faculty,PERM-110,faculty,—,DENY,AZ-DENY,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-student,PERM-110,student,—,DENY,AZ-DENY,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-mentor,PERM-110,mentor,—,DENY,AZ-DENY,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-coordinator,PERM-110,coordinator,G,CONDITIONAL,AZ-G,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-office_staff,PERM-110,office_staff,G,CONDITIONAL,AZ-G,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-110-lab_staff,PERM-110,lab_staff,—,DENY,AZ-DENY,issueCertificate; revokeCertificate,Planned; not executed
+AUTHZ-PERM-111-super_admin,PERM-111,super_admin,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-hod,PERM-111,hod,D,CONDITIONAL,AZ-D,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-faculty,PERM-111,faculty,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-student,PERM-111,student,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-mentor,PERM-111,mentor,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-coordinator,PERM-111,coordinator,G,CONDITIONAL,AZ-G,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-office_staff,PERM-111,office_staff,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-111-lab_staff,PERM-111,lab_staff,—,DENY,AZ-DENY,assignDepartmentTask; reassignTask,Planned; not executed
+AUTHZ-PERM-112-super_admin,PERM-112,super_admin,—,DENY,AZ-DENY,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-hod,PERM-112,hod,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-faculty,PERM-112,faculty,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-student,PERM-112,student,—,DENY,AZ-DENY,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-mentor,PERM-112,mentor,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-coordinator,PERM-112,coordinator,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-office_staff,PERM-112,office_staff,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-112-lab_staff,PERM-112,lab_staff,S,CONDITIONAL,AZ-S,listAssignedTasks; updateTask,Planned; not executed
+AUTHZ-PERM-113-super_admin,PERM-113,super_admin,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-hod,PERM-113,hod,D,CONDITIONAL,AZ-D,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-faculty,PERM-113,faculty,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-student,PERM-113,student,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-mentor,PERM-113,mentor,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-coordinator,PERM-113,coordinator,G,CONDITIONAL,AZ-G,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-office_staff,PERM-113,office_staff,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-113-lab_staff,PERM-113,lab_staff,—,DENY,AZ-DENY,listAssignedTasks; reviewDepartmentTask,Planned; not executed
+AUTHZ-PERM-114-super_admin,PERM-114,super_admin,—,DENY,AZ-DENY,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-hod,PERM-114,hod,D,CONDITIONAL,AZ-D,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-faculty,PERM-114,faculty,C,CONDITIONAL,AZ-C,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-student,PERM-114,student,—,DENY,AZ-DENY,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-mentor,PERM-114,mentor,—,DENY,AZ-DENY,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-coordinator,PERM-114,coordinator,G,CONDITIONAL,AZ-G,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-office_staff,PERM-114,office_staff,—,DENY,AZ-DENY,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-114-lab_staff,PERM-114,lab_staff,—,DENY,AZ-DENY,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-super_admin,PERM-115,super_admin,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-hod,PERM-115,hod,D,CONDITIONAL,AZ-D,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-faculty,PERM-115,faculty,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-student,PERM-115,student,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-mentor,PERM-115,mentor,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-coordinator,PERM-115,coordinator,G,CONDITIONAL,AZ-G,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-office_staff,PERM-115,office_staff,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-115-lab_staff,PERM-115,lab_staff,—,DENY,AZ-DENY,approveOutcomeMapping; approveAttainmentConfig,Planned; not executed
+AUTHZ-PERM-116-super_admin,PERM-116,super_admin,—,DENY,AZ-DENY,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-hod,PERM-116,hod,G,CONDITIONAL,AZ-G,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-faculty,PERM-116,faculty,C,CONDITIONAL,AZ-C,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-student,PERM-116,student,E,CONDITIONAL,AZ-E,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-mentor,PERM-116,mentor,—,DENY,AZ-DENY,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-coordinator,PERM-116,coordinator,G,CONDITIONAL,AZ-G,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-office_staff,PERM-116,office_staff,—,DENY,AZ-DENY,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-116-lab_staff,PERM-116,lab_staff,G,CONDITIONAL,AZ-G,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Planned; not executed
+AUTHZ-PERM-117-super_admin,PERM-117,super_admin,—,DENY,AZ-DENY,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-hod,PERM-117,hod,D,CONDITIONAL,AZ-D,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-faculty,PERM-117,faculty,C,CONDITIONAL,AZ-C,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-student,PERM-117,student,—,DENY,AZ-DENY,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-mentor,PERM-117,mentor,—,DENY,AZ-DENY,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-coordinator,PERM-117,coordinator,G,CONDITIONAL,AZ-G,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-office_staff,PERM-117,office_staff,—,DENY,AZ-DENY,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-117-lab_staff,PERM-117,lab_staff,—,DENY,AZ-DENY,calculateAttainment; readAttainmentResults; recordAttainmentAction,Planned; not executed
+AUTHZ-PERM-118-super_admin,PERM-118,super_admin,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-hod,PERM-118,hod,D,CONDITIONAL,AZ-D,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-faculty,PERM-118,faculty,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-student,PERM-118,student,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-mentor,PERM-118,mentor,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-coordinator,PERM-118,coordinator,G,CONDITIONAL,AZ-G,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-office_staff,PERM-118,office_staff,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-118-lab_staff,PERM-118,lab_staff,—,DENY,AZ-DENY,approveAndLockAttainment,Planned; not executed
+AUTHZ-PERM-119-super_admin,PERM-119,super_admin,—,DENY,AZ-DENY,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-hod,PERM-119,hod,D,CONDITIONAL,AZ-D,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-faculty,PERM-119,faculty,G,CONDITIONAL,AZ-G,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-student,PERM-119,student,—,DENY,AZ-DENY,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-mentor,PERM-119,mentor,—,DENY,AZ-DENY,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-coordinator,PERM-119,coordinator,G,CONDITIONAL,AZ-G,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-office_staff,PERM-119,office_staff,G,CONDITIONAL,AZ-G,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-119-lab_staff,PERM-119,lab_staff,G,CONDITIONAL,AZ-G,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Planned; not executed
+AUTHZ-PERM-120-super_admin,PERM-120,super_admin,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-hod,PERM-120,hod,D,CONDITIONAL,AZ-D,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-faculty,PERM-120,faculty,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-student,PERM-120,student,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-mentor,PERM-120,mentor,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-coordinator,PERM-120,coordinator,G,CONDITIONAL,AZ-G,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-office_staff,PERM-120,office_staff,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-120-lab_staff,PERM-120,lab_staff,—,DENY,AZ-DENY,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Planned; not executed
+AUTHZ-PERM-121-super_admin,PERM-121,super_admin,—,DENY,AZ-DENY,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-hod,PERM-121,hod,D,CONDITIONAL,AZ-D,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-faculty,PERM-121,faculty,S,CONDITIONAL,AZ-S,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-student,PERM-121,student,—,DENY,AZ-DENY,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-mentor,PERM-121,mentor,S,CONDITIONAL,AZ-S,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-coordinator,PERM-121,coordinator,S,CONDITIONAL,AZ-S,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-office_staff,PERM-121,office_staff,G,CONDITIONAL,AZ-G,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-121-lab_staff,PERM-121,lab_staff,S,CONDITIONAL,AZ-S,submitFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-super_admin,PERM-122,super_admin,—,DENY,AZ-DENY,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-hod,PERM-122,hod,D,CONDITIONAL,AZ-D,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-faculty,PERM-122,faculty,—,DENY,AZ-DENY,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-student,PERM-122,student,—,DENY,AZ-DENY,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-mentor,PERM-122,mentor,—,DENY,AZ-DENY,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-coordinator,PERM-122,coordinator,G,CONDITIONAL,AZ-G,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-office_staff,PERM-122,office_staff,G,CONDITIONAL,AZ-G,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-122-lab_staff,PERM-122,lab_staff,—,DENY,AZ-DENY,verifyFacultyAchievement; listFacultyAchievements,Planned; not executed
+AUTHZ-PERM-123-super_admin,PERM-123,super_admin,—,DENY,AZ-DENY,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-hod,PERM-123,hod,D,CONDITIONAL,AZ-D,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-faculty,PERM-123,faculty,C,CONDITIONAL,AZ-C,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-student,PERM-123,student,—,DENY,AZ-DENY,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-mentor,PERM-123,mentor,—,DENY,AZ-DENY,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-coordinator,PERM-123,coordinator,G,CONDITIONAL,AZ-G,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-office_staff,PERM-123,office_staff,G,CONDITIONAL,AZ-G,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-123-lab_staff,PERM-123,lab_staff,G,CONDITIONAL,AZ-G,requestCourseFile; listCourseFiles,Planned; not executed
+AUTHZ-PERM-124-super_admin,PERM-124,super_admin,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-hod,PERM-124,hod,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-faculty,PERM-124,faculty,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-student,PERM-124,student,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-mentor,PERM-124,mentor,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-coordinator,PERM-124,coordinator,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-office_staff,PERM-124,office_staff,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-124-lab_staff,PERM-124,lab_staff,S,CONDITIONAL,AZ-S,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Planned; not executed
+AUTHZ-PERM-125-super_admin,PERM-125,super_admin,G,CONDITIONAL,AZ-G,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-hod,PERM-125,hod,D,CONDITIONAL,AZ-D,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-faculty,PERM-125,faculty,C,CONDITIONAL,AZ-C,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-student,PERM-125,student,S,CONDITIONAL,AZ-S,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-mentor,PERM-125,mentor,M,CONDITIONAL,AZ-M,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-coordinator,PERM-125,coordinator,G,CONDITIONAL,AZ-G,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-office_staff,PERM-125,office_staff,G,CONDITIONAL,AZ-G,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-125-lab_staff,PERM-125,lab_staff,L,CONDITIONAL,AZ-L,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-super_admin,PERM-126,super_admin,G,CONDITIONAL,AZ-G,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-hod,PERM-126,hod,D,CONDITIONAL,AZ-D,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-faculty,PERM-126,faculty,—,DENY,AZ-DENY,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-student,PERM-126,student,—,DENY,AZ-DENY,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-mentor,PERM-126,mentor,—,DENY,AZ-DENY,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-coordinator,PERM-126,coordinator,G,CONDITIONAL,AZ-G,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-office_staff,PERM-126,office_staff,G,CONDITIONAL,AZ-G,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-126-lab_staff,PERM-126,lab_staff,—,DENY,AZ-DENY,createReportTemplate; scheduleReport; listAvailableReportTemplates,Planned; not executed
+AUTHZ-PERM-127-super_admin,PERM-127,super_admin,G,CONDITIONAL,AZ-G,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-hod,PERM-127,hod,D,CONDITIONAL,AZ-D,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-faculty,PERM-127,faculty,C,CONDITIONAL,AZ-C,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-student,PERM-127,student,S,CONDITIONAL,AZ-S,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-mentor,PERM-127,mentor,M,CONDITIONAL,AZ-M,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-coordinator,PERM-127,coordinator,G,CONDITIONAL,AZ-G,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-office_staff,PERM-127,office_staff,G,CONDITIONAL,AZ-G,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-127-lab_staff,PERM-127,lab_staff,L,CONDITIONAL,AZ-L,readReportManifest; downloadReport,Planned; not executed
+AUTHZ-PERM-128-super_admin,PERM-128,super_admin,G,CONDITIONAL,AZ-G,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-hod,PERM-128,hod,D,CONDITIONAL,AZ-D,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-faculty,PERM-128,faculty,—,DENY,AZ-DENY,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-student,PERM-128,student,—,DENY,AZ-DENY,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-mentor,PERM-128,mentor,—,DENY,AZ-DENY,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-coordinator,PERM-128,coordinator,G,CONDITIONAL,AZ-G,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-office_staff,PERM-128,office_staff,—,DENY,AZ-DENY,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-128-lab_staff,PERM-128,lab_staff,—,DENY,AZ-DENY,configureAutomationRule; draftApprovalWorkflow,Planned; not executed
+AUTHZ-PERM-129-super_admin,PERM-129,super_admin,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-hod,PERM-129,hod,D,CONDITIONAL,AZ-D,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-faculty,PERM-129,faculty,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-student,PERM-129,student,—,DENY,AZ-DENY,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-mentor,PERM-129,mentor,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-coordinator,PERM-129,coordinator,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-office_staff,PERM-129,office_staff,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-129-lab_staff,PERM-129,lab_staff,G,CONDITIONAL,AZ-G,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Planned; not executed
+AUTHZ-PERM-130-super_admin,PERM-130,super_admin,I,CONDITIONAL,AZ-I,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-hod,PERM-130,hod,D,CONDITIONAL,AZ-D,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-faculty,PERM-130,faculty,—,DENY,AZ-DENY,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-student,PERM-130,student,—,DENY,AZ-DENY,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-mentor,PERM-130,mentor,—,DENY,AZ-DENY,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-coordinator,PERM-130,coordinator,G,CONDITIONAL,AZ-G,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-office_staff,PERM-130,office_staff,—,DENY,AZ-DENY,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-130-lab_staff,PERM-130,lab_staff,—,DENY,AZ-DENY,listAuthorizedAuditEvents,Planned; not executed
+AUTHZ-PERM-131-super_admin,PERM-131,super_admin,I,CONDITIONAL,AZ-I,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-hod,PERM-131,hod,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-faculty,PERM-131,faculty,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-student,PERM-131,student,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-mentor,PERM-131,mentor,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-coordinator,PERM-131,coordinator,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-office_staff,PERM-131,office_staff,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-131-lab_staff,PERM-131,lab_staff,—,DENY,AZ-DENY,getSystemHealth; listBackups; requestRestoreTest,Planned; not executed
+AUTHZ-PERM-132-super_admin,PERM-132,super_admin,—,DENY,AZ-DENY,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-hod,PERM-132,hod,G,CONDITIONAL,AZ-G,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-faculty,PERM-132,faculty,C,CONDITIONAL,AZ-C,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-student,PERM-132,student,E,CONDITIONAL,AZ-E,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-mentor,PERM-132,mentor,—,DENY,AZ-DENY,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-coordinator,PERM-132,coordinator,G,CONDITIONAL,AZ-G,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-office_staff,PERM-132,office_staff,—,DENY,AZ-DENY,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-132-lab_staff,PERM-132,lab_staff,G,CONDITIONAL,AZ-G,getOfflineCacheManifest,Planned; not executed
+AUTHZ-PERM-133-super_admin,PERM-133,super_admin,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-hod,PERM-133,hod,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-faculty,PERM-133,faculty,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-student,PERM-133,student,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-mentor,PERM-133,mentor,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-coordinator,PERM-133,coordinator,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-office_staff,PERM-133,office_staff,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-133-lab_staff,PERM-133,lab_staff,S,CONDITIONAL,AZ-S,getOwnPreferences; updateOwnPreferences,Planned; not executed
+AUTHZ-PERM-134-super_admin,PERM-134,super_admin,I,CONDITIONAL,AZ-I,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-hod,PERM-134,hod,G,CONDITIONAL,AZ-G,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-faculty,PERM-134,faculty,—,DENY,AZ-DENY,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-student,PERM-134,student,—,DENY,AZ-DENY,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-mentor,PERM-134,mentor,—,DENY,AZ-DENY,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-coordinator,PERM-134,coordinator,G,CONDITIONAL,AZ-G,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-office_staff,PERM-134,office_staff,—,DENY,AZ-DENY,configureIntegration; listIntegrationStatus,Planned; not executed
+AUTHZ-PERM-134-lab_staff,PERM-134,lab_staff,—,DENY,AZ-DENY,configureIntegration; listIntegrationStatus,Planned; not executed

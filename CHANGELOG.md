@@ -1,5 +1,12 @@
 # Changelog
 
+## Testing and QA design baseline 1.5 — 2026-12-28
+
+- Added 128 detailed scenario families and individual planned checks for all 1,244 requirement entries across 69 groups.
+- Mapped 312 proposed API operations and all 1,072 role-permission cells (552 conditional candidates and 520 role-only denies) to test design.
+- Added 21 synthetic calculation fixtures, fixture/environment plan, UAT/performance/migration/recovery strategy, and 16 independent release gates.
+- Design traceability and sample arithmetic checked; no application, actual test execution, official calculation certification, security/performance/restore/UAT evidence or institutional signoff.
+
 ## UI/UX architecture baseline 1.4 — 2026-12-28
 
 - Added 77 proposed screen families, 312 primary API action mappings, candidate navigation for all eight roles, and 91 approved dashboard/widget requirements.

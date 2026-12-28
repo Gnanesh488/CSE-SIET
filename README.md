@@ -11,10 +11,11 @@ This is the requirements and architecture design documentation baseline only. No
 - [Logical database design and ER diagrams](docs/design/database/database-design.md)
 - [API specification](docs/design/api/api-specification.md) and [OpenAPI contract](docs/design/api/openapi.json)
 - [UI/UX architecture](docs/design/ui/ui-architecture.md) and [page inventory](docs/design/ui/page-inventory.csv)
+- [Testing and QA design](docs/design/testing/test-strategy.md) and [requirement test trace](docs/design/testing/requirements-test-trace.csv)
 - [Changelog](CHANGELOG.md)
 
 The register contains traceability entries, not a deduplicated count of unique features. Priority labels reflect internal milestones; dependent dashboard and automation capabilities belong to the milestone of their underlying module as well.
 
-Next: review the design baselines, create feature-level test specifications, refine physical database/API contracts and the documented UI implementation dependencies, then implement only after explicit authorization. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
+Next: refine physical database/API contracts and the documented UI implementation dependencies, review the test designs and institutional dependencies, then implement only after explicit authorization. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
 
 GitHub write access has been verified; public repository visibility is explicitly approved. Never commit production records, credentials, secrets, backups, private keys, or real user data. Do not overwrite any existing repository files without inspecting them.
