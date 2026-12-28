@@ -1,0 +1,70 @@
+﻿requirement_group,requirement_register_entries,coverage_type,page_ids,mapped_operations,note
+AC,16,Cross-cutting release/control,,0,"Release acceptance checklist, UAT and cross-role verification"
+ACT,24,Candidate route linkage,"UI-53, UI-54",10,Design mapping only; verify individual functionality and permissions before implementation
+ALLOC,14,Candidate route linkage,"UI-20, UI-21, UI-22, UI-74",18,Design mapping only; verify individual functionality and permissions before implementation
+ASG,35,Candidate route linkage,"UI-36, UI-37, UI-41",12,Design mapping only; verify individual functionality and permissions before implementation
+ATM,5,Candidate route linkage,"UI-27, UI-74",7,Design mapping only; verify individual functionality and permissions before implementation
+ATT,41,Candidate route linkage,"UI-27, UI-28, UI-29, UI-74",14,Design mapping only; verify individual functionality and permissions before implementation
+AUD,20,Candidate route linkage,"UI-69, UI-71",10,Design mapping only; verify individual functionality and permissions before implementation
+AUTH,10,Candidate route linkage,"UI-01, UI-02, UI-03, UI-04, UI-05, UI-12",10,Design mapping only; verify individual functionality and permissions before implementation
+AUTO-A,10,Candidate route linkage,"UI-09, UI-73",7,Design mapping only; verify individual functionality and permissions before implementation
+AUTO-B,10,Candidate route linkage,"UI-09, UI-73",7,Design mapping only; verify individual functionality and permissions before implementation
+AUTO-C,10,Candidate route linkage,"UI-09, UI-73",7,Design mapping only; verify individual functionality and permissions before implementation
+AUTO-D,13,Candidate route linkage,"UI-09, UI-73",7,Design mapping only; verify individual functionality and permissions before implementation
+BAK,16,Candidate route linkage,UI-76,3,Design mapping only; verify individual functionality and permissions before implementation
+BUD,17,Candidate route linkage,UI-62,9,Design mapping only; verify individual functionality and permissions before implementation
+CAL,12,Candidate route linkage,"UI-23, UI-56, UI-57, UI-58",8,Design mapping only; verify individual functionality and permissions before implementation
+CIRC,14,Candidate route linkage,"UI-56, UI-57, UI-58",7,Design mapping only; verify individual functionality and permissions before implementation
+D-ADMIN,8,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-COM,18,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-COORD,6,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-FAC,11,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-HOD,14,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-LAB,6,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-MENT,8,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-OFF,6,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+D-STU,14,Candidate route linkage,"UI-06, UI-08, UI-09",6,Design mapping only; verify individual functionality and permissions before implementation
+DB,20,Candidate route linkage,UI-76,3,Design mapping only; verify individual functionality and permissions before implementation
+DEV,13,Cross-cutting release/control,,0,"Internal release sequencing and developer workflow, not user screen"
+DOC,25,Candidate route linkage,"UI-63, UI-64, UI-65",14,Design mapping only; verify individual functionality and permissions before implementation
+EXAM,18,Candidate route linkage,"UI-33, UI-34, UI-35, UI-74",17,Design mapping only; verify individual functionality and permissions before implementation
+FAC,23,Candidate route linkage,"UI-18, UI-19, UI-74",11,Design mapping only; verify individual functionality and permissions before implementation
+FDEV,18,Candidate route linkage,UI-70,3,Design mapping only; verify individual functionality and permissions before implementation
+FLEAVE,11,Candidate route linkage,UI-55,8,Design mapping only; verify individual functionality and permissions before implementation
+GIT,7,Cross-cutting release/control,,0,"Repository/ZIP change management, not end-user screen"
+GOV,5,Candidate route linkage,UI-15,4,Design mapping only; verify individual functionality and permissions before implementation
+GRV,19,Candidate route linkage,"UI-45, UI-46, UI-47",8,Design mapping only; verify individual functionality and permissions before implementation
+IA,46,Candidate route linkage,"UI-30, UI-31, UI-32, UI-74",16,Design mapping only; verify individual functionality and permissions before implementation
+IAM,13,Candidate route linkage,"UI-01, UI-02, UI-03, UI-04, UI-05, UI-11, UI-12, UI-13, UI-14",19,Design mapping only; verify individual functionality and permissions before implementation
+IARP,13,Candidate route linkage,"UI-10, UI-72, UI-73",4,Design mapping only; verify individual functionality and permissions before implementation
+INT,12,Candidate route linkage,UI-77,2,Design mapping only; verify individual functionality and permissions before implementation
+INV,24,Candidate route linkage,"UI-59, UI-60, UI-61",12,Design mapping only; verify individual functionality and permissions before implementation
+LEARN,11,Candidate route linkage,"UI-37, UI-38, UI-39, UI-40, UI-41",17,Design mapping only; verify individual functionality and permissions before implementation
+LEAVE,15,Candidate route linkage,UI-55,8,Design mapping only; verify individual functionality and permissions before implementation
+MAT,22,Candidate route linkage,"UI-38, UI-39, UI-40, UI-41",12,Design mapping only; verify individual functionality and permissions before implementation
+MEET,13,Candidate route linkage,"UI-56, UI-57, UI-58",8,Design mapping only; verify individual functionality and permissions before implementation
+MENT,22,Candidate route linkage,"UI-43, UI-44",7,Design mapping only; verify individual functionality and permissions before implementation
+NAAC,20,Candidate route linkage,"UI-69, UI-71",8,Design mapping only; verify individual functionality and permissions before implementation
+NBA,23,Candidate route linkage,"UI-69, UI-71",8,Design mapping only; verify individual functionality and permissions before implementation
+OBE,49,Candidate route linkage,"UI-31, UI-47, UI-67, UI-68",13,Design mapping only; verify individual functionality and permissions before implementation
+OFFLINE,15,Candidate route linkage,UI-29,1,Design mapping only; verify individual functionality and permissions before implementation
+PAR,17,Candidate route linkage,"UI-08, UI-48",7,Design mapping only; verify individual functionality and permissions before implementation
+PLACE,25,Candidate route linkage,"UI-50, UI-51, UI-52",11,Design mapping only; verify individual functionality and permissions before implementation
+PROJ,25,Candidate route linkage,UI-49,9,Design mapping only; verify individual functionality and permissions before implementation
+REC,16,Candidate route linkage,"UI-16, UI-17, UI-18, UI-19, UI-20, UI-74",23,Design mapping only; verify individual functionality and permissions before implementation
+REG,17,Candidate route linkage,"UI-15, UI-16, UI-21",10,Design mapping only; verify individual functionality and permissions before implementation
+RES,12,Cross-cutting release/control,,0,"Institution capacity, infrastructure and release prerequisites"
+ROOM,10,Candidate route linkage,UI-25,6,Design mapping only; verify individual functionality and permissions before implementation
+RPT,28,Candidate route linkage,"UI-10, UI-72, UI-73",8,Design mapping only; verify individual functionality and permissions before implementation
+SAFE,18,Cross-cutting release/control,,0,"All screens: privacy, rollback, scope, consent and operational safeguards"
+SEC,44,Candidate route linkage,"UI-75, UI-76",4,Design mapping only; verify individual functionality and permissions before implementation
+STU,37,Candidate route linkage,"UI-16, UI-17, UI-20, UI-74",16,Design mapping only; verify individual functionality and permissions before implementation
+SUB,16,Candidate route linkage,"UI-15, UI-20, UI-21, UI-22, UI-74",20,Design mapping only; verify individual functionality and permissions before implementation
+SUBST,10,Candidate route linkage,UI-26,5,Design mapping only; verify individual functionality and permissions before implementation
+SYL,19,Candidate route linkage,UI-42,7,Design mapping only; verify individual functionality and permissions before implementation
+TASK,12,Candidate route linkage,UI-66,5,Design mapping only; verify individual functionality and permissions before implementation
+TECH,33,Cross-cutting release/control,,0,"Responsive app shell, integrations, performance and technology constraints"
+TEST,22,Cross-cutting release/control,,0,"Accessibility, positive/negative end-to-end and performance testing"
+TT,32,Candidate route linkage,"UI-23, UI-24, UI-25, UI-74",18,Design mapping only; verify individual functionality and permissions before implementation
+UI,21,Candidate route linkage,UI-07,2,Design mapping only; verify individual functionality and permissions before implementation
+WORK,15,Candidate route linkage,UI-26,1,Design mapping only; verify individual functionality and permissions before implementation

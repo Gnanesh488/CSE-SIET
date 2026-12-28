@@ -1,0 +1,41 @@
+{
+  "status": "proposed; official SIET branding pending; verify rendered controls",
+  "font": {
+    "sans": "system-ui, 'Noto Sans Kannada', 'Noto Sans', sans-serif",
+    "basePx": 16,
+    "tablePx": 14,
+    "headingPx": [20, 24, 30],
+    "lineHeight": 1.5,
+    "numeric": "tabular-nums"
+  },
+  "spacePx": [4, 8, 12, 16, 20, 24, 32, 40, 48],
+  "radiiPx": [4, 8, 12, 16],
+  "breakpointsPx": {"sm": 640, "md": 768, "lg": 1024, "xl": 1280},
+  "layoutPx": {"header": 64, "sidebarExpanded": 248, "sidebarCollapsed": 72, "touchTarget": 44},
+  "light": {
+    "canvas": "#F5F7FA", "surface": "#FFFFFF", "text": "#172335", "mutedText": "#475569",
+    "border": "#64748B", "primary": "#1749B5", "onPrimary": "#FFFFFF", "focus": "#1749B5",
+    "success": {"text": "#166534", "background": "#DCFCE7"},
+    "warning": {"text": "#92400E", "background": "#FEF3C7"},
+    "danger": {"text": "#991B1B", "background": "#FEE2E2"},
+    "information": {"text": "#1E40AF", "background": "#DBEAFE"},
+    "neutral": {"text": "#334155", "background": "#E2E8F0"}
+  },
+  "dark": {
+    "canvas": "#0F172A", "surface": "#182235", "text": "#F1F5F9", "mutedText": "#B6C4D7",
+    "border": "#8495AA", "primary": "#A9C7FF", "onPrimary": "#101D34", "focus": "#A9C7FF",
+    "success": {"text": "#A7F3D0", "background": "#123B2A"},
+    "warning": {"text": "#FDE68A", "background": "#503510"},
+    "danger": {"text": "#FECACA", "background": "#511F27"},
+    "information": {"text": "#BFDBFE", "background": "#1E3A5F"},
+    "neutral": {"text": "#DCE5F2", "background": "#334155"}
+  },
+  "states": {
+    "neutral": ["Draft", "Pending", "Unavailable"],
+    "information": ["Submitted", "Provisional", "Queued", "Sync pending"],
+    "success": ["Approved", "Published", "Synced", "Verified"],
+    "warning": ["Correction requested", "Conflict", "Incomplete", "Expired"],
+    "danger": ["Rejected", "Failed", "Revoked"],
+    "note": "Locked has text and lock icon; status semantics are domain-specific. Never use colour alone."
+  }
+}

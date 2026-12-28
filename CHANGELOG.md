@@ -1,5 +1,12 @@
 # Changelog
 
+## UI/UX architecture baseline 1.4 — 2026-12-28
+
+- Added 77 proposed screen families, 312 primary API action mappings, candidate navigation for all eight roles, and 91 approved dashboard/widget requirements.
+- Added annotated workflow wireframes, proposed accessible light/dark visual tokens, responsive and localization decisions, and 69 requirement-group mappings.
+- Documented 18 implementation dependencies, including API read/version projections, official rule/configuration decisions, offline semantics and feature-level acceptance traceability.
+- Design documentation only; no frontend, implementation, browser accessibility test or deployment.
+
 ## API specification baseline 1.3 — 2026-12-28
 
 - Added proposed OpenAPI 3.1 contract containing 312 candidate operations, 274 paths and 279 component schemas.
