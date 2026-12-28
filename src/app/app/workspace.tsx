@@ -2,6 +2,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
 import { access } from "@/shared/records";
 import { Access } from "./access";
@@ -110,6 +111,16 @@ export default function Workspace({
               {academicAccess(session.active) === "send"
                 ? "First-year handovers"
                 : "Academic structure"}
+            </Link>
+          )}
+          {!external && courseAccess(session.active) && (
+            <Link
+              className="secondary"
+              style={{ width: "fit-content", marginTop: 12 }}
+              prefetch={false}
+              href="/app/courses"
+            >
+              Subjects and teaching
             </Link>
           )}
           <div className="preview-banner">

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.5 — 2026-12-28
+
+- Added scheme-specific subject proposals, bulk CSV, outcomes, marks and prerequisites.
+- Added independent HOD review, multi-section teaching, co-teachers, lab groups, temporary coverage and weekly teaching totals.
+- Added scoped rosters, elective requests, backlog enrolment and historical closure.
+- Added migration 005 and tests for data visibility, conflicting assignments and linked accounts. See the [course guide](docs/implementation/p1-courses.md).
+
 ## 2.0.0-dev.4 — 2026-12-28
 
 - Added academic calendars, teaching-day counts and versioned scheme settings for synthetic data.

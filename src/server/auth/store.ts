@@ -1,3 +1,9 @@
+import { courseAccess, type CourseState } from "@/shared/courses";
+import {
+  courseView,
+  changeCourses,
+  protectReferences,
+} from "../courses/service";
 import { academicAccess, type Catalogue } from "@/shared/academics";
 import {
   showCatalogue,
@@ -104,12 +110,14 @@ export class SyntheticStore {
     private provider?: Provider,
     register?: Register,
     academics?: Catalogue,
+    courses?: CourseState,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
       audit,
       register,
       academics,
+      courses,
     };
   }
   get external() {
@@ -259,6 +267,23 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  courses(token: string | undefined) {
+    const actor = this.find(token);
+    if (!actor || this.provider || !courseAccess(actor.active)) return null;
+    return courseView(this.state, actor, this.clock());
+  }
+  updateCourses(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    changeCourses(next, actor, body, this.clock());
+    this.commit(next);
+    return this.courses(token);
+  }
   academicView(token: string | undefined) {
     const actor = this.find(token);
     if (!actor || this.provider || !academicAccess(actor.active)) return null;
@@ -341,6 +366,7 @@ export class SyntheticStore {
     }
     mutate(next.register, next.accounts, actor, body, now, preview?.rows);
     checkRecordWrites(this.state, next, now);
+    protectReferences(this.state, next);
     const disabled = next.accounts.filter(
       (a, i) => a.disabled && !this.state.accounts[i].disabled,
     );

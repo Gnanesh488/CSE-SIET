@@ -1,3 +1,4 @@
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
@@ -5,7 +6,7 @@ let db: PGlite;
 let i1: string, i2: string, d1: string, p1: string;
 describe("initial identity migration (isolated PGlite)", () => {
   beforeAll(async () => {
-    db = new PGlite();
+    db = new PGlite({ extensions: { btree_gist } });
     await db.exec("CREATE ROLE authenticated NOSUPERUSER NOBYPASSRLS");
     await db.exec(
       readFileSync(
@@ -30,6 +31,9 @@ describe("initial identity migration (isolated PGlite)", () => {
         "supabase/migrations/202612280004_academic_versions.sql",
         "utf8",
       ),
+    );
+    await db.exec(
+      readFileSync("supabase/migrations/202612280005_courses.sql", "utf8"),
     );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
@@ -59,7 +63,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(23);
+    expect(r.rows).toHaveLength(29);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -195,6 +199,29 @@ describe("initial identity migration (isolated PGlite)", () => {
       db.exec(
         "UPDATE app_private.academic_year_versions SET ends_on='2027-07-10'",
       ),
+    ).rejects.toThrow(/append-only/);
+  });
+
+  it("requires a separate course reviewer and keeps decisions immutable", async () => {
+    const ids = (
+      await db.query<{ id: string }>(
+        `WITH ps AS (INSERT INTO app_private.people(institution_id,full_name,status) VALUES ($1,'Course A','active'),($1,'Course B','active') RETURNING id)
+ INSERT INTO app_private.accounts(institution_id,person_id,auth_subject,status,first_login_required) SELECT $1,id,gen_random_uuid(),'active',false FROM ps RETURNING id`,
+        [i1],
+      )
+    ).rows;
+    const a = ids[0].id,
+      b = ids[1].id;
+    const review = `INSERT INTO app_private.course_reviews(institution_id,department_id,requested_by,reviewed_by,approved,reason,snapshot) VALUES($1,$2,$3,$4,true,'Checked','{"kind":"subjects"}')`;
+    await expect(db.query(review, [i1, d1, a, a])).rejects.toThrow(
+      /check constraint/,
+    );
+    await expect(db.query(review, [i2, d1, a, b])).rejects.toThrow(
+      /foreign key/,
+    );
+    await db.query(review, [i1, d1, a, b]);
+    await expect(
+      db.exec("DELETE FROM app_private.course_reviews"),
     ).rejects.toThrow(/append-only/);
   });
 });

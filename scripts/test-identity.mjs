@@ -8,7 +8,8 @@ const node = process.execPath;
 // Each group gets a clean server and fixtures. Running all role logins in one
 // minute can legitimately hit the development server's shared login limit.
 for (const filter of [
-  ["--grep-invert", "academics.spec.ts"],
+  ["--grep-invert", "(academics|courses).spec.ts"],
+  ["courses.spec.ts"],
   ["academics.spec.ts"],
 ]) {
   const setup = spawnSync(
@@ -46,6 +47,7 @@ for (const filter of [
             "Authenticator setup key for DEMO-ADMIN",
           ),
           SIET_TEST_ADMIN_PASSWORD: extract("DEMO-ADMIN"),
+          SIET_TEST_PLANNER_PASSWORD: extract("DEMO-PLANNER"),
           SIET_TEST_HOD_PASSWORD: extract("DEMO-HOD"),
           SIET_TEST_REVIEWER_PASSWORD: extract("DEMO-REVIEWER"),
           SIET_TEST_REVIEWER_TOTP: extract(

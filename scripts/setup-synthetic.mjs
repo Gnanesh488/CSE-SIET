@@ -24,6 +24,7 @@ const roles = [
   "office",
   "lab",
   "firstyear",
+  "planner",
   ...(process.argv.includes("--test-reviewer") ? ["reviewer"] : []),
 ];
 const credentials = [];
@@ -35,15 +36,22 @@ const accounts = roles.map((alias) => {
   const grants = [
     {
       id: randomUUID(),
-      role: role === "firstyear" ? "office" : role,
+      role:
+        role === "planner"
+          ? "coordinator"
+          : role === "firstyear"
+            ? "office"
+            : role,
       scope:
-        role === "firstyear"
-          ? "handover:send"
-          : role === "coordinator"
-            ? "academics:prepare"
-            : role === "office"
-              ? "records:prepare"
-              : undefined,
+        role === "planner"
+          ? "courses:prepare"
+          : role === "firstyear"
+            ? "handover:send"
+            : role === "coordinator"
+              ? "academics:prepare"
+              : role === "office"
+                ? "records:prepare"
+                : undefined,
       department:
         role === "firstyear"
           ? { id: "synthetic-first-year", code: "FY", name: "First year" }
