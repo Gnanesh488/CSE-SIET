@@ -1,5 +1,12 @@
 # Changelog
 
+## API specification baseline 1.3 — 2026-12-28
+
+- Added proposed OpenAPI 3.1 contract containing 312 candidate operations, 274 paths and 279 component schemas.
+- Linked all 134 permission IDs and 69 requirement groups to API or cross-cutting design; added operation catalog and coverage registers.
+- Structurally validated JSON, schema references, unique operations, typed path parameters and data-model references.
+- No live APIs, database policies or application implementation created or tested.
+
 ## Logical database design baseline 1.2 — 2026-12-28
 
 - Added proposed logical database design, ER diagrams, table/column dictionary and FK relationship register.

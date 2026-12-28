@@ -1,0 +1,135 @@
+﻿permission_id,operation,api_operation_count,operation_ids,status
+PERM-001,Authenticate and manage own session,7,login; changeTemporaryPassword; requestRecovery; completeRecovery; verifyMfa; getSession; logout,Design mapped; not implemented/tested
+PERM-002,Provision/deactivate account and reset credential,3,provisionAccount; deactivateAccount; resetCredential,Design mapped; not implemented/tested
+PERM-003,Manage institution configuration and departments,3,listDepartments; createDepartment; updateDepartment,Design mapped; not implemented/tested
+PERM-004,Assign HOD/institution role or privileged operator,2,grantInstitutionRole; revokeInstitutionRole,Design mapped; not implemented/tested
+PERM-005,Assign/revoke scoped departmental responsibilities,2,grantDepartmentRole; revokeDepartmentRole,Design mapped; not implemented/tested
+PERM-006,View own roles and assignments,2,listOwnRoles; listDepartments,Design mapped; not implemented/tested
+PERM-007,Review department roles and grants,1,listDepartmentGrants,Design mapped; not implemented/tested
+PERM-008,"Configure academic years, schemes, effective rules",4,createAcademicYear; createTerm; createRegulation; draftRuleSet,Design mapped; not implemented/tested
+PERM-009,Approve academic rules and semester transition,2,approveRuleSet; approveStudentPromotion,Design mapped; not implemented/tested
+PERM-010,View published regulations/course catalog,4,listAcademicYears; listTerms; listRegulations; listPublishedCourses,Design mapped; not implemented/tested
+PERM-011,Read student roster and core academic identity,2,listStudentRoster; readOwnStudentProfile,Design mapped; not implemented/tested
+PERM-012,Read restricted student personal/contact fields,1,readStudentPrivate,Design mapped; not implemented/tested
+PERM-013,Create/import student record and enrollment draft,9,createStudentDraft; requestOfficialStudentChange; requestStudentPromotion; requestStudentHandover; createSemesterEnrollment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Design mapped; not implemented/tested
+PERM-014,Approve official student data change/promotion/transfer,3,approveOfficialStudentChange; approveStudentPromotion; approveStudentHandover,Design mapped; not implemented/tested
+PERM-015,Edit own permitted contact fields,2,requestOfficialStudentChange; editOwnStudentContact,Design mapped; not implemented/tested
+PERM-016,Read faculty directory and assignment info,2,listFacultyDirectory; readOwnFacultyProfile,Design mapped; not implemented/tested
+PERM-017,Read restricted faculty personal fields,1,readFacultyPrivate,Design mapped; not implemented/tested
+PERM-018,Create or import faculty record,6,createFacultyDraft; requestOfficialFacultyChange; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Design mapped; not implemented/tested
+PERM-019,Edit permitted own faculty profile,2,editOwnFacultyProfile; requestOfficialFacultyChange,Design mapped; not implemented/tested
+PERM-020,Approve official faculty master changes,1,approveOfficialFacultyChange,Design mapped; not implemented/tested
+PERM-021,Draft courses/enrollments and faculty allocations,13,createAdmissionBatch; createSemesterEnrollment; createSection; createLabBatch; createCourseDraft; createCourseOffering; createCourseEnrollment; createTeachingAssignment; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; listSections,Design mapped; not implemented/tested
+PERM-022,Approve/publish subject and faculty allocations,2,approveTeachingAssignment; publishCourseOffering,Design mapped; not implemented/tested
+PERM-023,"View allocated courses, sections and enrollments",4,listCourseOfferings; listCourseEnrollments; listTeachingAssignments; listSections,Design mapped; not implemented/tested
+PERM-024,Manage room resources and availability,2,createRoom; listRooms,Design mapped; not implemented/tested
+PERM-025,View published timetable and calendar,1,readPublishedTimetable,Design mapped; not implemented/tested
+PERM-026,Draft/import/edit/generate timetable,10,createWorkingDayTemplate; createTimetableDraft; addTimetableSlot; editTimetableSlot; validateTimetable; generateTimetableCandidate; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Design mapped; not implemented/tested
+PERM-027,Approve/publish timetable version and changes,3,publishTimetable; cancelClassSession; rescheduleClassSession,Design mapped; not implemented/tested
+PERM-028,Request room booking and check availability,3,listRooms; requestRoomReservation; listRoomAvailability,Design mapped; not implemented/tested
+PERM-029,Approve room booking/maintenance block,2,approveRoomReservation; createRoomMaintenanceBlock,Design mapped; not implemented/tested
+PERM-030,View own workload and availability,1,readWorkload,Design mapped; not implemented/tested
+PERM-031,Draft/assign/approve substitute,3,findSubstituteCandidates; createSubstitutionRequest; approveSubstitution,Design mapped; not implemented/tested
+PERM-032,Accept/reject own substitution,1,respondToSubstitution,Design mapped; not implemented/tested
+PERM-033,View roster/session for marking,1,getAttendanceRoster,Design mapped; not implemented/tested
+PERM-034,Draft/submit attendance or import Excel,6,submitAttendance; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; saveAttendanceDraft,Design mapped; not implemented/tested
+PERM-035,View submitted attendance and eligibility,1,readStudentAttendance,Design mapped; not implemented/tested
+PERM-036,Edit submitted attendance within 24 hours,1,editAttendance,Design mapped; not implemented/tested
+PERM-037,Request attendance discrepancy/correction,1,requestAttendanceCorrection,Design mapped; not implemented/tested
+PERM-038,Approve locked attendance correction or adjustment,3,approveAttendanceCorrection; recordAttendanceAdjustment; approveAttendanceAdjustment,Design mapped; not implemented/tested
+PERM-039,Record/resolve offline synchronization conflict,1,syncOfflineAttendance,Design mapped; not implemented/tested
+PERM-040,Configure assessment components and mapping,2,createAssessmentDefinition; addAssessmentQuestion,Design mapped; not implemented/tested
+PERM-041,Draft/import/submit marks,6,createMarkSubmission; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport; recordQuestionScore,Design mapped; not implemented/tested
+PERM-042,Read provisional or published assessment marks,3,listAssessmentDefinitions; readAssessmentMarks; getInternalResults,Design mapped; not implemented/tested
+PERM-043,Edit submission within 48 hours,1,editMarksSubmission,Design mapped; not implemented/tested
+PERM-044,Submit marks discrepancy/correction request,1,requestMarkCorrection,Design mapped; not implemented/tested
+PERM-045,"Verify, approve and lock final marks",2,reviewAndLockMarks; publishAssessmentMarks,Design mapped; not implemented/tested
+PERM-046,Approve post-lock marks correction,1,approveMarkCorrection,Design mapped; not implemented/tested
+PERM-047,Draft exam schedule/seating/invigilation,4,createExamEvent; createExamPaperSchedule; assignExamSeat; assignInvigilator,Design mapped; not implemented/tested
+PERM-048,Publish approved examination schedule,2,publishExamSchedule; listExamSchedule,Design mapped; not implemented/tested
+PERM-049,Record exam attendance and duties,1,recordExamAttendance,Design mapped; not implemented/tested
+PERM-050,Create/read restricted question paper or key,2,attachRestrictedExamPaper; getRestrictedExamPaper,Design mapped; not implemented/tested
+PERM-051,Enter/import university results and revisions,6,createUniversityResultImport; addUniversityResult; createImportPreview; readImportPreview; applyValidatedImport; rollbackImport,Design mapped; not implemented/tested
+PERM-052,Approve result verification and derived grades,1,verifyUniversityResults,Design mapped; not implemented/tested
+PERM-053,"View grades, credits, backlogs and eligibility",2,listExamSchedule; getSemesterResults,Design mapped; not implemented/tested
+PERM-054,"Create, schedule and publish assignment",2,createAssignment; publishAssignment,Design mapped; not implemented/tested
+PERM-055,Submit individual/group work or resubmission,2,createAssignmentGroup; submitAssignment,Design mapped; not implemented/tested
+PERM-056,"Record physical submission, late status and evaluation",3,recordPhysicalSubmission; evaluateSubmission; evaluateLabRecord,Design mapped; not implemented/tested
+PERM-057,"View submission, feedback and published evaluation",2,listAssignments; listAssignmentSubmissions,Design mapped; not implemented/tested
+PERM-058,Run similarity screening and review flags,3,startSimilarityReview; readSimilarityResult; recordSimilarityReview,Design mapped; not implemented/tested
+PERM-059,"Create and publish notes, quizzes, answer doubts",5,createLearningResource; publishResource; createQuiz; createLabExperiment; evaluateLabRecord,Design mapped; not implemented/tested
+PERM-060,Read/download assigned materials and take quizzes,7,listLearningResources; getLearningResourceDownload; readQuiz; submitQuiz; listDiscussionThreads; listDiscussionPosts; submitLabRecord,Design mapped; not implemented/tested
+PERM-061,Post subject discussion or submit doubts,4,createDiscussionThread; replyDiscussion; listDiscussionThreads; listDiscussionPosts,Design mapped; not implemented/tested
+PERM-062,Create lesson plan and update daily diary,4,createSyllabusModule; createSyllabusTopic; createLessonPlan; recordTeachingDiary,Design mapped; not implemented/tested
+PERM-063,Review and approve/revise teaching plan,1,approveLessonPlan,Design mapped; not implemented/tested
+PERM-064,View approved syllabus and teaching progress,2,getSyllabusProgress; getPublishedSyllabus,Design mapped; not implemented/tested
+PERM-065,Allocate/reassign mentors,1,allocateMentors,Design mapped; not implemented/tested
+PERM-066,View assigned student progress and risk flags,1,listAssignedMentees,Design mapped; not implemented/tested
+PERM-067,Schedule meetings and request appointment,1,requestMentorAppointment,Design mapped; not implemented/tested
+PERM-068,Create/update confidential counselling notes,1,createCounsellingNote,Design mapped; not implemented/tested
+PERM-069,Read confidential counselling notes,1,readCounsellingNotes,Design mapped; not implemented/tested
+PERM-070,Manage improvement plans and follow-up,2,createImprovementPlan; recordImprovementFollowup,Design mapped; not implemented/tested
+PERM-071,Submit identified or anonymous grievance/feedback,2,submitGrievance; submitSurvey,Design mapped; not implemented/tested
+PERM-072,View own grievance and updates,2,trackAnonymousGrievance; listOwnGrievances,Design mapped; not implemented/tested
+PERM-073,Triage/respond/resolve/escalate grievance,1,manageGrievance,Design mapped; not implemented/tested
+PERM-074,Design surveys and view feedback analysis,3,createSurvey; readSurvey; getSurveyAnalysis,Design mapped; not implemented/tested
+PERM-075,Verify parent contact and communication consent,3,createParentContact; verifyParentContact; recordParentConsent,Design mapped; not implemented/tested
+PERM-076,Send authorized academic notification or parent summary,1,requestAcademicNotification,Design mapped; not implemented/tested
+PERM-077,Read delivery state/history,3,listDeliveryHistory; listOwnNotifications; markNotificationRead,Design mapped; not implemented/tested
+PERM-078,Create team/register project/proposal,1,registerProject,Design mapped; not implemented/tested
+PERM-079,Approve team/proposal and allocate guide/panel,3,approveProject; assignProjectGuide; scheduleProjectReview,Design mapped; not implemented/tested
+PERM-080,"Update milestones, submit reports and links",3,listProjects; createProjectMilestone; recordProjectProgress,Design mapped; not implemented/tested
+PERM-081,"Review project, evaluation, rubric and feedback",2,listProjects; evaluateProjectReview,Design mapped; not implemented/tested
+PERM-082,Approve final project marks/repository entry,1,approveFinalProject,Design mapped; not implemented/tested
+PERM-083,Maintain own placement profile/resume,1,updatePlacementProfile,Design mapped; not implemented/tested
+PERM-084,Create company/opportunity and eligibility rules,3,createCompany; createOpportunity; scheduleRecruitmentRound,Design mapped; not implemented/tested
+PERM-085,View eligible openings and register,2,listEligibleOpportunities; registerOpportunity,Design mapped; not implemented/tested
+PERM-086,Track placement rounds/offers and intern progress,4,recordRecruitmentResult; registerInternship; updateInternshipProgress; recordStudentProgression,Design mapped; not implemented/tested
+PERM-087,Approve internship and publish placement statistics,1,approveInternship,Design mapped; not implemented/tested
+PERM-088,Submit own achievement/certificate evidence,2,submitAchievement; listAchievements,Design mapped; not implemented/tested
+PERM-089,Verify achievement and activity points,3,listAchievements; verifyAchievement; recordActivityPoints,Design mapped; not implemented/tested
+PERM-090,Manage clubs/workshops/events and registration,5,createClub; joinClub; createEvent; listEvents; registerEvent,Design mapped; not implemented/tested
+PERM-091,Record event attendance/feedback and verify certificates,1,recordEventAttendance,Design mapped; not implemented/tested
+PERM-092,Submit/cancel own leave or OD request,3,submitLeaveRequest; requestLeaveCancellation; listLeaveCategories,Design mapped; not implemented/tested
+PERM-093,Verify/approve student leave within delegation,2,approveStudentLeave; createLeaveCategory,Design mapped; not implemented/tested
+PERM-094,Approve faculty leave,2,approveFacultyLeave; createLeaveCategory,Design mapped; not implemented/tested
+PERM-095,Read leave status and scheduling impact,3,listLeaveRequests; readLeaveBalances; listLeaveCategories,Design mapped; not implemented/tested
+PERM-096,Read protected medical leave attachment,1,readMedicalLeaveFile,Design mapped; not implemented/tested
+PERM-097,"Draft meeting agenda, attendance and minutes",3,createMeeting; draftMeetingMinutes; recordMeetingAttendance,Design mapped; not implemented/tested
+PERM-098,Approve and publish official meeting minutes,1,approveMeetingMinutes,Design mapped; not implemented/tested
+PERM-099,Draft/publish circular and maintain calendar,3,createCircular; publishCircular; createCalendarEvent,Design mapped; not implemented/tested
+PERM-100,Read audience notices/minutes/calendar and acknowledge,4,listMeetings; listCirculars; acknowledgeCircular; listCalendarEvents,Design mapped; not implemented/tested
+PERM-101,"Maintain inventory, issue/return and stock",8,createAsset; listAssets; recordAssetMovement; recordStockMovement; listStock; recordStockVerification; createConsumableItem; resolveMaintenanceRequest,Design mapped; not implemented/tested
+PERM-102,Report equipment fault and view own request,4,listAssets; reportFault; listMaintenanceRequests; resolveMaintenanceRequest,Design mapped; not implemented/tested
+PERM-103,Approve disposal/transfer/stock verification,2,approveAssetMovement; approveStockVerification,Design mapped; not implemented/tested
+PERM-104,View authorized budget and expenditure,2,listAuthorizedBudget; listVendors,Design mapped; not implemented/tested
+PERM-105,Create purchase/expense request and supporting evidence,4,createBudgetDraft; createPurchaseRequest; recordDepartmentExpense; createVendor,Design mapped; not implemented/tested
+PERM-106,"Approve budget, purchase or expense",3,approveBudget; approvePurchase; approveExpense,Design mapped; not implemented/tested
+PERM-107,Upload/read departmental document,6,createFileUpload; finalizeFileUpload; readFileState; getFileDownload; createDocument; listDocuments,Design mapped; not implemented/tested
+PERM-108,Request/download own permitted certificate or letter,3,requestCertificate; listOwnCertificateRequests; downloadOwnCertificate,Design mapped; not implemented/tested
+PERM-109,Manage templates and verify certificate requests,2,createDocumentTemplate; verifyCertificateRequest,Design mapped; not implemented/tested
+PERM-110,Approve and issue/revoke certificate,2,issueCertificate; revokeCertificate,Design mapped; not implemented/tested
+PERM-111,Assign/reassign tasks and set recurring schedule,2,assignDepartmentTask; reassignTask,Design mapped; not implemented/tested
+PERM-112,Update own tasks and submit evidence,2,listAssignedTasks; updateTask,Design mapped; not implemented/tested
+PERM-113,Review/approve tasks and report progress,2,listAssignedTasks; reviewDepartmentTask,Design mapped; not implemented/tested
+PERM-114,Create scheme/program outcomes and mapping draft,3,draftOutcome; draftOutcomeMapping; draftAttainmentConfig,Design mapped; not implemented/tested
+PERM-115,Approve CO/PO/PSO mapping and attainment config,2,approveOutcomeMapping; approveAttainmentConfig,Design mapped; not implemented/tested
+PERM-116,Record assessment-level outcome evidence and surveys,4,readSurvey; submitSurvey; recordOutcomeEvidenceMapping; recordQuestionScore,Design mapped; not implemented/tested
+PERM-117,Calculate/view attainment and corrective actions,3,calculateAttainment; readAttainmentResults; recordAttainmentAction,Design mapped; not implemented/tested
+PERM-118,Verify/approve/lock or correct attainment,1,approveAndLockAttainment,Design mapped; not implemented/tested
+PERM-119,Collect and prepare criterion/metric evidence,5,draftCriterion; assignCriterionCoordinator; collectAccreditationEvidence; listAccreditationEvidence; draftAccreditationFramework,Design mapped; not implemented/tested
+PERM-120,"Review/approve evidence, report or corrective action",4,listAccreditationEvidence; approveAccreditationEvidence; createAcademicAudit; recordAuditFinding,Design mapped; not implemented/tested
+PERM-121,Create/update own professional development evidence,2,submitFacultyAchievement; listFacultyAchievements,Design mapped; not implemented/tested
+PERM-122,Verify faculty achievements and report contribution,2,verifyFacultyAchievement; listFacultyAchievements,Design mapped; not implemented/tested
+PERM-123,Build course file and export approved audit records,2,requestCourseFile; listCourseFiles,Design mapped; not implemented/tested
+PERM-124,Open/customize own dashboard,6,getRoleDashboard; updateDashboardConfig; listPendingApprovals; getApprovalDetail; listOwnNotifications; markNotificationRead,Design mapped; not implemented/tested
+PERM-125,Generate scoped report or authorized detail drilldown,4,searchAuthorizedRecords; requestReport; readJobStatus; listAvailableReportTemplates,Design mapped; not implemented/tested
+PERM-126,"Manage report templates, scheduling and distribution",3,createReportTemplate; scheduleReport; listAvailableReportTemplates,Design mapped; not implemented/tested
+PERM-127,Read historical reports and export,2,readReportManifest; downloadReport,Design mapped; not implemented/tested
+PERM-128,Configure approved automation rules,2,configureAutomationRule; draftApprovalWorkflow,Design mapped; not implemented/tested
+PERM-129,Review automation failures/corrections,5,listAuthorizedJobs; readJobStatus; retryJob; listPendingApprovals; getApprovalDetail,Design mapped; not implemented/tested
+PERM-130,Review security/audit events and export authorized logs,1,listAuthorizedAuditEvents,Design mapped; not implemented/tested
+PERM-131,Operate platform health/backups/restore/migrations,3,getSystemHealth; listBackups; requestRestoreTest,Design mapped; not implemented/tested
+PERM-132,"Cache allowed timetable, roster and own pending drafts",1,getOfflineCacheManifest,Design mapped; not implemented/tested
+PERM-133,Manage own language/theme/accessibility preferences,2,getOwnPreferences; updateOwnPreferences,Design mapped; not implemented/tested
+PERM-134,Configure institutional external integration settings,2,configureIntegration; listIntegrationStatus,Design mapped; not implemented/tested

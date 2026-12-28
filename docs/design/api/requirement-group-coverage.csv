@@ -1,0 +1,70 @@
+﻿requirement_group,api_operation_count,coverage_note
+AC,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+ACT,10,Candidate operations linked; feature-level implementation/testing pending
+ALLOC,18,Candidate operations linked; feature-level implementation/testing pending
+ASG,12,Candidate operations linked; feature-level implementation/testing pending
+ATM,7,Candidate operations linked; feature-level implementation/testing pending
+ATT,14,Candidate operations linked; feature-level implementation/testing pending
+AUD,10,Candidate operations linked; feature-level implementation/testing pending
+AUTH,10,Candidate operations linked; feature-level implementation/testing pending
+AUTO-A,7,Candidate operations linked; feature-level implementation/testing pending
+AUTO-B,7,Candidate operations linked; feature-level implementation/testing pending
+AUTO-C,7,Candidate operations linked; feature-level implementation/testing pending
+AUTO-D,7,Candidate operations linked; feature-level implementation/testing pending
+BAK,3,Candidate operations linked; feature-level implementation/testing pending
+BUD,9,Candidate operations linked; feature-level implementation/testing pending
+CAL,8,Candidate operations linked; feature-level implementation/testing pending
+CIRC,7,Candidate operations linked; feature-level implementation/testing pending
+D-ADMIN,6,Candidate operations linked; feature-level implementation/testing pending
+D-COM,6,Candidate operations linked; feature-level implementation/testing pending
+D-COORD,6,Candidate operations linked; feature-level implementation/testing pending
+D-FAC,6,Candidate operations linked; feature-level implementation/testing pending
+D-HOD,6,Candidate operations linked; feature-level implementation/testing pending
+D-LAB,6,Candidate operations linked; feature-level implementation/testing pending
+D-MENT,6,Candidate operations linked; feature-level implementation/testing pending
+D-OFF,6,Candidate operations linked; feature-level implementation/testing pending
+D-STU,6,Candidate operations linked; feature-level implementation/testing pending
+DB,3,Candidate operations linked; feature-level implementation/testing pending
+DEV,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+DOC,14,Candidate operations linked; feature-level implementation/testing pending
+EXAM,17,Candidate operations linked; feature-level implementation/testing pending
+FAC,11,Candidate operations linked; feature-level implementation/testing pending
+FDEV,3,Candidate operations linked; feature-level implementation/testing pending
+FLEAVE,8,Candidate operations linked; feature-level implementation/testing pending
+GIT,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+GOV,4,Candidate operations linked; feature-level implementation/testing pending
+GRV,8,Candidate operations linked; feature-level implementation/testing pending
+IA,16,Candidate operations linked; feature-level implementation/testing pending
+IAM,19,Candidate operations linked; feature-level implementation/testing pending
+IARP,4,Candidate operations linked; feature-level implementation/testing pending
+INT,2,Candidate operations linked; feature-level implementation/testing pending
+INV,12,Candidate operations linked; feature-level implementation/testing pending
+LEARN,17,Candidate operations linked; feature-level implementation/testing pending
+LEAVE,8,Candidate operations linked; feature-level implementation/testing pending
+MAT,12,Candidate operations linked; feature-level implementation/testing pending
+MEET,8,Candidate operations linked; feature-level implementation/testing pending
+MENT,7,Candidate operations linked; feature-level implementation/testing pending
+NAAC,8,Candidate operations linked; feature-level implementation/testing pending
+NBA,8,Candidate operations linked; feature-level implementation/testing pending
+OBE,13,Candidate operations linked; feature-level implementation/testing pending
+OFFLINE,1,Candidate operations linked; feature-level implementation/testing pending
+PAR,7,Candidate operations linked; feature-level implementation/testing pending
+PLACE,11,Candidate operations linked; feature-level implementation/testing pending
+PROJ,9,Candidate operations linked; feature-level implementation/testing pending
+REC,23,Candidate operations linked; feature-level implementation/testing pending
+REG,10,Candidate operations linked; feature-level implementation/testing pending
+RES,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+ROOM,6,Candidate operations linked; feature-level implementation/testing pending
+RPT,8,Candidate operations linked; feature-level implementation/testing pending
+SAFE,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+SEC,4,Candidate operations linked; feature-level implementation/testing pending
+STU,16,Candidate operations linked; feature-level implementation/testing pending
+SUB,20,Candidate operations linked; feature-level implementation/testing pending
+SUBST,5,Candidate operations linked; feature-level implementation/testing pending
+SYL,7,Candidate operations linked; feature-level implementation/testing pending
+TASK,5,Candidate operations linked; feature-level implementation/testing pending
+TECH,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+TEST,0,Cross-cutting or operational release requirement; enforce via architecture/testing rather than standalone endpoint
+TT,18,Candidate operations linked; feature-level implementation/testing pending
+UI,2,Candidate operations linked; feature-level implementation/testing pending
+WORK,1,Candidate operations linked; feature-level implementation/testing pending

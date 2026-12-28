@@ -9,10 +9,11 @@ This is the requirements and architecture design documentation baseline only. No
 - [Role-permission matrix](docs/design/role-permissions.md) and [machine-readable matrix](docs/design/role-permissions.csv)
 - [System architecture](docs/design/system-architecture.md)
 - [Logical database design and ER diagrams](docs/design/database/database-design.md)
+- [API specification](docs/design/api/api-specification.md) and [OpenAPI contract](docs/design/api/openapi.json)
 - [Changelog](CHANGELOG.md)
 
 The register contains traceability entries, not a deduplicated count of unique features. Priority labels reflect internal milestones; dependent dashboard and automation capabilities belong to the milestone of their underlying module as well.
 
-Next: review the proposed role and architectural design, then refine the logical database model, develop API specification, page inventory and test specifications, and implement. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
+Next: review the design baselines, create the UI page/action inventory and test specifications, refine physical database/API contracts, then implement. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
 
 GitHub write access has been verified; public repository visibility is explicitly approved. Never commit production records, credentials, secrets, backups, private keys, or real user data. Do not overwrite any existing repository files without inspecting them.
