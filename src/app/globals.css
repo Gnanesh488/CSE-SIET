@@ -71,3 +71,11 @@ input::placeholder{color:#83909b}
 .release-card p{font-size:14px;color:var(--muted)}
 @media(max-width:780px){.login-shell{grid-template-columns:1fr}.brand-pane{padding:22px}.brand-content{padding:28px 0 8px}.brand-content h1{font-size:36px;margin:10px 0}.brand-content>p:not(.eyebrow){font-size:14px}.brand-features,.brand-footer{display:none}.login-content{padding:32px 24px 72px;min-height:480px}.workspace{grid-template-columns:1fr}.sidebar{padding:13px 18px;flex-direction:row;align-items:center;justify-content:space-between;gap:15px}.sidebar .logo{width:38px;height:38px}.sidebar .wordmark{font-size:20px}.nav-current{display:none}.side-bottom{margin:0}.topbar{height:60px;padding:0 18px;font-size:13px}.workspace-body{padding:22px 18px}.workspace-body h1{font-size:27px}.context-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.text-action{font-weight:600;color:#086b66;padding:6px}
+.access-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.access label,.access h3{display:block;margin:16px 0 6px;font-weight:650}
+.access form{max-width:540px}
+.access input,.access select{display:block;margin-top:4px;font-weight:400}
+.access input[type=checkbox]{display:inline;width:auto}
+.access p,.access li{margin:10px 0;overflow-wrap:anywhere}
+.access .error{color:#9d1f1f}

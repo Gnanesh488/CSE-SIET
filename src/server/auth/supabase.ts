@@ -1,0 +1,117 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { normalizeIdentifier } from "./domain";
+
+export type Provider = (
+  identifier: string,
+  password: string,
+  needsMfa: boolean,
+  code?: unknown,
+) => Promise<"verified" | "mfa" | null>;
+type Binding = { identifier: string; subject: string; email: string };
+type Client = Pick<SupabaseClient, "auth">;
+export function bindings(raw: unknown): Binding[] {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 100)
+    throw Error("Invalid sandbox directory");
+  const identifiers = new Set(),
+    subjects = new Set(),
+    emails = new Set();
+  for (const row of raw) {
+    if (
+      !row ||
+      typeof row.identifier !== "string" ||
+      normalizeIdentifier(row.identifier) !== row.identifier ||
+      typeof row.subject !== "string" ||
+      !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(row.subject) ||
+      typeof row.email !== "string" ||
+      !/^[^@\s]+@[^@\s]+$/.test(row.email) ||
+      subjects.has(row.subject) ||
+      identifiers.has(row.identifier) ||
+      emails.has(row.email.toLowerCase())
+    )
+      throw Error("Invalid sandbox binding");
+    identifiers.add(row.identifier);
+    subjects.add(row.subject);
+    emails.add(row.email.toLowerCase());
+  }
+  return raw;
+}
+// A new, non-persisting client per attempt. Provider credentials never reach the browser.
+export function sandboxProvider(
+  rows: Binding[],
+  client: () => Client,
+): Provider {
+  return async (identifier, password, needsMfa, code) => {
+    const binding = rows.find((b) => b.identifier === identifier);
+    if (!binding) return null;
+    const auth = client().auth;
+    try {
+      const login = await auth.signInWithPassword({
+        email: binding.email,
+        password,
+      });
+      if (login.error || !login.data.session) return null;
+      const subject = await auth.getUser(login.data.session.access_token);
+      if (
+        subject.error ||
+        subject.data.user.id !== binding.subject ||
+        subject.data.user.email?.toLowerCase() !==
+          binding.email.toLowerCase() ||
+        !subject.data.user.email_confirmed_at
+      )
+        return null;
+      const factors =
+        subject.data.user.factors?.filter((f) => f.status === "verified") ?? [];
+      if (needsMfa || factors.length) {
+        const factor = factors.find((f) => f.factor_type === "totp");
+        if (!factor) return null;
+        if (typeof code !== "string" || !/^\d{6}$/.test(code)) return "mfa";
+        const challenge = await auth.mfa.challengeAndVerify({
+          factorId: factor.id,
+          code,
+        });
+        if (challenge.error) return "mfa";
+        const verified = await auth.getUser(challenge.data.access_token);
+        const level = await auth.mfa.getAuthenticatorAssuranceLevel(
+          challenge.data.access_token,
+        );
+        if (
+          verified.error ||
+          verified.data.user.id !== binding.subject ||
+          level.error ||
+          level.data.currentLevel !== "aal2"
+        )
+          return null;
+      }
+      return "verified";
+    } catch {
+      return null;
+    } finally {
+      try {
+        await auth.signOut({ scope: "local" });
+      } catch {
+        /* Client and tokens are discarded. */
+      }
+    }
+  };
+}
+export function fromSandbox(
+  url: string | undefined,
+  key: string | undefined,
+  raw: unknown,
+): Provider {
+  if (
+    !url ||
+    !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) ||
+    !key?.startsWith("sb_publishable_")
+  )
+    throw Error("Missing sandbox configuration");
+  return sandboxProvider(bindings(raw), () =>
+    createClient(url, key, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    }),
+  );
+}

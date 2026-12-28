@@ -1,0 +1,206 @@
+import { randomBytes, scryptSync } from "node:crypto";
+import { TOTP, Secret } from "otpauth";
+import { describe, expect, it } from "vitest";
+import { SyntheticStore, type Login } from "@/server/auth/store";
+import { CSE, type Delivery } from "@/server/auth/policy";
+import type { Account, Role } from "@/server/auth/domain";
+const password = randomBytes(25).toString("hex"),
+  salt = randomBytes(16).toString("hex");
+const hash = scryptSync(password, salt, 64).toString("hex");
+const replacement = randomBytes(24).toString("base64url");
+const auth = new TOTP({ secret: new Secret({ size: 20 }) });
+function fixture() {
+  let now = 1800000000000;
+  const inbox: Delivery[] = [];
+  const roles: Role[] = ["hod", "admin", "faculty", "student"];
+  const accounts: Account[] = roles.map((role) => ({
+    id: role,
+    identifier: role.toUpperCase(),
+    name: role,
+    salt,
+    hash,
+    totp: auth.secret.base32,
+    grants: [{ id: role, role, department: role === "admin" ? null : CSE }],
+  }));
+  accounts.push({
+    ...accounts[2],
+    id: "other",
+    identifier: "OTHER",
+    grants: [
+      { id: "other", role: "faculty", department: { ...CSE, id: "other" } },
+    ],
+  });
+  const store = new SyntheticStore(
+    accounts,
+    () => now,
+    (_, messages) => inbox.push(...messages),
+  );
+  const code = () => auth.generate({ timestamp: now });
+  return {
+    store,
+    inbox,
+    code,
+    advance: (ms: number) => (now += ms),
+    expires: now + 60000,
+    login: async (id: string) =>
+      success(await store.login(id, password, code())),
+  };
+}
+function success(result: Login) {
+  if (!result || typeof result === "string")
+    throw Error("Unexpected login rejection");
+  return result;
+}
+const grant = {
+  action: "grant",
+  identifier: "FACULTY",
+  role: "mentor",
+  revision: 0,
+  reason: "Mentor duty",
+  scope: "Batch 1",
+};
+describe("identity lifecycle", () => {
+  it("requires MFA and blocks reuse even after sign-out", async () => {
+    const { store, login } = fixture();
+    expect(await store.login("admin", password)).toBe("mfa");
+    const r = await login("admin");
+    store.logout(r.token, r.session.csrf);
+    expect(
+      await store.login(
+        "admin",
+        password,
+        auth.generate({ timestamp: 1800000000000 }),
+      ),
+    ).toBe("mfa");
+  });
+  it("denies ordinary users and scopes HOD management to their department", async () => {
+    const { store, login, expires } = fixture();
+    const user = await login("faculty"),
+      hod = await login("hod");
+    expect(store.directory(user.token)).toBeNull();
+    expect(
+      store.manage(user.token, user.session.csrf, { ...grant, expires }),
+    ).toBe(false);
+    expect(
+      store.directory(hod.token)?.accounts.map((x) => x.identifier),
+    ).toEqual(["FACULTY", "STUDENT"]);
+    for (const identifier of ["OTHER", "HOD", "ADMIN", "STUDENT"])
+      expect(
+        store.manage(hod.token, hod.session.csrf, {
+          ...grant,
+          expires,
+          identifier,
+        }),
+      ).toBe(false);
+    expect(
+      store.manage(hod.token, hod.session.csrf, {
+        ...grant,
+        role: "admin",
+        expires,
+      }),
+    ).toBe(false);
+    expect(store.manage(hod.token, "invalid", { ...grant, expires })).toBe(
+      false,
+    );
+  });
+  it("invalidates sessions on grant, rejects stale revisions and expires the role", async () => {
+    const { store, login, advance, expires } = fixture();
+    const h = await login("hod"),
+      before = await login("faculty");
+    expect(store.manage(h.token, h.session.csrf, { ...grant, expires })).toBe(
+      true,
+    );
+    expect(store.read(before.token)).toBeNull();
+    expect(
+      store.manage(h.token, h.session.csrf, { ...grant, role: "lab", expires }),
+    ).toBe(false);
+    const r = await login("faculty");
+    expect(
+      store.switch(r.token, r.session.csrf, r.session.grants[1].id)?.active
+        .role,
+    ).toBe("mentor");
+    advance(60000);
+    expect(store.read(r.token)).toBeNull();
+    expect((await login("faculty")).session.grants).toHaveLength(1);
+  });
+  it("revokes a temporary grant, records an audit entry and rejects a disabled login", async () => {
+    const { store, login, expires } = fixture();
+    const h = await login("hod");
+    const change = (data: Record<string, unknown>) =>
+      store.manage(h.token, h.session.csrf, { ...grant, expires, ...data });
+    expect(change({})).toBe(true);
+    const r = await login("faculty");
+    expect(
+      change({
+        action: "revoke",
+        revision: 1,
+        grantId: r.session.grants[1].id,
+      }),
+    ).toBe(true);
+    expect(store.read(r.token)).toBeNull();
+    expect(change({ action: "deactivate", revision: 2 })).toBe(true);
+    expect(await store.login("faculty", password)).toBeNull();
+    expect(store.directory(h.token)?.audit.map((x) => x.action)).toEqual([
+      "deactivate",
+      "revoke",
+      "grant",
+    ]);
+  });
+  it("requires fresh administrator MFA to issue privileged roles and enforces MFA across all contexts", async () => {
+    const { store, login, advance, expires, inbox } = fixture();
+    const a = await login("admin");
+    const assignment = { ...grant, role: "hod", expires: expires + 600000 };
+    advance(300000);
+    expect(store.manage(a.token, a.session.csrf, assignment)).toBe(false);
+    const b = await login("admin");
+    expect(store.manage(b.token, b.session.csrf, assignment)).toBe(true);
+    expect(inbox[0].kind).toBe("enrollment");
+    expect(await store.login("faculty", password)).toBe("mfa");
+  });
+  it("provisions once, keeps temporary credentials private and enforces a change", async () => {
+    const { store, login, inbox } = fixture();
+    const a = await login("hod");
+    const payload = {
+      action: "provision",
+      identifier: "SYN-123",
+      name: "Dummy",
+      role: "student",
+      reason: "Admission",
+    };
+    expect(store.manage(a.token, a.session.csrf, payload)).toBe(true);
+    expect(store.manage(a.token, a.session.csrf, payload)).toBe(false);
+    const temp = inbox[0].value;
+    expect(JSON.stringify(store.directory(a.token))).not.toContain(temp);
+    expect(await store.login("SYN-123", temp)).toBe("temporary");
+    expect(await store.login("SYN-123", temp, undefined, "short")).toBe("weak");
+    expect(
+      success(await store.login("SYN-123", temp, undefined, replacement))
+        .session.identifier,
+    ).toBe("SYN-123");
+    expect(await store.login("SYN-123", temp)).toBeNull();
+  });
+  it("expires, replaces and consumes recovery tokens and revokes existing sessions", async () => {
+    const { store, login, inbox, advance } = fixture();
+    const r = await login("student");
+    store.requestRecovery("unknown");
+    expect(inbox).toHaveLength(0);
+    store.requestRecovery("student");
+    advance(900000);
+    expect(store.recover("student", inbox[0].value, replacement)).toBe(false);
+    store.requestRecovery("student");
+    store.requestRecovery("student");
+    expect(store.recover("student", inbox[1].value, replacement)).toBe(false);
+    expect(store.recover("student", inbox[2].value, replacement)).toBe(true);
+    expect(store.read(r.token)).toBeNull();
+    expect(store.recover("student", inbox[2].value, password)).toBe(false);
+    expect(await store.login("student", password)).toBeNull();
+  });
+  it("retains the MFA gate during password recovery", () => {
+    const { store, inbox, code } = fixture();
+    store.requestRecovery("hod");
+    expect(store.recover("hod", inbox[0].value, replacement)).toBe(false);
+    expect(store.recover("hod", inbox[0].value, replacement, code())).toBe(
+      true,
+    );
+  });
+});

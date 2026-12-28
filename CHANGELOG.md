@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.2 — 2026-12-28
+
+- Added synthetic account creation, first-login replacement, privileged TOTP, recovery, deactivation and session invalidation.
+- Added scoped access management with expiry, revision checks, grant revocation and access history.
+- Added optional Supabase sandbox sign-in and a second PostgreSQL migration for scoped identity and audit records.
+- Added provider mocks, lifecycle, SQL and browser coverage plus an isolated CI test runner. See the [P1.2 guide](docs/implementation/p1-identity.md) for setup, limitations and upgrade instructions.
+
 ## 2.0.0-dev.1 — 2026-12-28
 
 - Started authorized synthetic-only P1 implementation: locked Next.js, React, TypeScript and Tailwind stack.

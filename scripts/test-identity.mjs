@@ -1,0 +1,40 @@
+// Runs only in a fresh checkout. No pre-existing development data is overwritten.
+import { existsSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+if (existsSync("data/private") || existsSync(".env.local")) {
+  throw new Error("Use a clean disposable checkout for this test.");
+}
+const node = process.execPath;
+const setup = spawnSync(node, ["scripts/setup-synthetic.mjs"], {
+  encoding: "utf8",
+});
+if (setup.status !== 0)
+  throw new Error("Unable to create disposable test fixtures.");
+try {
+  const extract = (label) => {
+    const value = setup.stdout
+      .split("\n")
+      .find((x) => x.startsWith(label + ": "))
+      ?.split(": ")[1];
+    if (!value) throw new Error("Missing expected test fixture.");
+    return value;
+  };
+  const test = spawnSync(
+    node,
+    ["node_modules/@playwright/test/cli.js", "test", "--workers=1"],
+    {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        SIET_IDENTITY_MODE: "local",
+        SIET_TEST_ADMIN_TOTP: extract("Authenticator setup key for DEMO-ADMIN"),
+        SIET_TEST_ADMIN_PASSWORD: extract("DEMO-ADMIN"),
+        SIET_TEST_FACULTY_PASSWORD: extract("DEMO-FACULTY"),
+      },
+    },
+  );
+  process.exitCode = test.status ?? 1;
+} finally {
+  rmSync("data/private", { recursive: true, force: true });
+  rmSync(".env.local", { force: true });
+}

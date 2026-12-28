@@ -1,61 +1,485 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import type { Account, PublicSession } from "./domain";
-import { selectGrant, normalizeIdentifier } from "./domain";
+import type { Provider } from "./supabase";
+import {
+  createHash,
+  randomBytes,
+  randomUUID,
+  scrypt,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
+import { Secret, TOTP } from "otpauth";
+import {
+  normalizeIdentifier,
+  type Account,
+  type PublicSession,
+  type Role,
+} from "./domain";
+import {
+  allowedRoles,
+  CSE,
+  current,
+  manages,
+  privileged,
+  type State,
+  type Directory,
+  type Delivery,
+  type Audit,
+} from "./policy";
+
 const SESSION_MS = 8 * 60 * 60 * 1000;
-const LIMIT_MS = 60 * 1000;
-type Session = { accountId: string; grantId: string; csrf: string; expires: number };
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const MINUTE = 60_000;
+type Session = {
+  accountId: string;
+  grantId: string;
+  csrf: string;
+  expires: number;
+  mfa: boolean;
+  verifiedAt: number;
+};
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 const opaque = () => randomBytes(32).toString("base64url");
 function derive(password: string, salt: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => scrypt(password, salt, 64, (error, output) => error ? reject(error) : resolve(output)));
+  return new Promise((resolve, reject) =>
+    scrypt(password, salt, 64, (err, value) =>
+      err ? reject(err) : resolve(value),
+    ),
+  );
 }
+function credentials(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return { salt, hash: scryptSync(password, salt, 64).toString("hex") };
+}
+function strong(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.trim().length >= 15 &&
+    value.length <= 128
+  );
+}
+function validStep(account: Account, code: unknown, now: number) {
+  if (!account.totp || typeof code !== "string" || !/^\d{6}$/.test(code))
+    return null;
+  const otp = new TOTP({ secret: Secret.fromBase32(account.totp) });
+  const delta = otp.validate({ token: code, timestamp: now, window: 1 });
+  if (delta === null) return null;
+  const step = Math.floor(now / 30000) + delta;
+  return step > (account.lastStep ?? -1) ? step : null;
+}
+export type Login =
+  | { token: string; session: PublicSession }
+  | "rate-limit"
+  | "mfa"
+  | "temporary"
+  | "weak"
+  | null;
 export class SyntheticStore {
   private sessions = new Map<string, Session>();
-  private attempts = { count: 0, reset: 0 };
-  constructor(private accounts: Account[], private clock = () => Date.now()) {}
-  private prune() {
-    for (const [key, session] of this.sessions) if (session.expires <= this.clock()) this.sessions.delete(key);
+  private resets = new Map<string, { hash: string; expires: number }>();
+  private limits = new Map<string, { count: number; until: number }>();
+  private state: State;
+  constructor(
+    accounts: Account[],
+    private clock = () => Date.now(),
+    private persist: (next: State, messages: Delivery[]) => void = () => {},
+    audit: Audit[] = [],
+    private provider?: Provider,
+  ) {
+    this.state = { accounts: structuredClone(accounts), audit };
   }
-  async login(identifier: unknown, password: unknown): Promise<{ token: string; session: PublicSession } | "rate-limit" | null> {
-    if (this.clock() >= this.attempts.reset) this.attempts = { count: 0, reset: this.clock() + LIMIT_MS };
-    if (this.attempts.count >= 12) return "rate-limit";
-    this.attempts.count++;
+  get external() {
+    return !!this.provider;
+  }
+  private commit(next: State, messages: Delivery[] = []) {
+    this.persist(next, messages);
+    this.state = next;
+  }
+  private limited(bucket: string, max = 12) {
+    const now = this.clock();
+    let use = this.limits.get(bucket);
+    if (!use || use.until <= now) {
+      use = { count: 0, until: now + MINUTE };
+      this.limits.set(bucket, use);
+    }
+    return ++use.count > max;
+  }
+  private invalidate(id: string) {
+    this.resets.delete(id);
+    for (const [key, s] of this.sessions)
+      if (s.accountId === id) this.sessions.delete(key);
+  }
+  async login(
+    identifier: unknown,
+    password: unknown,
+    code?: unknown,
+    replacement?: unknown,
+  ): Promise<Login> {
+    if (this.limited("login")) return "rate-limit";
     const normalized = normalizeIdentifier(identifier);
-    if (!normalized || typeof password !== "string" || password.length < 1 || password.length > 128) return null;
-    const account = this.accounts.find(x => x.identifier === normalized);
-    const computed = await derive(password, account?.salt ?? "00000000000000000000000000000000");
-    if (!account || !timingSafeEqual(computed, Buffer.from(account.hash, "hex"))) return null;
-    this.prune();
+    if (
+      !normalized ||
+      typeof password !== "string" ||
+      !password ||
+      password.length > 128
+    )
+      return null;
+    const candidate = this.state.accounts.find(
+      (a) => a.identifier === normalized,
+    );
+    if (this.provider) {
+      if (!candidate || candidate.temporary) return null;
+      const grants = current(candidate, this.clock());
+      if (!grants.length) return null;
+      const needsMfa = grants.some((g) => privileged(g.role));
+      const verdict = await this.provider(normalized, password, needsMfa, code);
+      if (verdict !== "verified") return verdict;
+      return this.issue(candidate, grants[0].id, needsMfa, 5 * MINUTE);
+    }
+    const computed = await derive(password, candidate?.salt ?? "0".repeat(32));
+    // Recheck current state after asynchronous password verification.
+    const account = this.state.accounts.find((a) => a.id === candidate?.id);
+    const now = this.clock();
+    if (
+      !account ||
+      !timingSafeEqual(computed, Buffer.from(account.hash, "hex"))
+    )
+      return null;
+    const grants = current(account, now);
+    if (!grants.length) return null;
+    const mfa = grants.some((g) => privileged(g.role));
+    if (account.temporary && !replacement) return "temporary";
+    if (account.temporary && (!strong(replacement) || replacement === password))
+      return "weak";
+    const step = mfa ? validStep(account, code, now) : null;
+    if (mfa && step === null) return "mfa";
+    for (const [key, s] of this.sessions)
+      if (s.expires <= now) this.sessions.delete(key);
+    if (this.sessions.size >= 200) return "rate-limit";
+    if (account.temporary || mfa) {
+      const next = structuredClone(this.state);
+      const target = next.accounts.find((a) => a.id === account.id)!;
+      if (step !== null) target.lastStep = step;
+      if (account.temporary && strong(replacement)) {
+        Object.assign(target, credentials(replacement), {
+          temporary: false,
+          revision: (account.revision ?? 0) + 1,
+        });
+        next.audit.push({
+          at: now,
+          actor: account.identifier,
+          subject: account.identifier,
+          action: "first-login",
+          reason: "Temporary password replaced",
+        });
+      }
+      this.commit(next);
+      if (account.temporary) this.invalidate(account.id);
+    }
+    return this.issue(account, grants[0].id, mfa, SESSION_MS);
+  }
+  private issue(
+    account: Account,
+    grantId: string,
+    mfa: boolean,
+    duration: number,
+  ): Login {
+    const now = this.clock();
+    for (const [key, s] of this.sessions)
+      if (s.expires <= now) this.sessions.delete(key);
     if (this.sessions.size >= 200) return "rate-limit";
     const token = opaque();
-    this.sessions.set(hashToken(token), { accountId: account.id, grantId: account.grants[0].id, csrf: opaque(), expires: this.clock() + SESSION_MS });
-    return { token, session: this.read(token)! };
+    this.sessions.set(digest(token), {
+      accountId: account.id,
+      grantId,
+      csrf: opaque(),
+      expires: now + duration,
+      verifiedAt: now,
+      mfa,
+    });
+    const session = this.read(token);
+    return session ? { token, session } : null;
   }
-  private find(token: string | undefined): { key: string; session: Session; account: Account } | null {
+  private find(token: string | undefined) {
     if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-    const key = hashToken(token);
-    const session = this.sessions.get(key);
+    const key = digest(token),
+      session = this.sessions.get(key);
     if (!session) return null;
-    if (session.expires <= this.clock()) { this.sessions.delete(key); return null; }
-    const account = this.accounts.find(x => x.id === session.accountId);
-    return account ? { key, session, account } : null;
+    const account = this.state.accounts.find((a) => a.id === session.accountId);
+    const grants = account ? current(account, this.clock()) : [];
+    const active = grants.find((g) => g.id === session.grantId);
+    if (
+      !account ||
+      !active ||
+      account.temporary ||
+      session.expires <= this.clock() ||
+      (!session.mfa && grants.some((g) => privileged(g.role)))
+    ) {
+      this.sessions.delete(key);
+      return null;
+    }
+    return { key, session, account, active, grants };
   }
   read(token: string | undefined): PublicSession | null {
     const auth = this.find(token);
     if (!auth) return null;
-    const active = selectGrant(auth.account, auth.session.grantId);
-    return active ? { name: auth.account.name, identifier: auth.account.identifier, active, grants: auth.account.grants, csrf: auth.session.csrf } : null;
+    return {
+      name: auth.account.name,
+      identifier: auth.account.identifier,
+      active: auth.active,
+      grants: auth.grants,
+      csrf: auth.session.csrf,
+    };
   }
-  switch(token: string | undefined, csrf: string, grantId: string): PublicSession | null {
+  switch(token: string | undefined, csrf: string, grantId: string) {
     const auth = this.find(token);
-    if (!auth || csrf !== auth.session.csrf || !selectGrant(auth.account, grantId)) return null;
+    if (
+      !auth ||
+      auth.session.csrf !== csrf ||
+      !auth.grants.some((g) => g.id === grantId)
+    )
+      return null;
     auth.session.grantId = grantId;
     auth.session.csrf = opaque();
     return this.read(token);
   }
-  logout(token: string | undefined, csrf: string): boolean {
+  logout(token: string | undefined, csrf: string) {
     const auth = this.find(token);
-    if (!auth || csrf !== auth.session.csrf) return false;
-    return this.sessions.delete(auth.key);
+    return (
+      !!auth && auth.session.csrf === csrf && this.sessions.delete(auth.key)
+    );
+  }
+  requestRecovery(identifier: unknown) {
+    if (this.provider || this.limited("recovery", 6)) return;
+    const account = this.state.accounts.find(
+      (a) => a.identifier === normalizeIdentifier(identifier),
+    );
+    const now = this.clock();
+    if (!account || !current(account, now).length) return;
+    const value = opaque();
+    this.persist(this.state, [
+      { identifier: account.identifier, kind: "recovery", value },
+    ]);
+    this.resets.set(account.id, {
+      hash: digest(value),
+      expires: now + 15 * MINUTE,
+    });
+  }
+  recover(
+    identifier: unknown,
+    token: unknown,
+    password: unknown,
+    code?: unknown,
+  ) {
+    if (
+      this.provider ||
+      this.limited("complete") ||
+      !strong(password) ||
+      typeof token !== "string"
+    )
+      return false;
+    const next = structuredClone(this.state);
+    const account = next.accounts.find(
+      (a) => a.identifier === normalizeIdentifier(identifier),
+    );
+    const now = this.clock();
+    if (!account || !current(account, now).length) return false;
+    const reset = this.resets.get(account.id);
+    if (
+      !reset ||
+      reset.expires <= now ||
+      !timingSafeEqual(Buffer.from(reset.hash), Buffer.from(digest(token)))
+    )
+      return false;
+    if (current(account, now).some((g) => privileged(g.role))) {
+      const step = validStep(account, code, now);
+      if (step === null) return false;
+      account.lastStep = step;
+    }
+    Object.assign(account, credentials(password), {
+      temporary: false,
+      revision: (account.revision ?? 0) + 1,
+    });
+    next.audit.push({
+      at: now,
+      actor: account.identifier,
+      subject: account.identifier,
+      action: "recovery",
+      reason: "Single-use recovery completed",
+    });
+    this.commit(next);
+    this.invalidate(account.id);
+    return true;
+  }
+  directory(token: string | undefined): Directory | null {
+    const auth = this.find(token);
+    if (
+      this.provider ||
+      !auth ||
+      !auth.session.mfa ||
+      !privileged(auth.active.role)
+    )
+      return null;
+    const now = this.clock();
+    const accounts = this.state.accounts
+      .filter((a) => manages(auth.active, a, now))
+      .map((a) => {
+        const editable = a.id !== auth.account.id && !a.disabled;
+        return {
+          identifier: a.identifier,
+          name: a.name,
+          disabled: !!a.disabled,
+          revision: a.revision ?? 0,
+          roles: current(a, now),
+          options: editable ? allowedRoles(auth.active, a, now) : [],
+          editable,
+        };
+      });
+    const audit = this.state.audit
+      .filter(
+        (e) =>
+          auth.active.role === "admin" ||
+          (e.department === auth.active.department?.id &&
+            e.role !== "admin" &&
+            e.role !== "hod"),
+      )
+      .slice(-20)
+      .reverse();
+    return { accounts, audit };
+  }
+  manage(
+    token: string | undefined,
+    csrf: string,
+    input: Record<string, unknown>,
+  ) {
+    const auth = this.find(token);
+    if (
+      this.provider ||
+      !auth ||
+      auth.session.csrf !== csrf ||
+      !auth.session.mfa ||
+      !privileged(auth.active.role)
+    )
+      return false;
+    const identifier = normalizeIdentifier(input.identifier);
+    const { action, reason } = input;
+    if (
+      !identifier ||
+      identifier === auth.account.identifier ||
+      typeof reason !== "string" ||
+      reason.trim().length < 3 ||
+      reason.length > 200 ||
+      typeof action !== "string"
+    )
+      return false;
+    if (auth.active.role === "hod" && auth.active.department?.id !== CSE.id)
+      return false;
+    const now = this.clock(),
+      next = structuredClone(this.state),
+      messages: Delivery[] = [];
+    let target = next.accounts.find((a) => a.identifier === identifier);
+    let role: Role | undefined;
+    const actor = auth.account.identifier;
+    if (action === "provision") {
+      if (
+        target ||
+        next.accounts.length >= 100 ||
+        typeof input.name !== "string" ||
+        !input.name.trim() ||
+        input.name.length > 80 ||
+        (input.role !== "student" && input.role !== "faculty")
+      )
+        return false;
+      role = input.role;
+      const value = opaque();
+      target = {
+        id: randomUUID(),
+        identifier,
+        name: input.name.trim(),
+        temporary: true,
+        ...credentials(value),
+        grants: [{ id: randomUUID(), role, department: CSE }],
+      };
+      next.accounts.push(target);
+      messages.push({ identifier, kind: "temporary", value });
+    } else {
+      if (
+        !target ||
+        target.disabled ||
+        input.revision !== (target.revision ?? 0) ||
+        !manages(auth.active, target, now)
+      )
+        return false;
+      if (action === "deactivate") target.disabled = true;
+      else if (action === "reset") {
+        const value = opaque();
+        Object.assign(target, credentials(value), { temporary: true });
+        messages.push({ identifier, kind: "temporary", value });
+      } else if (action === "grant") {
+        role = allowedRoles(auth.active, target, now).find(
+          (r) => r === input.role,
+        );
+        if (
+          !role ||
+          (role !== "admin" &&
+            !current(target, now).some((g) => g.department?.id === CSE.id)) ||
+          typeof input.expires !== "number" ||
+          !Number.isSafeInteger(input.expires) ||
+          input.expires <= now ||
+          input.expires > 8640000000000000 ||
+          typeof input.scope !== "string" ||
+          !input.scope.trim() ||
+          input.scope.length > 100
+        )
+          return false;
+        if (
+          privileged(role) &&
+          !current(target, now).some((g) => privileged(g.role))
+        ) {
+          target.totp = new Secret({ size: 20 }).base32;
+          delete target.lastStep;
+          messages.push({ identifier, kind: "enrollment", value: target.totp });
+        }
+        target.grants.push({
+          id: randomUUID(),
+          role,
+          scope: input.scope.trim(),
+          expires: input.expires,
+          department: role === "admin" ? null : CSE,
+        });
+      } else if (action === "revoke") {
+        const grant = current(target, now).find((g) => g.id === input.grantId);
+        if (
+          !grant ||
+          (privileged(grant.role) && auth.active.role !== "admin") ||
+          ["student", "faculty"].includes(grant.role) ||
+          current(target, now).length <= 1
+        )
+          return false;
+        role = grant.role;
+        grant.revoked = now;
+      } else return false;
+    }
+    if (
+      (role && privileged(role)) ||
+      current(
+        this.state.accounts.find((a) => a.id === target.id) ?? target,
+        now,
+      ).some((g) => privileged(g.role))
+    ) {
+      if (now - auth.session.verifiedAt >= 5 * MINUTE) return false;
+    }
+    target.revision = (target.revision ?? 0) + 1;
+    next.audit.push({
+      at: now,
+      actor,
+      action,
+      subject: identifier,
+      reason: reason.trim(),
+      role,
+      department: auth.active.department?.id,
+    });
+    this.commit(next, messages);
+    this.invalidate(target.id);
+    return true;
   }
 }

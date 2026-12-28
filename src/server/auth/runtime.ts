@@ -1,12 +1,16 @@
+import { fromSandbox } from "./supabase";
 import "server-only";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { parseAccounts, syntheticEnabled, validOrigin } from "./domain";
+import { randomUUID } from "node:crypto";
 import { SyntheticStore } from "./store";
 export const COOKIE = "siet_dev_session";
-const shared = globalThis as typeof globalThis & { sietSyntheticStore?: SyntheticStore };
+const shared = globalThis as typeof globalThis & {
+  sietSyntheticStore?: SyntheticStore;
+};
 export function configuredOrigin() {
   const origin = process.env.SIET_DEV_ORIGIN;
   return syntheticEnabled(process.env) && validOrigin(origin) ? origin : null;
@@ -14,29 +18,107 @@ export function configuredOrigin() {
 export function getStore(): SyntheticStore | null {
   if (!configuredOrigin()) return null;
   try {
-    shared.sietSyntheticStore ??= new SyntheticStore(parseAccounts(JSON.parse(readFileSync(resolve("data/private/synthetic-accounts.json"), "utf8"))));
+    const mode = process.env.SIET_IDENTITY_MODE ?? "local";
+    if (!["local", "supabase-sandbox"].includes(mode)) return null;
+    if (
+      shared.sietSyntheticStore &&
+      shared.sietSyntheticStore.external !== (mode === "supabase-sandbox")
+    )
+      return null;
+    if (!shared.sietSyntheticStore) {
+      const provider =
+        mode === "supabase-sandbox"
+          ? fromSandbox(
+              process.env.SIET_SUPABASE_URL,
+              process.env.SIET_SUPABASE_PUBLISHABLE_KEY,
+              JSON.parse(
+                readFileSync(
+                  resolve("data/private/sandbox-bindings.json"),
+                  "utf8",
+                ),
+              ),
+            )
+          : undefined;
+      const file = resolve("data/private/identity-v2.json");
+      const state = JSON.parse(readFileSync(file, "utf8"));
+      if (!Array.isArray(state.audit)) return null;
+      shared.sietSyntheticStore = new SyntheticStore(
+        parseAccounts(state.accounts),
+        Date.now,
+        (next, messages) => {
+          const dir = resolve("data/private/outbox");
+          if (messages.length) mkdirSync(dir, { recursive: true, mode: 0o700 });
+          for (const msg of messages) {
+            const path = resolve(
+              dir,
+              Date.now() + "-" + randomUUID() + ".json",
+            );
+            writeFileSync(path, JSON.stringify(msg), {
+              flag: "wx",
+              mode: 0o600,
+            });
+          }
+          const temp = file + "." + randomUUID();
+          writeFileSync(temp, JSON.stringify(next), {
+            flag: "wx",
+            mode: 0o600,
+          });
+          renameSync(temp, file);
+        },
+        state.audit,
+        provider,
+      );
+    }
     return shared.sietSyntheticStore;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
-export async function sessionToken() { return (await cookies()).get(COOKIE)?.value; }
-export async function getSession() { return getStore()?.read(await sessionToken()) ?? null; }
+export async function sessionToken() {
+  return (await cookies()).get(COOKIE)?.value;
+}
+export async function getSession() {
+  return getStore()?.read(await sessionToken()) ?? null;
+}
 export function json(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
-export function checkOrigin(request: Request) { return !!configuredOrigin() && request.headers.get("origin") === configuredOrigin(); }
-export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
-  if (!request.headers.get("content-type")?.startsWith("application/json") || !request.body) return null;
+export function checkOrigin(request: Request) {
+  return (
+    !!configuredOrigin() && request.headers.get("origin") === configuredOrigin()
+  );
+}
+export async function readBody(
+  request: Request,
+): Promise<Record<string, unknown> | null> {
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+      "application/json" ||
+    !request.body
+  )
+    return null;
   try {
     const reader = request.body.getReader();
-    let total = 0; const chunks: Uint8Array[] = [];
+    let total = 0;
+    const chunks: Uint8Array[] = [];
     for (;;) {
       const result = await reader.read();
       if (result.done) break;
       total += result.value.length;
-      if (total > 4096) { await reader.cancel(); return null; }
+      if (total > 4096) {
+        await reader.cancel();
+        return null;
+      }
       chunks.push(result.value);
     }
     const body: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    return body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : null;
-  } catch { return null; }
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
 }

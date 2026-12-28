@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.1",
+  "version": "2.0.0-dev.2",
   "private": true,
   "description": "SIET Department Management System — P1 technical foundation",
   "engines": {
@@ -17,11 +17,14 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "setup:synthetic": "node scripts/setup-synthetic.mjs",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:identity": "node scripts/test-identity.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "lucide-react": "^0.468.0",
     "next": "16.5.3",
+    "otpauth": "9.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1"
