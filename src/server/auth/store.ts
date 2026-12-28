@@ -1,3 +1,13 @@
+import {
+  empty,
+  kindOf,
+  project,
+  reviewRows,
+  mutate,
+  requireThat,
+  type Register,
+} from "../records/register";
+import { access, type Fields, type Kind } from "@/shared/records";
 import type { Provider } from "./supabase";
 import {
   createHash,
@@ -84,8 +94,9 @@ export class SyntheticStore {
     private persist: (next: State, messages: Delivery[]) => void = () => {},
     audit: Audit[] = [],
     private provider?: Provider,
+    register?: Register,
   ) {
-    this.state = { accounts: structuredClone(accounts), audit };
+    this.state = { accounts: structuredClone(accounts), audit, register };
   }
   get external() {
     return !!this.provider;
@@ -229,6 +240,77 @@ export class SyntheticStore {
       grants: auth.grants,
       csrf: auth.session.csrf,
     };
+  }
+  private previews = new Map<
+    string,
+    { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
+  >();
+  records(token: string | undefined) {
+    const actor = this.find(token);
+    if (!actor || this.provider || !access(actor.active)) return null;
+    return project(this.state.register ?? empty(), actor);
+  }
+  preview(token: string | undefined, csrf: string, kind: Kind, raw: unknown) {
+    const actor = this.find(token);
+    requireThat(
+      !this.provider &&
+        actor &&
+        actor.session.csrf === csrf &&
+        access(actor.active) === "review",
+    );
+    const report = reviewRows(this.state.register ?? empty(), kind, raw);
+    const now = this.clock();
+    for (const [ticket, preview] of this.previews)
+      if (preview.key === actor.key || preview.expires <= now)
+        this.previews.delete(ticket);
+    if (!report.errors.length) {
+      requireThat(this.previews.size < 20, "Too many previews. Retry later.");
+      report.ticket = opaque();
+      this.previews.set(report.ticket, {
+        key: actor.key,
+        csrf,
+        kind,
+        expires: now + 10 * MINUTE,
+        rows: structuredClone(report.rows),
+      });
+    }
+    return report;
+  }
+  changeRecords(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(
+      !this.provider &&
+        actor &&
+        actor.session.csrf === csrf &&
+        access(actor.active),
+    );
+    const next = structuredClone(this.state),
+      now = this.clock();
+    next.register ??= empty();
+    const ticket = typeof body.ticket === "string" ? body.ticket : "";
+    const preview = this.previews.get(ticket);
+    if (body.action === "import") {
+      requireThat(
+        preview &&
+          preview.key === actor.key &&
+          preview.csrf === csrf &&
+          preview.kind === kindOf(body.kind) &&
+          preview.expires > now,
+        "Preview this file again before importing.",
+      );
+    }
+    mutate(next.register, next.accounts, actor, body, now, preview?.rows);
+    const disabled = next.accounts.filter(
+      (a, i) => a.disabled && !this.state.accounts[i].disabled,
+    );
+    this.commit(next);
+    if (ticket && body.action === "import") this.previews.delete(ticket);
+    for (const a of disabled) this.invalidate(a.id);
+    return this.records(token);
   }
   switch(token: string | undefined, csrf: string, grantId: string) {
     const auth = this.find(token);

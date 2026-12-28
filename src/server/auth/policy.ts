@@ -1,3 +1,4 @@
+import type { Register } from "../records/register";
 import { type Account, type Grant, type Role } from "./domain";
 
 export function current(account: Account, now: number) {
@@ -65,7 +66,11 @@ export type Directory = {
   }[];
   audit: Audit[];
 };
-export type State = { accounts: Account[]; audit: Audit[] };
+export type State = {
+  accounts: Account[];
+  audit: Audit[];
+  register?: Register;
+};
 export type Delivery = {
   identifier: string;
   kind: "temporary" | "recovery" | "enrollment";

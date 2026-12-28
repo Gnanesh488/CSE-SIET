@@ -67,6 +67,7 @@ export function getStore(): SyntheticStore | null {
         },
         state.audit,
         provider,
+        state.register,
       );
     }
     return shared.sietSyntheticStore;
@@ -93,6 +94,7 @@ export function checkOrigin(request: Request) {
 }
 export async function readBody(
   request: Request,
+  limit = 4096,
 ): Promise<Record<string, unknown> | null> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -108,7 +110,7 @@ export async function readBody(
       const result = await reader.read();
       if (result.done) break;
       total += result.value.length;
-      if (total > 4096) {
+      if (total > limit) {
         await reader.cancel();
         return null;
       }

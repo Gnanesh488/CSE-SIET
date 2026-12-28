@@ -33,6 +33,7 @@ const accounts = roles.map((role) => {
     {
       id: randomUUID(),
       role,
+      scope: role === "office" ? "records:prepare" : undefined,
       department: role === "admin" ? null : department,
     },
   ];

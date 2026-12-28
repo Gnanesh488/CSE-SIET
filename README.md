@@ -2,9 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.2 · P1.2 identity and access preview**
+**2.0.0-dev.3 · P1.3 student and faculty records**
 
-Use local synthetic accounts to test MFA, password recovery, account creation and time-limited roles. An optional Supabase sandbox adapter supports linked test identities. Production access remains disabled.
+Use local synthetic accounts to test CSE student and faculty profiles, Excel and CSV import, scoped record changes, independent approval, history and rollback. An optional Supabase sandbox adapter supports linked test identities. Production access remains disabled.
 
 ## Run the local preview
 
@@ -14,7 +14,7 @@ npm run setup:synthetic
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. Use only generated synthetic credentials. See [local setup and implementation status](docs/implementation/p1-identity.md). Run `npm run check` for lint, types, unit/database tests and production build.
+Open http://127.0.0.1:3000. Use only generated synthetic credentials. Start with the [records walkthrough](docs/implementation/p1-records.md) and [identity setup](docs/implementation/p1-identity.md). Run `npm run check` for lint, types, unit/database tests and production build.
 
 - [Software Requirements Specification](docs/SRS.md)
 - [Requirements register (CSV)](docs/requirements-register.csv)

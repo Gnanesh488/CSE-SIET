@@ -19,6 +19,12 @@ describe("initial identity migration (isolated PGlite)", () => {
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612280003_people_and_imports.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -47,7 +53,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(13);
+    expect(r.rows).toHaveLength(19);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -121,5 +127,30 @@ describe("initial identity migration (isolated PGlite)", () => {
       "INSERT INTO app_private.role_permissions(institution_id,role_id,permission_id,scope_kind) SELECT $1,$2,id,'self' FROM app_private.permissions WHERE code='PERM-006'";
     await db.query(insert, [i1, role]);
     await expect(db.query(insert, [i2, role])).rejects.toThrow(/foreign key/);
+  });
+
+  it("rejects duplicate and cross-institution student masters", async () => {
+    const add =
+      "INSERT INTO app_private.students(institution_id,person_id,admission_type,status) VALUES($1,$2,'lateral_entry','active')";
+    await db.query(add, [i1, p1]);
+    await expect(db.query(add, [i1, p1])).rejects.toThrow(/unique/);
+    await expect(db.query(add, [i2, p1])).rejects.toThrow(/foreign key/);
+  });
+  it("prevents self-review and destructive record history changes", async () => {
+    const a = (
+      await db.query<{ id: string }>(
+        "INSERT INTO app_private.accounts(institution_id,person_id,auth_subject,status,first_login_required) VALUES($1,$2,gen_random_uuid(),'active',false) RETURNING id",
+        [i1, p1],
+      )
+    ).rows[0].id;
+    await expect(
+      db.query(
+        `INSERT INTO app_private.profile_change_requests(institution_id,department_id,person_id,requested_by,reviewed_by,reviewed_at,reason,field_changes,state,base_version) VALUES($1,$2,$3,$4,$4,now(),'Verified','{"semester":4}','approved',1)`,
+        [i1, d1, p1, a],
+      ),
+    ).rejects.toThrow(/check constraint/);
+    await expect(
+      db.exec("DELETE FROM app_private.record_revisions"),
+    ).rejects.toThrow(/append-only/);
   });
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.3 — 2026-12-28
+
+- Added a searchable student and faculty directory, account linking, private profile updates and thumbnail uploads for synthetic users.
+- Added XLSX templates, CSV and workbook validation, session-bound previews, duplicate checks, batch commit and controlled rollback.
+- Added scoped office proposals, independent HOD decisions, semester history and linked account deactivation.
+- Added six private database tables and automated tests. See the [records guide](docs/implementation/p1-records.md).
+
 ## 2.0.0-dev.2 — 2026-12-28
 
 - Added synthetic account creation, first-login replacement, privileged TOTP, recovery, deactivation and session invalidation.

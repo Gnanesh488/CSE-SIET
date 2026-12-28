@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Full navigation clears old authentication context and router cache. */
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { access } from "@/shared/records";
 import { Access } from "./access";
 import {
   GraduationCap,
@@ -74,7 +76,15 @@ export default function Workspace({
       </aside>
       <main className="workspace-main">
         <header className="topbar">
-          <span>Department workspace</span>
+          {!external && access(session.active) ? (
+            <Link className="secondary" prefetch={false} href="/app/records">
+              {access(session.active) === "own"
+                ? "My record"
+                : "Records directory"}
+            </Link>
+          ) : (
+            <span>Department workspace</span>
+          )}
           <button
             className="secondary"
             onClick={() => action("logout")}
