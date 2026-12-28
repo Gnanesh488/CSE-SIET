@@ -1,0 +1,32 @@
+/* eslint-disable @next/next/no-location-assign-relative-destination -- Full navigation clears old authentication context and router cache. */
+"use client";
+import { useState } from "react";
+import { GraduationCap, ShieldCheck, LogOut, LayoutDashboard, UserRound, Building2, CircleCheck, ChevronDown } from "lucide-react";
+import { ROLE_LABELS, type PublicSession } from "@/server/auth/domain";
+export default function Workspace({ initial }: { initial: PublicSession }) {
+  const [session,setSession] = useState(initial);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  async function action(path: "switch-context" | "logout", grantId?: string) {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/v1/auth/"+path, {method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":session.csrf},body:JSON.stringify(grantId ? {grantId} : {})});
+      if (response.status===401) { window.location.assign("/login"); return; }
+      if (!response.ok) { setError("Request could not be completed. Refresh and try again."); return; }
+      if (path==="logout") { window.location.assign("/login"); return; }
+      setSession(await response.json());
+    } catch { setError("Unable to reach the local server."); }
+    finally { setBusy(false); }
+  }
+  return <div className="workspace">
+    <aside className="sidebar"><div className="wordmark"><span className="logo"><GraduationCap size={26}/></span><span>SIET<small>CSE DEPARTMENT</small></span></div><div className="nav-current"><LayoutDashboard size={20}/> Workspace</div><div className="side-bottom"><ShieldCheck size={18}/> Synthetic development</div></aside>
+    <main className="workspace-main"><header className="topbar"><span>Department workspace</span><button className="secondary" onClick={()=>action("logout")} disabled={busy}><LogOut size={17}/> Sign out</button></header>
+    <div className="workspace-body"><p className="eyebrow dark">WORKSPACE / OVERVIEW</p><h1>Welcome, {session.name}</h1><p className="muted">Manage your active role and department context.</p>
+    <div className="preview-banner"><CircleCheck size={23}/><div><strong>Local synthetic session active</strong><p>Only the identity foundation is available in this release. Academic information and production accounts are not connected.</p></div></div>
+    <div className="context-grid"><section className="info-card"><div className="card-icon"><UserRound size={22}/></div><h2>Active role</h2><p className="card-value">{ROLE_LABELS[session.active.role]}</p><p className="muted">Identifier: {session.identifier}</p></section>
+    <section className="info-card"><div className="card-icon"><Building2 size={22}/></div><h2>Access context</h2><p className="card-value">{session.active.department?.code ?? "Institution"}</p><p className="muted">{session.active.department?.name ?? "Synthetic institution-level context"}</p></section>
+    <section className="info-card context-card"><div className="card-icon"><ShieldCheck size={22}/></div><h2>Assigned contexts</h2><p className="muted">{session.grants.length===1?"One assigned role.":"Switch between your assigned roles."}</p><label htmlFor="role-context">Role context</label><div className="select-wrap"><select id="role-context" value={session.active.id} disabled={busy || session.grants.length===1} onChange={e=>action("switch-context",e.target.value)}>{session.grants.map(grant=><option key={grant.id} value={grant.id}>{ROLE_LABELS[grant.role]} · {grant.department?.code ?? "Institution"}</option>)}</select><ChevronDown size={15}/></div></section></div>
+    {error && <p className="error" role="alert">{error}</p>}
+    <section className="info-card release-card"><h2>Current release</h2><p>Authentication, session protection and assigned role switching are implemented in a local synthetic sandbox. Student records, attendance, marks and other academic workflows will be introduced in subsequent increments.</p></section></div></main>
+  </div>;
+}

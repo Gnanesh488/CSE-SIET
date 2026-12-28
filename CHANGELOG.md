@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.1 — 2026-12-28
+
+- Started authorized synthetic-only P1 implementation: locked Next.js, React, TypeScript and Tailwind stack.
+- Added responsive login and role-context workspace, strictly local synthetic sessions, role switching, logout and health route.
+- Added six-table private PostgreSQL foundation migration plus isolated constraint/RLS tests.
+- Added unit/API/browser smoke test source, CI checks and implementation guide. Production provider integration and official academic workflows remain pending.
+
 ## Technical design refinement baseline 1.6 — 2026-12-28
 
 - Specified candidate physical types/keys/constraints for all 227 logical tables, 2,202 baseline columns, 215 supplemental columns and 889 FK edges; 161 controlled technical enum domains and 40 JSON-field contracts.
