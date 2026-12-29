@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.7 — 2026-12-29
+
+- Added scoped attendance registers for published classes, lab batches and substitutes with period-level marks and versioned Excel import.
+- Added encrypted session-bound drafts, reconnect and manual retry, duplicate prevention and explicit conflict review.
+- Added immutable revision history, a 24-hour correction window, student requests, HOD decisions and separate approved credit.
+- Added threshold estimates, missing entries, absence lists, Excel and printable reports, migration 007 and [verification instructions](docs/implementation/p1-attendance.md).
+
 ## 2.0.0-dev.6 — 2026-12-28
 
 - Added coordinator timetable planning, drag-and-drop editing, weekly settings, optional suggestions and Excel import.

@@ -579,3 +579,238 @@ describe("P1.6 weekly planning and publication", () => {
     await expect(spreadsheet(view(student), true)).rejects.toThrow();
   });
 });
+
+import { attendance, record } from "@/server/attendance/service";
+import { forecast, DAY, latest, reports } from "@/shared/attendance";
+import { template, parseMarks, workbook } from "@/server/attendance/excel";
+const periodTime = Date.parse("2026-10-05T10:01:00+05:30");
+function registerFixture() {
+  const f = scheduled();
+  const plan = f.generate();
+  f.run(scheduler, "submit", plan);
+  f.run(hod, "publish");
+  const teacher = actor("faculty", "F2");
+  const view = (who = teacher, at = periodTime) => attendance(f.state, who, at);
+  const sheet = () => view().sheets[0];
+  const op = (marks: Record<string, string> = { S1: "PA" }) => ({
+    action: "submit",
+    base: sheet().base,
+    session: sheet().id,
+    key: crypto.randomUUID(),
+    marks,
+    reason: "Checked list",
+  });
+  const apply = (body: Body, who = teacher, at = periodTime) =>
+    record(f.state, who, body, at);
+  return { ...f, view, sheet, teacher, op, apply, plan };
+}
+describe("P1.7 attendance and reconciliation", () => {
+  it("authorizes linked roles and hides all classmates and contact fields", () => {
+    const { view, sheet } = registerFixture();
+    expect(sheet().periods).toHaveLength(2);
+    expect(sheet().roster.map((x) => x.id)).toEqual(["S1"]);
+    expect(view(actor("faculty", "F4")).sheets).toEqual([]);
+    expect(view(actor("student", "S3")).sheets).toEqual([]);
+    expect(JSON.stringify(view(student))).not.toMatch(/S2|restricted/);
+    for (const role of [
+      "admin",
+      "coordinator",
+      "lab",
+      "office",
+      "mentor",
+    ] as const)
+      expect(() => view(actor(role))).toThrow();
+  });
+  it("rejects future, incomplete, unknown, unauthorized and forged records", () => {
+    const { op, apply, sheet, teacher } = registerFixture();
+    expect(() => apply(op(), teacher, sheet().opens - 1)).toThrow(/started/);
+    for (const marks of [
+      {},
+      { S1: "P" },
+      { S1: "PX" },
+      { S2: "PP" },
+      { S1: "PA", S2: "AA" },
+    ])
+      expect(() => apply(op(marks as Record<string, string>))).toThrow();
+    for (const a of [student, hod, actor("faculty", "F1")])
+      expect(() => apply(op(), a)).toThrow();
+  });
+  it("accepts exactly one copy and preserves server time during retry after locking", () => {
+    const { op, apply, sheet, teacher, view } = registerFixture(),
+      first = op();
+    expect(apply(first)).toBe("applied");
+    expect(apply(first, teacher, periodTime + DAY)).toBe("duplicate");
+    expect(() => apply({ ...first, marks: { S1: "PP" } })).toThrow(
+      /already used/,
+    );
+    expect(() => apply({ ...first, key: crypto.randomUUID() })).toThrow(
+      /Conflict/,
+    );
+    expect(sheet().history).toHaveLength(1);
+    expect(reports(view(student)).summary[0]).toMatchObject({
+      total: 2,
+      present: 1,
+      percent: "50.00%",
+      status: "Shortage",
+    });
+    expect(reports(view(student)).absences).toHaveLength(1);
+  });
+  it("anchors edits to first submission and routes locked changes through independent review", () => {
+    const { op, apply, sheet, teacher, view } = registerFixture();
+    apply(op());
+    apply(op({ S1: "AA" }), teacher, periodTime + DAY - 1);
+    const deadline = periodTime + DAY;
+    expect(sheet().due).toBe(deadline);
+    expect(() => apply(op(), teacher, deadline)).toThrow(/Locked/);
+    apply({ ...op(), action: "request" }, teacher, deadline);
+    const decision = {
+      ...op(),
+      ticket: view(hod).tickets[0].id,
+      action: "approve",
+    };
+    expect(() => apply(decision, actor("hod", "F2"), deadline)).toThrow(
+      /independent/,
+    );
+    apply(decision, hod, deadline);
+    expect(latest(sheet())).toEqual({ S1: "PA" });
+    expect(sheet().history).toHaveLength(3);
+    expect(
+      view(student)
+        .sheets.find((s) => s.id === sheet().id)!
+        .history.at(-1)?.reason,
+    ).toBe("");
+  });
+  it("restricts discrepancy claims to one's own marks and preserves rejected records", () => {
+    const { op, apply, sheet, view } = registerFixture();
+    apply(op());
+    expect(() =>
+      apply({ ...op({ S2: "AA" }), action: "request" }, student),
+    ).toThrow();
+    apply({ ...op({ S1: "PP" }), action: "request" }, student);
+    expect(view().tickets).toHaveLength(0);
+    apply({ ...op(), action: "reject", ticket: view(hod).tickets[0].id }, hod);
+    expect(view(student).tickets[0].status).toBe("Rejected");
+    expect(latest(sheet())).toEqual({ S1: "PA" });
+  });
+  it("blocks stale timetable and roster changes, and protects conducted periods", () => {
+    const { op, apply, run, plan, state, sheet } = registerFixture();
+    const old = op();
+    run(scheduler, "submit", plan);
+    run(hod, "publish");
+    expect(() => apply(old)).toThrow(/Conflict/);
+    const second = op();
+    state.register!.people.find((p) => p.id === "S1")!.data.status = "inactive";
+    expect(() => apply(second)).toThrow();
+    state.register!.people.find((p) => p.id === "S1")!.data.status = "active";
+    apply(op());
+    run(scheduler, "submit", {
+      ...plan,
+      rows: plan.rows.filter((x) => x.duty !== sheet().duty),
+    });
+    expect(() =>
+      run(hod, "publish", undefined, { acceptShortfall: true }),
+    ).toThrow(/conducted/);
+  });
+  it("requires approval for missed submissions and excludes unrecorded lessons", () => {
+    const { op, apply, sheet, teacher, view } = registerFixture();
+    expect(reports(view()).summary[0].status).toBe("No classes");
+    const due = sheet().due;
+    expect(() => apply(op(), teacher, due)).toThrow(/Locked/);
+    apply({ ...op(), action: "request" }, teacher, due);
+    expect(sheet().history).toHaveLength(0);
+    apply(
+      { ...op(), action: "approve", ticket: view(hod).tickets[0].id },
+      hod,
+      due,
+    );
+    expect(sheet().history).toHaveLength(1);
+  });
+  it("validates versioned Excel templates and exports actuals", async () => {
+    const { op, apply, sheet, view } = registerFixture();
+    apply(op());
+    const bytes = Buffer.from(await template(sheet()));
+    expect(await parseMarks(sheet(), bytes)).toEqual({ S1: "PA" });
+    apply(op({ S1: "PP" }));
+    await expect(parseMarks(sheet(), bytes)).rejects.toThrow(/latest template/);
+    expect(
+      (
+        await workbook(view(student), {
+          from: "",
+          to: "",
+          offer: "",
+          student: "",
+        })
+      ).byteLength,
+    ).toBeGreaterThan(500);
+  });
+  it("keeps scheme-approved credit separate and requires HOD review", () => {
+    const { op, apply, state, sheet, view } = registerFixture();
+    const scheme = state.academics!.entries.find((e) => e.id === "scheme")!;
+    scheme.data = {
+      ...scheme.data,
+      adjustment: "Separately approved adjustment",
+    };
+    apply(op());
+    const credit = () => ({
+      ...op({ S1: "PP" }),
+      action: "request",
+      adjustment: true,
+      reason: "OD decision reference A1",
+    });
+    expect(() => apply({ ...credit(), marks: { S1: "AA" } })).toThrow(
+      /presence/,
+    );
+    expect(() => apply(credit(), student)).toThrow();
+    apply(credit());
+    expect(reports(view(student)).summary[0].credited).toBe(1);
+    apply({ ...op(), action: "approve", ticket: view(hod).tickets[0].id }, hod);
+    expect(latest(sheet())).toEqual({ S1: "PA" });
+    expect(reports(view(student)).summary[0]).toMatchObject({
+      actual: "50.00%",
+      percent: "100.00%",
+      credited: 2,
+      present: 1,
+    });
+    expect(reports(view(student)).absences).toHaveLength(1);
+  });
+  it("rejects adjustments under actual-only rules and late offline writes after approval", () => {
+    const { op, apply, teacher, sheet, view } = registerFixture();
+    const due = sheet().due;
+    apply({ ...op(), action: "request" }, teacher, due);
+    apply(
+      { ...op(), action: "approve", ticket: view(hod).tickets[0].id },
+      hod,
+      due,
+    );
+    expect(() =>
+      apply(
+        { ...op({ S1: "PP" }), action: "request", adjustment: true },
+        teacher,
+        due + 1,
+      ),
+    ).toThrow();
+    expect(() => apply(op({ S1: "PP" }), teacher, due + 1)).toThrow(/Locked/);
+  });
+  it("calculates strict, inclusive, unreachable, and empty cases without rounded comparisons", () => {
+    const rule = {
+      comparison: "At least",
+      threshold: "80",
+      adjustment: "Actual only",
+    };
+    expect(forecast(rule, 0, 0, 0)).toMatchObject({
+      percent: "—",
+      status: "No classes",
+      allowable: null,
+    });
+    expect(forecast(rule, 4, 5, 5)).toMatchObject({ allowable: 1, needed: 0 });
+    expect(
+      forecast({ ...rule, comparison: "Strictly above" }, 4, 5, 5),
+    ).toMatchObject({ allowable: 0, needed: 1, status: "Shortage" });
+    expect(forecast({ ...rule, threshold: "100" }, 4, 5, 7).needed).toBeNull();
+    expect(forecast(rule, 2, 4, 2)).toMatchObject({
+      needed: 6,
+      allowable: null,
+    });
+    expect(() => forecast(rule, 5, 4, 2)).toThrow();
+  });
+});

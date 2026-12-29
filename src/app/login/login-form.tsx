@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Clear router cache on authentication. */
 "use client";
+import { clearAttendance } from "../app/attendance/vault";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 // Avoid accepting input before the submit and identifier handlers are attached.
@@ -56,6 +57,7 @@ export default function LoginForm({
         return;
       }
       if (mode === "login") {
+        await clearAttendance();
         window.location.assign("/app");
         return;
       }

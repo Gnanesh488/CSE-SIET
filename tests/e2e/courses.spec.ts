@@ -53,7 +53,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     evenStart: day(23),
     evenEnd: day(130),
     end: day(150),
-    week: "Mon,Tue,Wed,Thu,Fri",
+    week: "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
     holidays: "",
     extra: "",
   };
@@ -188,7 +188,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     faculty.getByRole("cell", { name: "5", exact: true }),
   ).toBeVisible();
   const scheduler = await browser.newPage();
-  await login(scheduler, "SCHEDULER");
+  const schedule = await login(scheduler, "SCHEDULER");
   await scheduler.goto("/app");
   await scheduler.getByRole("link", { name: "Timetable", exact: true }).click();
   await click(scheduler, "Planning");
@@ -248,6 +248,122 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   const live = await (await faculty.request.get("/api/v1/timetable")).json();
   expect(live.versions).toEqual([]);
   expect(live.lessons).toHaveLength(4);
+  // Publish one period that has started on any test day, including Monday.
+  const prior = await (await scheduler.request.get("/api/v1/timetable")).json();
+  const todaySlot = {
+    ...prior.plan.rows.find(
+      (r: { start: string; end: string }) =>
+        Number(r.end.slice(0, 2)) - Number(r.start.slice(0, 2)) === 1,
+    ),
+    date: prior.today,
+    start: "00:00",
+    end: "01:00",
+  };
+  const proposal = await schedule("timetable", {
+    action: "submit",
+    week: prior.week,
+    revision: prior.revision,
+    plan: {
+      ...prior.plan,
+      rows: [todaySlot],
+      periods: "Mon,Tue,Wed,Thu,Fri,Sat,Sun 00:00-01:00",
+    },
+    note: "Offline test",
+  });
+  await review("timetable", {
+    action: "publish",
+    week: prior.week,
+    revision: proposal.revision,
+    reason: "Test the register",
+    acceptShortfall: true,
+  });
+  await faculty.goto("/app");
+  await faculty.getByRole("link", { name: "Attendance", exact: true }).click();
+  await expect(faculty.getByText("Mark all present")).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(
+    faculty.getByRole("button", { name: "Refresh and sync" }),
+  ).toBeEnabled();
+  await faculty.context().setOffline(true);
+  await click(faculty, "Mark all present");
+  await click(faculty, "Queue for sync");
+  await expect(faculty.getByText("Waiting to sync")).toBeVisible();
+  expect(
+    (await (await student.request.get("/api/v1/attendance")).json()).sheets[0]
+      .history,
+  ).toHaveLength(0);
+  const sealed = await faculty.evaluate(
+    async () =>
+      new Promise<boolean>((resolve, reject) => {
+        const db = indexedDB.open("siet-attendance-v1");
+        db.onerror = () => reject(db.error);
+        db.onsuccess = () => {
+          const query = db.result
+            .transaction("queue")
+            .objectStore("queue")
+            .getAll();
+          query.onsuccess = () => {
+            const r = query.result[0];
+            resolve(
+              query.result.length === 1 &&
+                r.cipher instanceof ArrayBuffer &&
+                r.cipher.byteLength > 32 &&
+                Object.keys(r).sort().join(",") === "cipher,expires,id,iv",
+            );
+            db.result.close();
+          };
+        };
+      }),
+  );
+  expect(sealed).toBe(true);
+  // Lose only the acknowledgement. A manual retry must reuse the operation key.
+  let lost = false;
+  await faculty.route("**/api/v1/attendance", async (route) => {
+    if (!lost && route.request().method() === "POST") {
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      lost = true;
+      return route.abort("failed");
+    }
+    return route.continue();
+  });
+  await faculty.context().setOffline(false);
+  await expect(faculty.getByText(/Sync unavailable/)).toBeVisible({
+    timeout: 20000,
+  });
+  await click(faculty, "Refresh and sync");
+
+  await expect(faculty.getByText("Recorded present")).toBeVisible({
+    timeout: 20000,
+  });
+  await expect(faculty.getByText("Waiting to sync")).toHaveCount(0);
+  await expect(faculty.getByText("Revision history · 1")).toBeVisible();
+  await student.goto("/app/attendance");
+  await expect(student.getByText("100.00%")).toBeVisible();
+  expect(
+    await student.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await click(student, "Register");
+  await click(student, / absent$/);
+  await student.getByLabel("Reason for change").fill("Absent in practice");
+  await click(student, "Request HOD review");
+  await expect(student.getByText("Request updated.")).toBeVisible();
+  await hod.goto("/app/attendance");
+  await click(hod, "Requests");
+  await hod.getByLabel("Decision reason").fill("Checked the register");
+  await click(hod, "Approve correction");
+  await expect(hod.getByText("Request updated.")).toBeVisible();
+  await student.reload();
+  await expect(student.getByText("0.00%", { exact: true })).toBeVisible();
+  expect(
+    (await student.request.get("/api/v1/attendance?xlsx=1")).status(),
+  ).toBe(200);
+  expect((await scheduler.request.get("/api/v1/attendance")).status()).toBe(
+    403,
+  );
   await scheduler.close();
   for (const p of [hod, coord, student, faculty]) await p.close();
 });

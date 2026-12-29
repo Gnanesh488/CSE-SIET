@@ -1,3 +1,4 @@
+import { protectConducted } from "../attendance/service";
 import { randomUUID } from "node:crypto";
 import {
   addDays,
@@ -238,6 +239,7 @@ export function changeSchedule(
         "Teaching duties changed. Return the week for revision.",
       );
       snapshot = result.lessons;
+      protectConducted(next, week, last.plan, snapshot);
       notifyWeek(
         next,
         week,

@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
+import { attendanceAccess } from "@/shared/attendance";
+import { clearAttendance } from "./attendance/vault";
 import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
 import { access } from "@/shared/records";
@@ -49,6 +51,7 @@ export default function Workspace({
         setError("Request could not be completed. Refresh and try again.");
         return;
       }
+      await clearAttendance();
       if (path === "logout") {
         window.location.assign("/login");
         return;
@@ -123,6 +126,16 @@ export default function Workspace({
               href="/app/courses"
             >
               Subjects and teaching
+            </Link>
+          )}
+          {!external && attendanceAccess(session.active) && (
+            <Link
+              className="secondary"
+              style={{ width: "fit-content", marginTop: 12 }}
+              prefetch={false}
+              href="/app/attendance"
+            >
+              Attendance
             </Link>
           )}
           {!external && timetableAccess(session.active) && (

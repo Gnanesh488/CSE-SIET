@@ -2,7 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.6 · P1.6 timetable and scheduling**
+**2.0.0-dev.7 · P1.7 attendance and offline synchronization**
+
+The [attendance guide](docs/implementation/p1-attendance.md) covers period marking, encrypted offline drafts, automatic and manual retries, independent corrections, separate approved credits and attendance reports.
 
 The [timetable guide](docs/implementation/p1-timetable.md) explains weekly planning, conflict checks, Excel import, optional suggestions, HOD publication and personal schedules.
 

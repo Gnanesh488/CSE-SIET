@@ -71,6 +71,7 @@ export type State = {
   audit: Audit[];
   register?: Register;
   calendar?: import("@/shared/timetable").Calendar;
+  attendance?: import("../attendance/service").Ledger;
   courses?: import("@/shared/courses").CourseState;
   academics?: import("@/shared/academics").Catalogue;
 };

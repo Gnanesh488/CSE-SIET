@@ -1,0 +1,83 @@
+.att fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.att select,
+.att input,
+.att label {
+  min-width: 0;
+  max-width: 100%;
+}
+.att label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.att header a {
+  color: white;
+}
+.att .rec-card {
+  margin-block: 18px;
+}
+.att .rec-scroll,
+.att .rec-actions {
+  margin-block: 16px;
+}
+.att .rec-scroll table {
+  border-collapse: collapse;
+}
+.att-pair {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.att-pair button {
+  min-height: 40px;
+  border: 1px solid #aabcc9;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.att-pair [aria-pressed="true"] {
+  background: #126454;
+  color: white;
+  font-weight: 700;
+}
+.att-pair [aria-pressed="true"]:last-child {
+  background: #9f342d;
+}
+.att button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+.att [role="alert"] {
+  color: #8b2f12;
+}
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  .att .no-print,
+  .att button,
+  .att header a {
+    display: none;
+  }
+  .att .rec-scroll {
+    overflow: visible;
+    max-height: none;
+  }
+  .att .rec-body,
+  .att .rec-card {
+    padding: 0;
+    border: none;
+  }
+  .att th,
+  .att td {
+    white-space: normal;
+    font-size: 9pt;
+    padding: 3px;
+    position: static;
+  }
+  .att tr {
+    break-inside: avoid;
+  }
+}
