@@ -431,6 +431,55 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect((await scheduler.request.get("/api/v1/assessments")).status()).toBe(
     403,
   );
+  // Reconcile dashboard totals against the submitted registers and mentor policy.
+  const overview = async (p: Page) => {
+    const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();
+    const r = await p.request.get("/api/v1/overview", {
+      headers: { "x-csrf-token": csrf },
+    });
+    expect(r.status()).toBe(200);
+    return r.json();
+  };
+  const personal = await overview(student);
+  expect(personal.progress).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ attendance: "0.00%" }),
+      expect.objectContaining({ marks: "33.00/50" }),
+    ]),
+  );
+  const team = await overview(hod);
+  const member = team.students[0];
+  expect(team.mentors).toHaveLength(1);
+  const assigned = await review("overview", {
+    action: "mentor",
+    students: [member],
+    grant: team.mentors[0].id,
+    reason: "Verify assigned mentor",
+  });
+  await faculty.goto("/app");
+  await faculty
+    .getByLabel("Role context")
+    .selectOption({ label: "Mentor · CSE" });
+  await expect(faculty.locator(".card-value").first()).toHaveText("Mentor");
+  await expect(faculty.getByText("33.00/50 provisional")).toBeVisible();
+  expect((await faculty.request.get("/api/v1/assessments")).status()).toBe(403);
+  expect((await faculty.request.get("/api/v1/attendance")).status()).toBe(403);
+  await review("overview", {
+    action: "mentor",
+    students: [assigned.students[0]],
+    grant: null,
+    reason: "Handover completed",
+  });
+  expect((await overview(faculty)).progress).toEqual([]);
+  await student.goto("/app");
+  await expect(
+    student.getByRole("heading", { name: "Academic progress" }),
+  ).toBeVisible();
+  expect(
+    await student.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await scheduler.close();
   for (const p of [hod, coord, student, faculty]) await p.close();
 });

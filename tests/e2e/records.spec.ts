@@ -146,7 +146,7 @@ test("HOD imports a workbook, office proposes promotion, student reviews own his
   await page.getByRole("button", { name: "Import", exact: true }).click();
   const csv =
     fields.faculty.map((c) => c.label).join(",") +
-    "\nFAC-1,Test faculty,Lecturer,MTech,Computing,2,2022-09-01,active";
+    "\nFAC-1,Test faculty,Lecturer,MTech,Computing,2,2022-09-01,active,Full time";
   await page.getByLabel("Choose XLSX or CSV").setInputFiles({
     name: "staff.csv",
     mimeType: "text/csv",

@@ -126,13 +126,14 @@ export const groups = {
         choice("method" + i, "Combine assessments", [
           "Average",
           "Best of N",
+          "Grouped best of N",
           "Weighted",
         ]),
         field(
           "pattern" + i,
-          "Best count or weights",
+          "Best count, weights or groups",
           "text",
-          "Leave blank for average. For weighted, enter comma-separated percentages totalling 100.",
+          "Leave blank for average. Weights total 100%. For grouped best of N, enter 2/3@60,1/1@40 to use the best two of three tests at 60% and one assignment at 40%.",
           true,
         ),
       ),

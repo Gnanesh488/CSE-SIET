@@ -89,11 +89,45 @@ export const isScore = (value: string) => decimal.test(value);
 export const ticks = (s: string) =>
   BigInt(s.split(".")[0]) * 10000n +
   BigInt((s.split(".")[1] ?? "").padEnd(4, "0"));
+export function assessmentGroups(pattern: string, count: number) {
+  const groups = [];
+  for (const token of pattern.split(",")) {
+    const match = /^([1-9]\d{0,2})\/([1-9]\d{0,2})@([0-9.]+)$/.exec(
+      token.trim(),
+    );
+    if (
+      !match ||
+      +match[1] > +match[2] ||
+      !isScore(match[3]) ||
+      ticks(match[3]) === 0n
+    )
+      return null;
+    groups.push({ best: +match[1], size: +match[2], weight: ticks(match[3]) });
+  }
+  if (
+    groups.reduce((n, x) => n + x.size, 0) !== count ||
+    groups.reduce((n, x) => n + x.weight, 0n) !== 1000000n
+  )
+    return null;
+  return groups;
+}
 // Keep ratios exact until the scheme's final rounding step.
 export function calculate(r: Rules, items: { max: string; value: string }[]) {
   if (items.length !== r.count || !items.length) return null;
   const weights = r.pattern.split(",").map((v) => v.trim());
-  const terms: { num: bigint; den: bigint; weight: bigint }[] = [];
+  if (
+    r.method === "Weighted" &&
+    (weights.length !== items.length ||
+      weights.some((w) => !isScore(w) || ticks(w) <= 0n) ||
+      weights.reduce((n, w) => n + ticks(w), 0n) !== 1000000n)
+  )
+    return null;
+  if (
+    r.method === "Best of N" &&
+    (!Number.isInteger(+r.pattern) || +r.pattern < 1 || +r.pattern > r.count)
+  )
+    return null;
+  let terms: { num: bigint; den: bigint; weight: bigint; index: number }[] = [];
   for (const [i, item] of items.entries()) {
     const { max, value } = item;
     if (value === "Exempted") continue;
@@ -107,12 +141,39 @@ export function calculate(r: Rules, items: { max: string; value: string }[]) {
       den = ticks(max);
     if (num > den) return null;
     terms.push({
+      index: i,
       num,
       den,
       weight: r.method === "Weighted" ? ticks(weights[i]) : 1n,
     });
   }
   if (!terms.length) return null;
+  if (r.method === "Grouped best of N") {
+    const groups = assessmentGroups(r.pattern, r.count);
+    if (!groups) return null;
+    let offset = 0;
+    const combined: typeof terms = [];
+    for (const group of groups) {
+      const ranked = terms
+        .filter((x) => x.index >= offset && x.index < offset + group.size)
+        .sort((a, b) => Number(b.num * a.den - a.num * b.den));
+      if (ranked.length < group.best) return null;
+      let num = 0n,
+        den = 1n;
+      for (const t of ranked.slice(0, group.best)) {
+        num = num * t.den + t.num * den;
+        den *= t.den;
+      }
+      combined.push({
+        index: offset,
+        num,
+        den: den * BigInt(group.best),
+        weight: group.weight,
+      });
+      offset += group.size;
+    }
+    terms = combined;
+  }
   if (r.method === "Best of N") {
     if (terms.length < Number(r.pattern)) return null;
     terms.sort((a, b) => Number(b.num * a.den - a.num * b.den));

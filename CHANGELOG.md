@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev.9 — 2026-12-29
+
+- Connected the eight P1 increments through role-specific schedules, metrics, pending reviews and printable progress summaries.
+- Added HOD bulk account creation and confirmed mentor assignments with revision checks, audit history and migration 009.
+- Added optional emergency contact and employment type fields. Existing eight-column faculty templates remain valid.
+- Added grouped best-of-N assessment rules and calculation regression tests.
+- Added encrypted local backup, restore verification and a daily backup runner. See the [integration guide](docs/implementation/p1-integration.md).
+
 ## 2.0.0-dev.8 — 2026-12-29
 
 - Added scheme-based internal assessments, teaching duty and lab group restrictions, private drafts, Excel preview and immediate provisional visibility.

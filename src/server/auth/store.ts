@@ -1,3 +1,4 @@
+import { overview, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
 import { assessmentAccess } from "@/shared/assessments";
 import { attendance, record } from "../attendance/service";
@@ -284,6 +285,99 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  overview(token: string | undefined, csrf: string) {
+    const actor = this.find(token);
+    if (!actor || this.provider || actor.session.csrf !== csrf) return null;
+    return overview(this.state, actor, this.clock());
+  }
+  updateOverview(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(
+      actor &&
+        !this.provider &&
+        actor.session.csrf === csrf &&
+        actor.session.mfa &&
+        access(actor.active) === "review",
+    );
+    const next = structuredClone(this.state),
+      now = this.clock(),
+      messages: Delivery[] = [];
+    requireThat(next.register);
+    if (body.action === "mentor") assignMentor(next, actor, body, now);
+    else {
+      const { records, reason } = body;
+      requireThat(
+        body.action === "provision" &&
+          Array.isArray(records) &&
+          records.length &&
+          records.length <= 25,
+        "Choose 1–25 records at a time.",
+      );
+      requireThat(
+        typeof reason === "string" &&
+          reason.trim().length >= 3 &&
+          reason.length <= 200,
+        "Give the verification reason.",
+      );
+      requireThat(
+        next.accounts.length + records.length <= 100,
+        "The local test directory supports 100 accounts.",
+      );
+      for (const r of records) {
+        requireThat(r && typeof r === "object");
+        const p = next.register.people.find((x) => x.id === r.id);
+        requireThat(
+          p &&
+            !p.archived &&
+            !p.pending &&
+            !p.owner &&
+            p.data.status === "active" &&
+            p.revision === r.revision &&
+            (p.kind === "faculty" || +p.data.semester >= 3),
+          "The roster changed. Review your selection.",
+        );
+        const identifier = normalizeIdentifier(p.data.identifier);
+        requireThat(
+          identifier &&
+            identifier === p.data.identifier &&
+            !next.accounts.some((a) => a.identifier === identifier),
+          "Account exists or identifier is invalid. Use the records directory to link existing accounts.",
+        );
+        const value = opaque();
+        next.accounts.push({
+          id: randomUUID(),
+          identifier,
+          name: p.data.name,
+          temporary: true,
+          ...credentials(value),
+          grants: [{ id: randomUUID(), role: p.kind, department: CSE }],
+        });
+        messages.push({ identifier, kind: "temporary", value });
+        mutate(
+          next.register,
+          next.accounts,
+          actor,
+          { action: "link", id: p.id, revision: p.revision, reason },
+          now,
+        );
+        next.audit.push({
+          at: now,
+          action: "bulk-provision",
+          actor: actor.account.identifier,
+          subject: identifier,
+          department: CSE.id,
+          role: "hod",
+          reason,
+        });
+      }
+    }
+    this.commit(next, messages);
+    return this.overview(token, csrf);
+  }
   assessments(token: string | undefined) {
     const actor = this.find(token);
     if (!actor || this.provider || !assessmentAccess(actor.active)) return null;
@@ -445,6 +539,18 @@ export class SyntheticStore {
       );
     }
     mutate(next.register, next.accounts, actor, body, now, preview?.rows);
+    if (body.action === "approve") {
+      const prior = this.state.register?.people.find((p) => p.id === body.id);
+      const after = next.register.people.find((p) => p.id === body.id);
+      if (prior && after && prior.data.mentor !== after.data.mentor)
+        (next.register.mentoring ??= []).push({
+          student: after.id,
+          grant: null,
+          by: actor.account.id,
+          at: now,
+          reason: "Mentor reference changed",
+        });
+    }
     checkRecordWrites(this.state, next, now);
     protectReferences(this.state, next);
     const disabled = next.accounts.filter(

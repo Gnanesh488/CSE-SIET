@@ -1,3 +1,4 @@
+import { assessmentGroups } from "@/shared/assessments";
 import {
   groups,
   weekdays,
@@ -109,6 +110,11 @@ function scheme(d: Fields) {
       check(
         /^[1-9]\d{0,2}$/.test(pattern) && +pattern <= count,
         label + " best count exceeds the assessment count or is invalid.",
+      );
+    if (method === "Grouped best of N")
+      check(
+        assessmentGroups(pattern, count),
+        label + " groups must cover all components and total 100%.",
       );
     if (method === "Average")
       check(!pattern, label + " average needs an empty pattern.");

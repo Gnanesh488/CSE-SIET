@@ -2,6 +2,8 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import OverviewPanel from "./overview";
+import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
 import { attendanceAccess } from "@/shared/attendance";
@@ -114,61 +116,71 @@ export default function Workspace({
           <p className="muted">
             Manage your active role and department context.
           </p>
-          {!external && academicAccess(session.active) && (
-            <Link
-              className="secondary"
-              style={{ width: "fit-content", marginTop: 16 }}
-              prefetch={false}
-              href="/app/academics"
-            >
-              {academicAccess(session.active) === "send"
-                ? "First-year handovers"
-                : "Academic structure"}
-            </Link>
-          )}
-          {!external && courseAccess(session.active) && (
-            <Link
-              className="secondary"
-              style={{ width: "fit-content", marginTop: 12 }}
-              prefetch={false}
-              href="/app/courses"
-            >
-              Subjects and teaching
-            </Link>
-          )}
-          {!external && assessmentAccess(session.active) && (
-            <Link
-              className="secondary"
-              style={{ width: "fit-content", marginTop: 12 }}
-              prefetch={false}
-              href="/app/assessments"
-            >
-              Internal assessments
-            </Link>
-          )}
-          {!external && attendanceAccess(session.active) && (
-            <Link
-              className="secondary"
-              style={{ width: "fit-content", marginTop: 12 }}
-              prefetch={false}
-              href="/app/attendance"
-            >
-              Attendance
-            </Link>
-          )}
-          {!external && timetableAccess(session.active) && (
-            <Link
-              className="secondary"
-              style={{ width: "fit-content", marginTop: 12 }}
-              prefetch={false}
-              href="/app/timetable"
-            >
-              Timetable
-            </Link>
-          )}
+          <nav className="hub-nav" aria-label="Academic modules">
+            {" "}
+            {!external && academicAccess(session.active) && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 16 }}
+                prefetch={false}
+                href="/app/academics"
+              >
+                {academicAccess(session.active) === "send"
+                  ? "First-year handovers"
+                  : "Academic structure"}
+              </Link>
+            )}
+            {!external && courseAccess(session.active) && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href="/app/courses"
+              >
+                Subjects and teaching
+              </Link>
+            )}
+            {!external && assessmentAccess(session.active) && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href="/app/assessments"
+              >
+                Internal assessments
+              </Link>
+            )}
+            {!external && attendanceAccess(session.active) && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href="/app/attendance"
+              >
+                Attendance
+              </Link>
+            )}
+            {!external && timetableAccess(session.active) && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href="/app/timetable"
+              >
+                Timetable
+              </Link>
+            )}
+          </nav>
+          {!external && (
+            <OverviewPanel
+              key={"overview-" + session.active.id}
+              csrf={session.csrf}
+              role={session.active.role}
+            />
+          )}{" "}
           {!external &&
             ["student", "faculty"].includes(session.active.role) && (
-              <ScheduleUpdates key={session.csrf} />
+              <ScheduleUpdates key={"schedule-" + session.active.id} />
             )}
           <div className="preview-banner">
             <CircleCheck size={23} />
@@ -179,8 +191,8 @@ export default function Workspace({
                   : "Local synthetic session active"}
               </strong>
               <p>
-                This preview uses synthetic identities. Academic information and
-                production accounts are disconnected.
+                Synthetic data only. Production accounts and institutional
+                records are disconnected.
               </p>
             </div>
           </div>

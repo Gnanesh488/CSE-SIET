@@ -29,10 +29,14 @@ Each score is divided by its own maximum. Average and weighted rules combine tho
 
 For the synthetic integrated subject, marks 40, 30 and 20 out of 50 with weights 40%, 30% and 30% give 31 out of 50. Changing the first score to 45 gives 33. Zero and absence both contribute zero, with separate recorded statuses. Pending and unmarked values block the total. The preview excludes exemptions and rescales remaining weights. An all-exempt register or insufficient best-of-N count has no total. These examples and attempt policies require institutional validation before real use.
 
+### Grouped best of N
+
+Select **Grouped best of N** in the scheme and set four components. Enter `2/3@60,1/1@40`. The first three components form a group worth 60% and the fourth is worth 40%. List them in this order. With scores of 16, 18, 10 and 15, each out of 20, the test contribution is 25.5 out of 30 and the assignment adds 15 out of 20. The unrounded total is 40.5 out of 50. Half-up rounding gives 41. Weights must sum to 100% and the group sizes must cover every component. Each group needs enough eligible marks. This is a synthetic test case.
+
 ## Reports and checks
 
 **Results and reports** shows visible students, component marks, changes between adjacent numeric percentages, totals and IA eligibility. Filter absent, incomplete or below-minimum students. Staff statistics use only complete results within the active role's scope. An instructor assigned only one part of a course may see incomplete totals. The departmental reviewer and enrolled student can see all applicable parts. Excel exports cover the selected class or all accessible subjects. The on-screen filter applies to the printable view. Use the browser print dialog for PDF. The Excel export is a departmental preview, pending an approved university submission template.
 
-Migration 008 defines private component, revision and review tables. The local application still uses the single-process synthetic store. Only authorized institutional data may be used after production approval. Parent notifications, mentor reports, official university formats and verified scheme rules remain outside this preview.
+Migration 008 defines private component, revision and review tables. The local application still uses the single-process synthetic store. Only authorized institutional data may be used after production approval. Parent notifications, full mentorship reports, official university formats and verified scheme rules remain outside this preview.
 
 Run `npm run check` and run `npm run test:identity` in a clean disposable checkout with Chromium. The integrated browser test exercises configuration, private drafts, submission, student visibility, locking, publication, discrepancy review, corrected totals and export.

@@ -2,7 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.8 · P1.8 internal assessments**
+**2.0.0-dev.9 · P1 integrated development preview**
+
+The [P1 integration walkthrough](docs/implementation/p1-integration.md) covers role dashboards, bulk account activation, mentor assignments, attendance and assessment summaries, recovery drills and release limits. Use synthetic records only.
 
 The [internal assessment guide](docs/implementation/p1-assessments.md) covers component setup, scoped marks entry, calculation rules, independent review, student discrepancies and Excel reports.
 

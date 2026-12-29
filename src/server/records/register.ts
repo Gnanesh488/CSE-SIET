@@ -19,6 +19,7 @@ export type Stored = Person & {
   archived?: boolean;
 };
 export type Register = {
+  mentoring?: import("../integration/overview").MentorEvent[];
   people: Stored[];
   batches: Batch[];
   events: {
@@ -128,7 +129,7 @@ function clean(kind: Kind, input: unknown, priv = false) {
       );
     if (["email", "institutional"].includes(c.key))
       requireThat(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Check email address.");
-    if (["mobile", "guardianPhone"].includes(c.key))
+    if (["mobile", "guardianPhone", "emergency"].includes(c.key))
       requireThat(/^\d{10,15}$/.test(v), "Use 10 to 15 digits.");
     data[c.key] = v;
   }

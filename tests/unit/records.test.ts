@@ -33,6 +33,7 @@ const faculty = {
   experience: "4",
   joined: "2024-03-14",
   status: "active",
+  employment: "Full-time",
 };
 const password = randomBytes(24).toString("hex"),
   salt = randomBytes(16).toString("hex");

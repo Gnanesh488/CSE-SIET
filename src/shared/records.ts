@@ -44,6 +44,7 @@ export const fields: Record<Kind, Field[]> = {
     field("experience", "Teaching experience (years)"),
     field("joined", "Joining date", undefined, false, true),
     field("status", "Employment status", ["active", "on leave", "departed"]),
+    field("employment", "Employment type", undefined, true),
   ],
 };
 export const contacts = [
@@ -57,6 +58,7 @@ export const restricted = [
   field("gender", "Gender", undefined, true),
   field("guardian", "Parent or guardian", undefined, true),
   field("guardianPhone", "Guardian number", undefined, true),
+  field("emergency", "Emergency contact number", undefined, true),
   field(
     "blood",
     "Blood group",

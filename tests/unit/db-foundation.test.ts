@@ -47,6 +47,12 @@ describe("initial identity migration (isolated PGlite)", () => {
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612290009_mentor_assignments.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -75,7 +81,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(39);
+    expect(r.rows).toHaveLength(40);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -275,6 +281,7 @@ describe("initial identity migration (isolated PGlite)", () => {
       "attendance_records",
       "attendance_requests",
       "attendance_decisions",
+      "mentor_assignment_events",
     ]) {
       await expect(db.exec("DELETE FROM app_private." + table)).rejects.toThrow(
         /append-only/,

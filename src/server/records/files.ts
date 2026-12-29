@@ -152,6 +152,19 @@ export async function decode(
     );
   }
   const header = rows.shift();
+  // Continue accepting the original eight-column faculty template.
+  if (
+    !custom &&
+    kind === "faculty" &&
+    header &&
+    (header.length === cols.length - 1 ||
+      (header.length === cols.length &&
+        !header.at(-1) &&
+        rows.every((r) => !r.at(-1))))
+  ) {
+    header[cols.length - 1] = cols[cols.length - 1].label;
+    for (const row of rows) row[cols.length - 1] = "";
+  }
   requireThat(
     header &&
       header.length === cols.length &&
