@@ -1,0 +1,130 @@
+import { allowed, type Area } from "@/shared/campus";
+import type { State } from "../auth/policy";
+import type { Actor } from "../records/register";
+import { context, time } from "./core";
+import { localDay } from "../academics/catalogue";
+
+// Only derive reminders from rows visible to the active role.
+export function alerts(
+  state: State,
+  a: Actor,
+  now: number,
+  task: (label: string, n: number, path: string) => void,
+) {
+  const areas = allowed(a.active);
+  if (!state.campus || !areas.length) return;
+  const { hod, student, faculty, self, me, catalog, all, last } = context(
+    state,
+    a,
+    now,
+    areas[0],
+    localDay(now),
+  );
+  if (!hod && !me) return;
+  const count = (area: Area, label: string, n: number) => {
+    if (areas.includes(area) && n) task(label, n, "campus?area=" + area);
+  };
+  if (hod) {
+    count(
+      "exams",
+      "Result drafts",
+      all("result").filter(
+        (r) => !last("publishResult", r.id) && !last("withdrawResult", r.id),
+      ).length,
+    );
+    count(
+      "diary",
+      "Lesson plans awaiting review",
+      all("topic").filter((e) => !last("planReview", e.id)).length,
+    );
+    count(
+      "leave",
+      "Leave requests",
+      all("leave").filter(
+        (e) => !last("leaveDecision", e.id) && !last("cancelled", e.id),
+      ).length,
+    );
+    count(
+      "workload",
+      "Substitutions awaiting approval",
+      all("cover").filter(
+        (e) =>
+          !last("coverDecision", e.id) &&
+          last("accept", e.id)?.v.decision !== "Reject",
+      ).length,
+    );
+    count(
+      "parents",
+      "Failed test deliveries",
+      all("message").filter(
+        (e) =>
+          last("delivery", e.id)?.v.status === "Failed" &&
+          last("consent", e.ref)?.id === e.v.consent,
+      ).length,
+    );
+  }
+  if (faculty) {
+    count(
+      "workload",
+      "Cover invitations",
+      all("cover").filter(
+        (e) =>
+          e.v.sub === self &&
+          !last("coverDecision", e.id) &&
+          !last("accept", e.id),
+      ).length,
+    );
+    count(
+      "exams",
+      "Upcoming invigilation",
+      all("exam").filter(
+        (e) =>
+          e.v.staff === self &&
+          last("publishExam", e.id) &&
+          !last("cancelExam", e.id) &&
+          time(e.v.end) > now,
+      ).length,
+    );
+  }
+  if (student) {
+    let soon = 0,
+      materials = 0,
+      exams = 0;
+    for (const { o } of catalog) {
+      const seat = o.seats.find((p) => p.student === self);
+      if (!seat || o.closed) continue;
+      for (const e of all("assignment", o.id)) {
+        const teams: string[][] = JSON.parse(e.v.teams);
+        const team = teams.find((ids) => ids.includes(self));
+        if (
+          !team ||
+          (e.v.release && time(e.v.release) > now) ||
+          all("submission", e.id).some((r) => r.v.team === team[0])
+        )
+          continue;
+        const left = time(e.v.due) - now;
+        if (left > 0 && left <= 2 * 86400000) soon++;
+      }
+      for (const e of all("material", o.id)) {
+        const at = e.v.release ? time(e.v.release) : e.at;
+        if (
+          at <= now &&
+          at > now - 7 * 86400000 &&
+          (!e.v.lab || seat.lab === e.v.lab) &&
+          !last("archive", e.v.series || e.id)
+        )
+          materials++;
+      }
+      exams += all("exam", o.id).filter(
+        (e) =>
+          last("publishExam", e.id) &&
+          !last("cancelExam", e.id) &&
+          e.v.seats.split(",").includes(self) &&
+          time(e.v.end) > now,
+      ).length;
+    }
+    count("learning", "Assignments due within 48 hours", soon);
+    count("learning", "New material versions this week", materials);
+    count("exams", "Upcoming exams", exams);
+  }
+}

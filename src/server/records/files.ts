@@ -41,7 +41,7 @@ export async function template(kind: Kind) {
   return book.xlsx.writeBuffer();
 }
 // Bound the actual expanded input before passing the workbook to ExcelJS.
-async function inspectZip(bytes: Buffer) {
+export async function inspectZip(bytes: Buffer) {
   return new Promise<void>((resolve, reject) => {
     fromBuffer(
       bytes,

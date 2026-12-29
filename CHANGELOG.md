@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev.10 — 2026-12-29
+
+- Added [Academic services](docs/implementation/p2-academic-services.md) with role-filtered actions, private downloads, report printing and Excel workbooks.
+- Added exam publication, seating, attendance, SEE entry and import, review, backlogs and credit averages.
+- Connected workload, daily cover requests, leave decisions and separate attendance adjustments to the P1 timetable and registers.
+- Added group and individual submissions, assessments, quizzes, resource versions and teaching diaries.
+- Added a consent-aware synthetic family outbox, dashboard reminders, migration 010 and integration tests.
+
 ## 2.0.0-dev.9 — 2026-12-29
 
 - Connected the eight P1 increments through role-specific schedules, metrics, pending reviews and printable progress summaries.

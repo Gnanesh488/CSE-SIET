@@ -1081,3 +1081,105 @@ describe("P1.8 controlled internal assessment registers", () => {
     ).toThrow(/locked/);
   });
 });
+
+import { campusCases } from "./campus";
+campusCases(
+  () => {
+    const fixture = registerFixture();
+    return {
+      state: fixture.state,
+      id: fixture.id,
+      recordAttendance: () => fixture.apply(fixture.op()),
+    };
+  },
+  actor,
+  now,
+  periodTime,
+);
+
+import {
+  build as buildCampus,
+  update as updateCampus,
+} from "@/server/campus/service";
+import type { Area } from "@/shared/campus";
+describe("P2 marks integration", () => {
+  it("posts to the linked component, preserves locks and releases the result after review", () => {
+    const { run, read, state, components } = assessmentFixture();
+    components[0].kind = "Assignment";
+    run(hod, "configure", { components });
+    function write(
+      who: Actor,
+      area: Area,
+      prefix: string,
+      values: Record<string, string>,
+    ) {
+      const { screen } = buildCampus(state, who, now, area);
+      const command = screen.forms.find((z) => z.id.startsWith(prefix))?.id;
+      expect(command).toBeTruthy();
+      const next = structuredClone(state);
+      updateCampus(next, who, now, {
+        key: crypto.randomUUID(),
+        date: screen.date,
+        version: screen.version,
+        command,
+        area,
+        values,
+      });
+      Object.assign(state, next);
+    }
+    write(lecturer, "learning", "assignment:", {
+      lab: "*",
+      title: "Task one",
+      mode: "Individual",
+      body: "Answer",
+      rubric: "Accuracy",
+      max: "50",
+      component: "0",
+      due: "2026-10-02T11:00",
+    });
+    write(student, "learning", "submit:", { body: "Answer one" });
+    write(actor("student", "S2"), "learning", "submit:", {
+      body: "Answer two",
+    });
+    write(lecturer, "learning", "batch:", {
+      marks: "S1,40\nS2,36",
+      feedback: "Reviewed",
+    });
+    expect(read(student).components[0].rows.S1.history[0].value).toBe("40");
+    run(lecturer, "submit", { index: 1, entries: pair("40", "30") });
+    run(labTeacher, "submit", { index: 2, entries: { S1: score("40") } });
+    run(actor("faculty", "F3"), "submit", {
+      index: 2,
+      entries: { S2: score("40") },
+    });
+    for (let index = 0; index < 3; index++) {
+      run(examiner, "lock", { index });
+      run(hod, "publish", { index });
+    }
+    expect(() =>
+      write(lecturer, "learning", "grade:", {
+        student: "S1",
+        score: "44",
+        feedback: "Change",
+      }),
+    ).toThrow(/locked/);
+    const attempt = "Regular",
+      reason = "Official test example";
+    write(hod, "exams", "import:", { rows: "S1,10\nS2,45", attempt, reason });
+    const academic = () =>
+      JSON.stringify(buildCampus(state, student, now, "exams").screen);
+    expect(academic()).not.toContain("Fail");
+    write(hod, "exams", "publishResult:", { reason });
+    expect(academic()).toContain("Fail");
+    write(hod, "exams", "result:", {
+      usn: "S1",
+      see: "45",
+      attempt: "Revaluation",
+      reason,
+    });
+    write(hod, "exams", "publishResult:", { reason });
+    expect(academic()).toContain("9.00");
+    expect(academic()).toContain("Revaluation");
+    expect(academic()).not.toContain("S2 ·");
+  });
+});

@@ -431,6 +431,81 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect((await scheduler.request.get("/api/v1/assessments")).status()).toBe(
     403,
   );
+  // P2 reuses the same course, active duty and mobile student.
+  await faculty.goto("/app/campus?area=learning");
+  await faculty.getByRole("button", { name: "Publish material" }).click();
+  const modal = faculty.getByRole("dialog");
+  await modal.getByLabel("Audience").selectOption({ index: 1 });
+  await modal
+    .getByRole("combobox", { name: "Type", exact: true })
+    .selectOption("Notes");
+  await modal.getByLabel("Module").fill("Module 1");
+  await modal.getByLabel("Title").fill("Stacks workbook");
+  await modal
+    .getByLabel("Instructions or content")
+    .fill("Review the worked examples");
+  await modal.getByLabel("Allow reuse").selectOption("Author");
+  await modal.getByLabel("Attachments").setInputFiles({
+    name: "demo.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Synthetic material"),
+  });
+  await modal.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    faculty.getByText("Stacks workbook", { exact: true }),
+  ).toBeVisible();
+  await student.goto("/app/campus?area=learning");
+  await expect(
+    student.getByText("Stacks workbook", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    student.getByRole("button", { name: "Publish material" }),
+  ).toHaveCount(0);
+  const [download] = await Promise.all([
+    student.waitForEvent("download"),
+    student.getByRole("button", { name: "demo.txt" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("demo.txt");
+  expect(
+    await student.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await student.getByRole("button", { name: "Leave & OD" }).click();
+  await student.getByRole("button", { name: "Apply for leave or OD" }).click();
+  const leave = student.getByRole("dialog");
+  await leave.getByLabel("Category").selectOption("On duty");
+  await leave
+    .getByLabel("Reason or verification reference")
+    .fill("Synthetic event");
+  await leave.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    student.getByText("Synthetic event", { exact: true }),
+  ).toBeVisible();
+  await hod.goto("/app/campus?area=leave");
+  await hod.getByRole("button", { name: "Decide application" }).click();
+  await hod.getByRole("dialog").getByLabel("Decision").selectOption("Approve");
+  await hod
+    .getByRole("dialog")
+    .getByLabel("Reason or verification reference")
+    .fill("Reviewed event");
+  await hod
+    .getByRole("dialog")
+    .getByRole("button", { name: "Confirm and save" })
+    .click();
+  await expect(hod.getByText("Reviewed event", { exact: true })).toBeVisible();
+  await student.getByRole("button", { name: "Refresh" }).click();
+  await expect(
+    student.getByText("Reviewed event", { exact: true }),
+  ).toBeVisible();
+  const [report] = await Promise.all([
+    student.waitForEvent("download"),
+    student.getByRole("button", { name: "Excel · all" }).click(),
+  ]);
+  expect(report.suggestedFilename()).toBe("leave.xlsx");
+  expect(
+    (await student.request.get("/api/v1/campus?area=leave")).status(),
+  ).toBe(403);
   // Reconcile dashboard totals against the submitted registers and mentor policy.
   const overview = async (p: Page) => {
     const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();

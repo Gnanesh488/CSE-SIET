@@ -6,6 +6,7 @@ import OverviewPanel from "./overview";
 import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
+import { allowed } from "@/shared/campus";
 import { attendanceAccess } from "@/shared/attendance";
 import { assessmentAccess } from "@/shared/assessments";
 import { clearAttendance } from "./attendance/vault";
@@ -138,6 +139,16 @@ export default function Workspace({
                 href="/app/courses"
               >
                 Subjects and teaching
+              </Link>
+            )}
+            {!external && allowed(session.active).length > 0 && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href="/app/campus"
+              >
+                Academic services
               </Link>
             )}
             {!external && assessmentAccess(session.active) && (

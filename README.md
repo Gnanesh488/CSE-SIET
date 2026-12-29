@@ -2,7 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.9 · P1 integrated development preview**
+**2.0.0-dev.10 · P2 academic services preview**
+
+Open **Workspace → Academic services** to review exams and results, faculty workload and substitution, coursework, lesson planning, leave and OD, and consent-based parent communication. Use the [P2 walkthrough](docs/implementation/p2-academic-services.md) and [requirements crosswalk](docs/implementation/p2-coverage.csv). External delivery is simulated. Use synthetic records only.
 
 The [P1 integration walkthrough](docs/implementation/p1-integration.md) covers role dashboards, bulk account activation, mentor assignments, attendance and assessment summaries, recovery drills and release limits. Use synthetic records only.
 

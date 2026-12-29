@@ -67,6 +67,7 @@ export type Directory = {
   audit: Audit[];
 };
 export type State = {
+  campus?: import("../campus/core").Archive;
   accounts: Account[];
   audit: Audit[];
   register?: Register;

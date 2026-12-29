@@ -1,3 +1,4 @@
+import { alerts } from "../campus/alerts";
 import { workload } from "@/shared/courses";
 import { current, CSE, type State } from "../auth/policy";
 import {
@@ -253,6 +254,7 @@ export function overview(state: State, a: Actor, now: number) {
     return result;
   }
   const { people, mentors, links } = directory(state, now);
+  alerts(state, a, now, task);
   const learners = people.filter((p) => p.kind === "student");
   if (role === "mentor") {
     const known = mentors.get(g.id);

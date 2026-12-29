@@ -73,6 +73,7 @@ export function getStore(): SyntheticStore | null {
         state.calendar,
         state.attendance,
         state.assessments,
+        state.campus,
       );
     }
     return shared.sietSyntheticStore;

@@ -1,3 +1,7 @@
+import { build, update } from "../campus/service";
+import { allowed, type Area, type Upload } from "@/shared/campus";
+import { enqueue } from "../campus/parents";
+import { validateCalendar } from "../campus/staff";
 import { overview, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
 import { assessmentAccess } from "@/shared/assessments";
@@ -126,6 +130,7 @@ export class SyntheticStore {
     calendar?: Calendar,
     attendanceData?: State["attendance"],
     gradebook?: State["assessments"],
+    campus?: State["campus"],
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -136,12 +141,14 @@ export class SyntheticStore {
       calendar,
       attendance: attendanceData,
       assessments: gradebook,
+      campus,
     };
   }
   get external() {
     return !!this.provider;
   }
   private commit(next: State, messages: Delivery[] = []) {
+    if (next.campus) enqueue(next, this.clock());
     this.persist(next, messages);
     this.state = next;
   }
@@ -285,6 +292,44 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  campus(token: string | undefined, csrf: string, area: Area, date?: string) {
+    const a = this.find(token);
+    if (
+      this.provider ||
+      !a ||
+      a.session.csrf !== csrf ||
+      !allowed(a.active).includes(area)
+    )
+      return null;
+    const { screen, downloads } = build(
+      this.state,
+      a,
+      this.clock(),
+      area,
+      date,
+    );
+    return { screen, downloads };
+  }
+  changeCampus(
+    token: string | undefined,
+    csrf: string,
+    b: Record<string, unknown>,
+    files: Upload[],
+  ) {
+    const a = this.find(token);
+    requireThat(!this.provider && a && a.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    update(next, a, this.clock(), b, files);
+    const { screen } = build(
+      next,
+      a,
+      this.clock(),
+      b.area as Area,
+      b.date as string,
+    );
+    this.commit(next);
+    return screen;
+  }
   overview(token: string | undefined, csrf: string) {
     const actor = this.find(token);
     if (!actor || this.provider || actor.session.csrf !== csrf) return null;
@@ -437,6 +482,7 @@ export class SyntheticStore {
     const next = structuredClone(this.state);
     const preview = changeSchedule(next, actor, body, this.clock());
     if (preview) return preview;
+    validateCalendar(next);
     this.commit(next);
     return this.schedule(token, body.week);
   }
@@ -454,7 +500,10 @@ export class SyntheticStore {
     requireThat(!this.provider && actor && actor.session.csrf === csrf);
     const next = structuredClone(this.state);
     changeCourses(next, actor, body, this.clock());
-    if (body.action === "approve") guardWeeks(next, this.clock());
+    if (body.action === "approve") {
+      guardWeeks(next, this.clock());
+      validateCalendar(next);
+    }
     this.commit(next);
     return this.courses(token);
   }
