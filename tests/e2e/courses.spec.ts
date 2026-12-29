@@ -364,6 +364,73 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect((await scheduler.request.get("/api/v1/attendance")).status()).toBe(
     403,
   );
+  await hod.goto("/app/assessments");
+  await click(hod, "Save assessment plan");
+  await expect(hod.getByText("Assessment plan saved.")).toBeVisible();
+  await faculty.goto("/app");
+  await faculty.getByRole("link", { name: "Internal assessments" }).click();
+  const mark = faculty.getByPlaceholder("Unmarked");
+  await mark.fill("40");
+  await click(faculty, "Save draft");
+  await expect(faculty.getByText("Draft saved.")).toBeVisible();
+  const before = await (
+    await student.request.get("/api/v1/assessments")
+  ).json();
+  expect(JSON.stringify(before)).not.toContain('"draft"');
+  expect(Object.values(before.courses[0].components[0].rows)[0]).toMatchObject({
+    history: [],
+  });
+  for (const [i, score] of ["40", "30", "20"].entries()) {
+    if (i)
+      await faculty
+        .getByRole("combobox", { name: "Assessment", exact: true })
+        .selectOption(String(i));
+    await mark.fill(score);
+    await faculty
+      .getByLabel("Submission or correction reason")
+      .fill("Checked paper");
+    await faculty.getByLabel("I verified the changed marks").check();
+    await click(faculty, "Submit marks");
+    await expect(
+      faculty.getByText("Provisional marks submitted."),
+    ).toBeVisible();
+    await expect(
+      faculty.getByLabel("I verified the changed marks"),
+    ).not.toBeChecked();
+  }
+  await student.goto("/app/assessments");
+  await expect(student.getByText("31.00", { exact: true })).toBeVisible();
+  expect(
+    await student.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await hod.reload();
+  await hod.getByLabel("Review reason").fill("Independent verification");
+  await click(hod, "Approve and lock");
+  await expect(hod.getByText("Marks locked.")).toBeVisible();
+  await hod.getByLabel("Review reason").fill("Authorized release");
+  await click(hod, "Publish marks");
+  await expect(hod.getByText("Marks published.")).toBeVisible();
+  await student.reload();
+  await click(student, "Marks register");
+  await student.getByLabel("Student record").selectOption({ index: 1 });
+  await student.getByLabel("Requested mark").fill("45");
+  await student.getByLabel("Discrepancy reason").fill("Correct total on paper");
+  await click(student, "Send for review");
+  await expect(student.getByText("Correction requested.")).toBeVisible();
+  await hod.reload();
+  await hod.getByLabel("Decision reason").fill("Recalculated total");
+  await click(hod, "Approve change");
+  await expect(hod.getByText("Correction approved.")).toBeVisible();
+  await student.reload();
+  await expect(student.getByText("33.00", { exact: true })).toBeVisible();
+  expect(
+    (await student.request.get("/api/v1/assessments?xlsx=1")).status(),
+  ).toBe(200);
+  expect((await scheduler.request.get("/api/v1/assessments")).status()).toBe(
+    403,
+  );
   await scheduler.close();
   for (const p of [hod, coord, student, faculty]) await p.close();
 });

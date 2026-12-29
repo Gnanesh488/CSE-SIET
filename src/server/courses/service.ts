@@ -236,7 +236,16 @@ export function changeCourses(
     id = r.id;
     reason = plain(b.reason, 240);
     check(reason.length >= 3, "Enter the decision reason.");
-    if (b.action === "approve") apply(state, c, r.payload, today);
+    if (b.action === "approve") {
+      if (r.payload.kind === "enrolment")
+        check(
+          !state.assessments?.[r.payload.offer]?.components.some(
+            (x) => x.stage !== "Open",
+          ),
+          "Enrolment closed after assessment locking.",
+        );
+      apply(state, c, r.payload, today);
+    }
     r.decision = { by, reason, at: now, approved: b.action === "approve" };
   }
   c.revision++;

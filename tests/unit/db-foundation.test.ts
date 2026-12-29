@@ -41,6 +41,12 @@ describe("initial identity migration (isolated PGlite)", () => {
     await db.exec(
       readFileSync("supabase/migrations/202612280007_attendance.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612290008_internal_assessments.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -69,7 +75,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(36);
+    expect(r.rows).toHaveLength(39);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -274,5 +280,27 @@ describe("initial identity migration (isolated PGlite)", () => {
         /append-only/,
       );
     }
+  });
+  it("protects internal marks history and enforces score/status consistency", async () => {
+    for (const table of [
+      "ia_components",
+      "ia_mark_revisions",
+      "ia_review_events",
+    ])
+      await expect(
+        db.exec("TRUNCATE app_private." + table + " CASCADE"),
+      ).rejects.toThrow(/append-only/);
+    const insert =
+      "INSERT INTO app_private.ia_mark_revisions(institution_id,department_id,offering_id,component_id,student_id,revision,actor_id,stage,attempt,maximum,score,status,reason) VALUES ($1,$2,gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),1,gen_random_uuid(),'submitted','Regular',50,$3,$4,'Test')";
+    for (const row of [
+      [51, "Scored"],
+      [-1, "Scored"],
+      [null, "Scored"],
+      [0, "Absent"],
+      [1, "Pending"],
+    ])
+      await expect(db.query(insert, [i1, d1, ...row])).rejects.toThrow(
+        /check constraint/,
+      );
   });
 });

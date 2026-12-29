@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.8 — 2026-12-29
+
+- Added scheme-based internal assessments, teaching duty and lab group restrictions, private drafts, Excel preview and immediate provisional visibility.
+- Added normalized average, weighted and best-of-N calculations with scaling, configurable rounding and minimum checks.
+- Added 48-hour corrections, early locking, independent decisions, controlled publication and revision history.
+- Added class and individual reports, migration 008 and [assessment verification instructions](docs/implementation/p1-assessments.md).
+
 ## 2.0.0-dev.7 — 2026-12-29
 
 - Added scoped attendance registers for published classes, lab batches and substitutes with period-level marks and versioned Excel import.

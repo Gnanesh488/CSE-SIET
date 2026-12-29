@@ -1,3 +1,5 @@
+import { assessments, changeAssessment } from "../assessments/service";
+import { assessmentAccess } from "@/shared/assessments";
 import { attendance, record } from "../attendance/service";
 import { attendanceAccess } from "@/shared/attendance";
 import { timetableAccess, type Calendar } from "@/shared/timetable";
@@ -122,6 +124,7 @@ export class SyntheticStore {
     courses?: CourseState,
     calendar?: Calendar,
     attendanceData?: State["attendance"],
+    gradebook?: State["assessments"],
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -131,6 +134,7 @@ export class SyntheticStore {
       courses,
       calendar,
       attendance: attendanceData,
+      assessments: gradebook,
     };
   }
   get external() {
@@ -280,6 +284,23 @@ export class SyntheticStore {
     string,
     { key: string; csrf: string; kind: Kind; expires: number; rows: Fields[] }
   >();
+  assessments(token: string | undefined) {
+    const actor = this.find(token);
+    if (!actor || this.provider || !assessmentAccess(actor.active)) return null;
+    return assessments(this.state, actor, this.clock());
+  }
+  updateAssessments(
+    token: string | undefined,
+    csrf: string,
+    body: Record<string, unknown>,
+  ) {
+    const actor = this.find(token);
+    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    changeAssessment(next, actor, body, this.clock());
+    this.commit(next);
+    return this.assessments(token);
+  }
   attendance(token: string | undefined) {
     const actor = this.find(token);
     if (!actor || this.provider || !attendanceAccess(actor.active)) return null;

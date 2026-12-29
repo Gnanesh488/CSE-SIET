@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Full navigation clears old authentication context and router cache. */
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
 import { attendanceAccess } from "@/shared/attendance";
+import { assessmentAccess } from "@/shared/assessments";
 import { clearAttendance } from "./attendance/vault";
 import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
@@ -21,6 +22,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { ROLE_LABELS, type PublicSession } from "@/server/auth/domain";
+// Avoid accepting role changes before the browser binds the change handler.
+const subscribe = () => () => {};
 export default function Workspace({
   initial,
   external,
@@ -28,6 +31,11 @@ export default function Workspace({
   initial: PublicSession;
   external: boolean;
 }) {
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [session, setSession] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -95,7 +103,7 @@ export default function Workspace({
           <button
             className="secondary"
             onClick={() => action("logout")}
-            disabled={busy}
+            disabled={!ready || busy}
           >
             <LogOut size={17} /> Sign out
           </button>
@@ -126,6 +134,16 @@ export default function Workspace({
               href="/app/courses"
             >
               Subjects and teaching
+            </Link>
+          )}
+          {!external && assessmentAccess(session.active) && (
+            <Link
+              className="secondary"
+              style={{ width: "fit-content", marginTop: 12 }}
+              prefetch={false}
+              href="/app/assessments"
+            >
+              Internal assessments
             </Link>
           )}
           {!external && attendanceAccess(session.active) && (
@@ -203,7 +221,7 @@ export default function Workspace({
                 <select
                   id="role-context"
                   value={session.active.id}
-                  disabled={busy || session.grants.length === 1}
+                  disabled={!ready || busy || session.grants.length === 1}
                   onChange={(e) => action("switch-context", e.target.value)}
                 >
                   {session.grants.map((grant) => (

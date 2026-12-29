@@ -72,6 +72,7 @@ export type State = {
   register?: Register;
   calendar?: import("@/shared/timetable").Calendar;
   attendance?: import("../attendance/service").Ledger;
+  assessments?: import("../assessments/service").Gradebook;
   courses?: import("@/shared/courses").CourseState;
   academics?: import("@/shared/academics").Catalogue;
 };

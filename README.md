@@ -2,7 +2,9 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.7 · P1.7 attendance and offline synchronization**
+**2.0.0-dev.8 · P1.8 internal assessments**
+
+The [internal assessment guide](docs/implementation/p1-assessments.md) covers component setup, scoped marks entry, calculation rules, independent review, student discrepancies and Excel reports.
 
 The [attendance guide](docs/implementation/p1-attendance.md) covers period marking, encrypted offline drafts, automatic and manual retries, independent corrections, separate approved credits and attendance reports.
 

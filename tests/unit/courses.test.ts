@@ -814,3 +814,270 @@ describe("P1.7 attendance and reconciliation", () => {
     expect(() => forecast(rule, 5, 4, 2)).toThrow();
   });
 });
+
+import { assessments, changeAssessment } from "@/server/assessments/service";
+import {
+  calculate,
+  current as grade,
+  statistics,
+  type Rules,
+} from "@/shared/assessments";
+import {
+  template as markFile,
+  parseMarks as markPreview,
+  workbook as scoreExport,
+} from "@/server/assessments/excel";
+const lecturer = actor("faculty", "F1"),
+  labTeacher = actor("faculty", "F2"),
+  examiner = actor("coordinator", "EC");
+examiner.active.scope = "assessments:review";
+const score = (value: string, attempt = "Regular") => ({ value, attempt });
+const pair = (left: string, right = "20") => ({
+  S1: score(left),
+  S2: score(right),
+});
+function assessmentFixture() {
+  const { state } = scheduled();
+  const read = (a = hod, time = now) => assessments(state, a, time).courses[0];
+  const run = (a: Actor, action: string, patch: Body = {}, time = now) => {
+    const next = structuredClone(state),
+      course = read(a, time);
+    changeAssessment(
+      next,
+      a,
+      {
+        course: course?.id,
+        base: course?.base,
+        index: 0,
+        verified: true,
+        reason: "Verified paper",
+        action,
+        ...patch,
+      },
+      time,
+    );
+    Object.assign(state, next);
+  };
+  const components = ["L", "L", "P"].map((part, i) => ({
+    name: "Test " + (i + 1),
+    kind: "Internal test",
+    part,
+    due: "2026-10-02",
+    max: "50",
+  }));
+  const configure = () => run(hod, "configure", { components });
+  return { read, run, state, components, configure };
+}
+describe("P1.8 exact scheme calculations", () => {
+  const rule: Rules = {
+    maximum: "50",
+    minimum: "20",
+    method: "Average",
+    pattern: "",
+    count: 3,
+    round: "Half up",
+    scale: 2,
+    scheme: "Synthetic",
+  };
+  const compute = (values: string[], extra: Partial<Rules> = {}) =>
+    calculate(
+      { ...rule, ...extra },
+      values.map((value, i) => ({ value, max: ["100", "50", "10"][i] })),
+    );
+  it("normalizes before ranking, averaging and weighting", () => {
+    expect(compute(["70", "40", "9"])?.score).toBe("40.00");
+    expect(
+      compute(["70", "40", "9"], { method: "Best of N", pattern: "2" })?.score,
+    ).toBe("42.50");
+    expect(
+      compute(["70", "40", "9"], { method: "Weighted", pattern: "40,30,30" })
+        ?.score,
+    ).toBe("39.50");
+  });
+  it("does not turn incomplete marks into zero or hide missing best-of attempts", () => {
+    for (const v of ["Pending", "", "-1", "101", "1e2"])
+      expect(
+        compute([v, "40", "9"], { method: "Best of N", pattern: "2" }),
+      ).toBeNull();
+    expect(compute(["0", "Absent", "0"])).toEqual({
+      score: "0.00",
+      eligible: false,
+    });
+    expect(
+      compute(["Exempted", "20", "4"], {
+        method: "Weighted",
+        pattern: "40,30,30",
+      }),
+    ).toEqual({ score: "20.00", eligible: true });
+    expect(
+      compute(["Exempted", "Exempted", "9"], {
+        method: "Best of N",
+        pattern: "2",
+      }),
+    ).toBeNull();
+  });
+  it.each([
+    ["Half up", "3"],
+    ["Half even", "2"],
+    ["Truncate", "2"],
+    ["Floor", "2"],
+    ["Ceiling", "3"],
+  ])("applies %s at the final step", (round, expected) => {
+    expect(compute(["5", "2.5", "0.5"], { round, scale: 0 })?.score).toBe(
+      expected,
+    );
+  });
+});
+describe("P1.8 controlled internal assessment registers", () => {
+  it("limits department, coordinator, course and laboratory scope", () => {
+    const { read, run, components, configure } = assessmentFixture();
+    for (const a of [
+      planner,
+      scheduler,
+      actor("admin"),
+      actor("office"),
+      actor("mentor"),
+    ])
+      expect(() => read(a)).toThrow();
+    expect(read(actor("faculty", "F4"))).toBeUndefined();
+    expect(() => run(lecturer, "configure", { components })).toThrow();
+    expect(() =>
+      run(hod, "configure", { components: components.slice(1) }),
+    ).toThrow();
+    configure();
+    expect(read(examiner).components).toHaveLength(3);
+    expect(read(lecturer).components).toHaveLength(2);
+    expect(read(labTeacher).students.map((p) => p.id)).toEqual(["S1"]);
+    expect(() =>
+      run(labTeacher, "submit", { index: 2, entries: pair("50") }),
+    ).toThrow();
+    expect(() =>
+      run(lecturer, "submit", { index: 2, entries: pair("50") }),
+    ).toThrow();
+  });
+  it("hides drafts and scopes submissions, exports and private history", async () => {
+    const { read, run, configure, state } = assessmentFixture();
+    configure();
+    run(lecturer, "draft", { entries: pair("35", "47") });
+    expect(read(lecturer).components[0].rows.S1.draft?.value).toBe("35");
+    expect(read(student).components[0].rows.S1.draft).toBeUndefined();
+    expect(read(student).components[0].rows.S2).toBeUndefined();
+    expect(() =>
+      run(lecturer, "submit", { entries: pair("35", "47"), verified: false }),
+    ).toThrow();
+    run(lecturer, "submit", { entries: pair("35", "47") });
+    expect(grade(read(student).components[0], "S1")).toMatchObject({
+      value: "35",
+      by: "",
+      reason: "",
+    });
+    expect(statistics(read(student)).count).toBe(0);
+    expect(() =>
+      run(student, "request", { student: "S2", proposed: score("33") }),
+    ).toThrow();
+    expect(
+      (await scoreExport(assessments(state, student, now))).byteLength,
+    ).toBeGreaterThan(1500);
+  });
+  it("rejects partial bulk commits, invalid score syntax and conflicting writes", () => {
+    const { read, run, configure } = assessmentFixture();
+    configure();
+    const base = read(lecturer).base;
+    for (const bad of ["-1", "", " 1", "0x10", "50.001", "NaN", "1e2"])
+      expect(() =>
+        run(lecturer, "submit", { entries: pair("48", bad) }),
+      ).toThrow();
+    expect(read().components[0].rows.S1.history).toHaveLength(0);
+    run(lecturer, "submit", { entries: pair("50", "0") });
+    expect(() =>
+      run(lecturer, "submit", { entries: pair("44", "21"), base }),
+    ).toThrow(/changed/);
+  });
+  it("does not move the 48-hour window on correction and enforces each deadline", () => {
+    const { run, configure } = assessmentFixture();
+    configure();
+    run(lecturer, "submit", { entries: { S1: score("11") } });
+    run(
+      lecturer,
+      "submit",
+      { entries: { S1: score("12") } },
+      now + 2 * DAY - 1,
+    );
+    expect(() =>
+      run(lecturer, "submit", { entries: { S1: score("15") } }, now + 2 * DAY),
+    ).toThrow(/locked/);
+    expect(() =>
+      run(lecturer, "submit", { entries: { S2: score("22") } }, now + 2 * DAY),
+    ).toThrow(/overdue/);
+  });
+  it("requires complete, independently verified scores, protects published revisions and supports discrepancies", () => {
+    const { run, read, configure } = assessmentFixture();
+    configure();
+    run(lecturer, "submit", { entries: pair("Pending", "0") });
+    expect(() => run(hod, "lock")).toThrow(/pending/);
+    run(lecturer, "submit", { entries: { S1: score("36") } });
+    expect(() => run(actor("hod", "F1"), "lock")).toThrow(/different/);
+    expect(() => run(hod, "publish")).toThrow();
+    run(examiner, "lock");
+    expect(() => run(lecturer, "submit", { entries: pair("37") })).toThrow();
+    run(hod, "publish");
+    run(student, "request", { student: "S1", proposed: score("39") });
+    const request = read().components[0].requests[0].id;
+    expect(() => run(actor("hod", "S1"), "approve", { request })).toThrow(
+      /independent/,
+    );
+    run(examiner, "approve", { request });
+    const c = read(student).components[0];
+    expect(c.stage).toBe("Published");
+    expect(c.rows.S1.history.map((h) => h.value)).toEqual([
+      "Pending",
+      "36",
+      "39",
+    ]);
+    expect(() => run(hod, "approve", { request })).toThrow();
+  });
+  it("preserves zero and absence, makeup and improvement attempts", () => {
+    const { run, read, configure } = assessmentFixture();
+    configure();
+    run(lecturer, "submit", { entries: pair("Absent", "0") });
+    expect(() =>
+      run(lecturer, "submit", { entries: { S2: score("15", "Makeup") } }),
+    ).toThrow();
+    run(lecturer, "submit", { entries: { S1: score("15", "Makeup") } });
+    expect(() =>
+      run(lecturer, "submit", { entries: { S1: score("14", "Improvement") } }),
+    ).toThrow();
+    run(lecturer, "submit", { entries: { S1: score("16", "Improvement") } });
+    expect(read().components[0].rows.S1.history).toHaveLength(3);
+  });
+  it("binds the Excel preview to the exact component and revision", async () => {
+    const { run, read, configure } = assessmentFixture();
+    configure();
+    run(lecturer, "draft", { entries: pair("0", "Absent") });
+    const c = read(lecturer),
+      buffer = Buffer.from(await markFile(c, c.components[0]));
+    expect(await markPreview(c, c.components[0], buffer)).toEqual(
+      pair("0", "Absent"),
+    );
+    await expect(markPreview(c, c.components[1], buffer)).rejects.toThrow();
+    run(lecturer, "submit", { entries: pair("0", "Absent") });
+    const live = read(lecturer);
+    await expect(
+      markPreview(live, live.components[0], buffer),
+    ).rejects.toThrow();
+  });
+  it("keeps approved late entries under review and allows removal of a stale draft", () => {
+    const { run, read, configure } = assessmentFixture();
+    configure();
+    run(lecturer, "draft", { entries: { S1: score("20") } });
+    const late = now + 3 * DAY;
+    run(lecturer, "discard", { student: "S1" }, late);
+    expect(read(lecturer, late).components[0].rows.S1.draft).toBeUndefined();
+    run(lecturer, "request", { student: "S1", proposed: score("25") }, late);
+    const request = read().components[0].requests[0].id;
+    run(examiner, "approve", { request }, late);
+    expect(() =>
+      run(lecturer, "submit", { entries: { S1: score("27") } }, late + 1),
+    ).toThrow(/locked/);
+  });
+});
