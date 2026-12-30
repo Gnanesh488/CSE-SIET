@@ -25,7 +25,7 @@ Use **Workspace → Reports and automation** with a local test account. Switch r
 | Capability | Behavior |
 | --- | --- |
 | Preview and generation | The server rebuilds the source with the active grant, checks selected fields and verifies the preview reference. The reference identifies the report selection and projected values. It is not an official signature. |
-| File formats | Excel includes a source worksheet. CSV exports data with spreadsheet formula protection. Word and PDF split wide tables into column groups and repeat the first column. The all-formats ZIP contains the four files and source metadata. |
+| File formats | Excel includes a source worksheet. CSV exports data with spreadsheet formula protection. Word and PDF split wide tables into column groups and repeat a row number. The all-formats ZIP contains the four files and source metadata. |
 | Branding | SIET is a sample wordmark. The HOD can configure the departmental letterhead and signatory label through Documents. Only the HOD can add a signatory field. There is no official seal or digital signing. |
 | Text support | Use Word, Excel or browser Print to PDF for names and scripts outside the built-in PDF font. The all-formats archive also requires compatible PDF text. |
 | Scope and history | Snapshots belong to a specific account and grant. HOD history remains available to the originating HOD grant. Other roles must still have access to the original projected rows. If the underlying rows changed, generate a current report. |

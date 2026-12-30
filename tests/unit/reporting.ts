@@ -258,6 +258,7 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       expect(await z.file("report.csv")!.async("string")).toContain("'=2+3");
       const doc = await JSZip.loadAsync(await z.file("report.docx")!.async("nodebuffer"));
       expect(await doc.file("word/document.xml")!.async("string")).toContain("Test &lt;department&gt; &amp; proof");
+      expect(await doc.file("word/document.xml")!.async("string")).toContain(">Row</w:t>");
       const book = new ExcelJS.Workbook();
       await book.xlsx.load(await z.file("report.xlsx")!.async("arraybuffer"));
       expect(book.worksheets[0].getCell("A2").value).toBe("=2+3");

@@ -70,6 +70,15 @@ async function workbook(s: Snapshot) {
   }
   return Buffer.from(await book.xlsx.writeBuffer());
 }
+// Give wide documents a common key even when the first data column repeats.
+function numbered(s: Snapshot): Snapshot {
+  if (s.columns.length <= 6) return s;
+  return {
+    ...s,
+    columns: ["Row", ...s.columns],
+    rows: s.rows.map((row, i) => [String(i + 1), ...row]),
+  };
+}
 function bands(s: Snapshot) {
   const groups: number[][] = [];
   for (let i = 0; i < s.columns.length; i += 6) {
@@ -115,17 +124,34 @@ async function pdf(s: Snapshot) {
     for (const paragraph of value.replaceAll("\t", " ").split(/\r?\n/)) {
       let line = "",
         w = 0;
-      for (const c of paragraph) {
-        const length = (strong ? bold : font).widthOfTextAtSize(c, size);
-        if (w + length > width) {
-          lines.push(line);
+      const face = strong ? bold : font;
+      const measure = (text: string) => face.widthOfTextAtSize(text, size);
+      for (const part of paragraph.match(/\s+|\S+/gu) ?? []) {
+        const length = measure(part);
+        if (line && w + length > width) {
+          lines.push(line.trimEnd());
           line = "";
           w = 0;
         }
-        line += c;
-        w += length;
+        if (!part.trim() && !line) continue;
+        if (length <= width) {
+          line += part;
+          w += length;
+          continue;
+        }
+        // Long identifiers and URLs can be wider than an entire column.
+        for (const c of part) {
+          const size = measure(c);
+          if (w + size > width) {
+            lines.push(line);
+            line = "";
+            w = 0;
+          }
+          line += c;
+          w += size;
+        }
       }
-      lines.push(line);
+      lines.push(line.trimEnd());
     }
     return lines;
   };
@@ -167,12 +193,15 @@ async function pdf(s: Snapshot) {
   }
   for (const group of bands(s)) {
     const width = 782 / group.length;
-    function draw(cells: string[][], header: boolean, odd = false) {
+    function draw(cells: string[][], header: boolean, odd = false, key = "") {
       while (cells.some(c => c.length)) {
         const height = Math.max(...cells.map(c => c.length)) * 12 + 9;
         if (y < 58 || y - height < 35 && height < 280 && y < 360) {
           start();
-          if (!header) labels();
+          if (!header) {
+            labels();
+            if (key && !cells[0].length) cells[0].push(key + " (cont.)");
+          }
         }
         const take = Math.max(1, Math.min(Math.floor((y - 44) / 12), Math.max(...cells.map(c => c.length))));
         const used = take * 12 + 9;
@@ -192,7 +221,7 @@ async function pdf(s: Snapshot) {
     }
     start();
     labels();
-    s.rows.forEach((row, i) => draw(group.map(k => fold(row[k], width - 11)), false, i % 2 === 0));
+    s.rows.forEach((row, i) => draw(group.map(k => fold(row[k], width - 11)), false, i % 2 === 0, s.columns[0] === "Row" ? row[0] : ""));
   }
   y -= 17;
   for (const v of notes(s).slice(0, -1)) for (const line of fold(v, 775)) {
@@ -205,10 +234,10 @@ async function pdf(s: Snapshot) {
 export async function render(s: Snapshot, format: Format): Promise<Buffer> {
   if (format === "csv") return csv(s);
   if (format === "xlsx") return workbook(s);
-  if (format === "docx") return word(s);
+  if (format === "docx") return word(numbered(s));
   if (format === "pdf") {
     try {
-      return await pdf(s);
+      return await pdf(numbered(s));
     } catch (e) {
       if (e instanceof Error && e.message.includes("WinAnsi")) check(false, "For these characters use Word, Excel or browser Print to PDF.");
       throw e;

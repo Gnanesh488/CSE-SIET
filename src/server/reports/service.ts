@@ -6,7 +6,7 @@ import { overview } from "../integration/overview";
 import { hash } from "../campus/core";
 import { stamp } from "@/shared/campus";
 import { blank, cadences, formats, validDay, type Format, type Home, type JobView, type Run, type Snapshot, type Version, type Spec } from "@/shared/reports";
-import { authorize, dates, letterhead, preview, sources } from "./sources";
+import { authorize, dates, letterhead, preview, sources, summaryMetrics } from "./sources";
 type Plan = Version & {
   owner: string;
 };
@@ -107,7 +107,7 @@ export function home(s: State, a: Actor, n: number): Home {
     sources: list,
     today: v.today,
     identity: key,
-    metrics: v.metrics,
+    metrics: summaryMetrics(v),
     tasks,
     schedule: v.schedule,
     dates: dates(s, a, n).filter(d => d.when.slice(0, 10) >= v.today).slice(0, 20),

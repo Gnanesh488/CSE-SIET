@@ -61,6 +61,9 @@ export function dates(s: State, a: Actor, n: number) {
   return ctx.manager || ctx.me || ["lab", "office"].includes(ctx.role) ? calendarEntries(ctx) : [];
 }
 export const letterhead = (s: State) => s.campus?.events.findLast(t => t.kind === "letterhead")?.v;
+export function summaryMetrics(v: ReturnType<typeof overview>) {
+  return [...v.metrics, { label: "Action categories", value: v.tasks.length }];
+}
 function data(s: State, a: Actor, n: number, id: string): Sheet {
   const simple = (labels: string, rows: (string | number)[][]) => ({
     columns: labels.split("|"),
@@ -71,7 +74,7 @@ function data(s: State, a: Actor, n: number, id: string): Sheet {
     const v = overview(s, a, n);
     if (id === "tasks") return simple("Action|Count|Module", v.tasks.map(t => [t.label, t.count, t.path]));
     if (id === "progress") return simple("Student|Subject|Attendance|Internal marks|Alert", v.progress.map(t => [t.student || a.account.name, t.subject, t.attendance, t.marks, t.alert]));
-    return simple("Department|Role|Measure|Value", v.metrics.map(t => [a.active.department?.code ?? "Institution", a.active.role, t.label, t.value]));
+    return simple("Department|Role|Measure|Value", summaryMetrics(v).map(t => [a.active.department?.code ?? "Institution", a.active.role, t.label, t.value]));
   }
   if (id === "promotion") {
     const x = context(s, a, n, "exams", localDay(n));
