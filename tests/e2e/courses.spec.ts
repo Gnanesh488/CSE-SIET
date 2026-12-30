@@ -593,6 +593,15 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   ).toHaveCount(0);
   await hod.getByRole("button", { name: "Refresh" }).click();
   await expect(hod.getByText("Read", { exact: true })).toBeVisible();
+  await hod.goto("/app/campus?area=audits");
+  await expect(hod.getByRole("heading", { name: /Course file checklist/ })).toBeVisible();
+  await expect(hod.getByRole("heading", { name: /Annual department comparison/ })).toBeVisible();
+  await faculty.goto("/app/campus?area=development");
+  await expect(faculty.getByRole("button", { name: "Submit professional contribution" })).toBeVisible();
+  await student.goto("/app/campus?area=outcomes");
+  await expect(student.getByRole("heading", { name: "Outcomes & attainment", exact: true })).toBeVisible();
+  await expect(student.getByRole("button", { name: "Define program and method" })).toHaveCount(0);
+
   // Reconcile dashboard totals against the submitted registers and mentor policy.
   const overview = async (p: Page) => {
     const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();

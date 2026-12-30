@@ -17,7 +17,15 @@ import { requireThat as check, type Actor } from "../records/register";
 import type { State } from "../auth/policy";
 import { localDay } from "../academics/catalogue";
 import { current } from "../auth/policy";
+import { outcomes } from "./outcomes";
+import { accreditation } from "./accreditation";
+import { development, audits } from "./audits";
 const builders = {
+  outcomes,
+  nba: accreditation,
+  naac: accreditation,
+  development,
+  audits,
   meetings,
   notices,
   calendar,
@@ -84,7 +92,7 @@ export function update(
       /^[a-zA-Z0-9_-]{16,80}$/.test(key),
   );
   const anonymous =
-    area === "grievances" &&
+    (area==="outcomes"&&b.command.startsWith("privateRating:")) || area === "grievances" &&
     (["anonymous", "anonymousReply"].includes(b.command) ||
       b.command.startsWith("vote:"));
   const id = anonymous

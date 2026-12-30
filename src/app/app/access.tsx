@@ -179,7 +179,7 @@ export function Access({ csrf }: { csrf: string }) {
                       />
                       <datalist id="grant-scopes">
                         {[
-                          "budget:manage",
+                          "obe:manage","audit:manage","nba:coordinate","naac:coordinate","budget:manage",
                           "inventory:manage",
                           "documents:manage",
                           "meetings:manage",

@@ -337,3 +337,8 @@
     overflow: auto;
   }
 }
+.quality-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));background:#10374a;border-radius:14px;color:white;margin:16px 0 20px;padding:16px 0;gap:14px 0}
+.quality-stats div{padding:0 20px;border-left:1px solid #ffffff30}
+.quality-stats dt{font-size:13px;color:#cde3ed;line-height:1.4}
+.quality-stats dd{margin:4px 0 0;font-size:25px;font-weight:650;font-variant-numeric:tabular-nums}
+@media print{.quality-stats,.quality-stats dt{color:black;background:white}.quality-stats div{border-color:#bbb}}

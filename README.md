@@ -2,7 +2,11 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.12 · P4 administration preview**
+**2.0.0-dev.13 · P5 outcomes and accreditation preview**
+
+Open **Workspace → Accreditation and outcomes** to review outcome mappings, lock attainment, collect NBA and NAAC evidence, verify faculty contributions and manage academic audits. Students use **Outcomes and surveys**. See the [P5 walkthrough and worked calculation](docs/implementation/p5-accreditation.md) and [130-requirement review](docs/implementation/p5-coverage.csv). Use synthetic data only. Official formulas, evidence and report templates require institutional validation.
+
+### P4 administration
 
 Open **Workspace → Department administration** for meetings, circulars, calendar, tasks, laboratories, inventory, purchasing, documents and sample QR certificates. Use the [P4 walkthrough](docs/implementation/p4-administration.md) and [requirements review](docs/implementation/p4-coverage.csv) for access scopes, workflows and release limits. Use synthetic records only. Certificates have no official validity.
 

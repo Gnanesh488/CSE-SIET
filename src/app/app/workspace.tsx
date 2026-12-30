@@ -6,7 +6,7 @@ import OverviewPanel from "./overview";
 import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
-import { allowed } from "@/shared/campus";
+import { allowed,qualityAreas } from "@/shared/campus";
 import { attendanceAccess } from "@/shared/attendance";
 import { assessmentAccess } from "@/shared/assessments";
 import { clearAttendance } from "./attendance/vault";
@@ -40,6 +40,7 @@ export default function Workspace({
     () => false,
   );
   const [session, setSession] = useState(initial);
+  const quality=qualityAreas.find(key=>allowed(session.active).includes(key))
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function action(path: "switch-context" | "logout", grantId?: string) {
@@ -172,6 +173,7 @@ export default function Workspace({
                 Department administration
               </Link>
             )}
+            {!external && quality && <Link className="secondary" style={{width:"fit-content",marginTop:12}} prefetch={false} href={"/app/campus?area="+quality}>{session.active.role==="student"?"Outcomes and surveys":"Accreditation and outcomes"}</Link>}
             {!external && assessmentAccess(session.active) && (
               <Link
                 className="secondary"

@@ -18,6 +18,11 @@ export const modules = {
   inventory: "Labs & inventory",
   budget: "Budget & purchases",
   documents: "Documents & certificates",
+  outcomes: "Outcomes & attainment",
+  nba: "NBA evidence",
+  naac: "NAAC evidence",
+  development: "Faculty development",
+  audits: "Course files & audits",
 };
 export type Area = keyof typeof modules;
 function academic(g: Grant): Area[] {
@@ -64,6 +69,14 @@ export function allowed(g: Grant): Area[] {
   if (g.department?.id !== "synthetic-cse" || g.role === "admin") return [];
   const list = academic(g);
   if (g.role === "hod") return list;
+  if (g.role === "faculty") list.push("outcomes", "development", "audits");
+  if (g.role === "student") list.push("outcomes");
+  if (g.role === "coordinator") {
+    if (g.scope === "obe:manage") list.push("outcomes");
+    if (g.scope === "audit:manage") list.push("audits");
+    if (g.scope === "nba:coordinate") list.push("nba");
+    if (g.scope === "naac:coordinate") list.push("naac");
+  }
   list.push("notices", "calendar", "documents");
   if (g.role !== "student") list.push("meetings", "tasks");
   if (
@@ -75,6 +88,7 @@ export function allowed(g: Grant): Area[] {
   if (g.role === "office" && g.scope === "budget:manage") list.push("budget");
   return list;
 }
+export const qualityAreas: Area[]=["outcomes","nba","naac","development","audits"]
 export type Input = {
   key: string;
   label: string;
@@ -102,7 +116,7 @@ export type Screen = {
   forms: Form[];
   tables: Table[];
   areas: Area[];
-  tips: string[];
+  tips: string[]; metrics?: {label:string;value:string|number}[];
 };
 export type Upload = {
   name: string;
@@ -113,3 +127,15 @@ export function stamp(n: number) {
   return new Date(n + 19800000).toISOString().slice(0, 16).replace("T", " ");
 }
 export const importColumns = ["USN", "SEE"];
+
+// Only reviewed attachments are eligible for bulk accreditation exports.
+export function verifiedEvidence(table: Table, i: number) {
+  const decisions: Record<string, string> = {
+    "Evidence history": "Decision",
+    "Professional development": "Status",
+    "Course attachments": "Decision",
+    "Action taken report": "Decision",
+  };
+  if (!Object.hasOwn(decisions, table.title)) return false;
+  return table.rows[i]?.[table.columns.indexOf(decisions[table.title])] === "Approve";
+}

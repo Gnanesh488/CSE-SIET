@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.13 — 2026-12-30
+
+- Added scheme-specific outcomes, course mappings, published IA and SEE sources, configurable survey analysis, versioned attainment and follow-up actions.
+- Added coordinator checklists, source summaries, evidence review and SAR, AQAR and SSR contribution workflows.
+- Added faculty development records, course file summaries, internal and external audit records, action verification and reviewed evidence archives.
+- Extended synthetic tests and added a protected schema for future hosted quality data. See the [P5 guide](docs/implementation/p5-accreditation.md) for assumptions and review limits.
+
 ## 2.0.0-dev.12 — 2026-12-30
 
 - Added [department administration](docs/implementation/p4-administration.md) with role-specific actions, reminders and report exports.

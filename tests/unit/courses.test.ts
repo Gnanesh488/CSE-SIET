@@ -1181,9 +1181,38 @@ describe("P2 marks integration", () => {
     expect(academic()).toContain("9.00");
     expect(academic()).toContain("Revaluation");
     expect(academic()).not.toContain("S2 ·");
+
+    // P5 must consume the published assignment and the effective SEE result.
+    write(hod, "outcomes", "defineProgram", {
+      scheme: "scheme", vision: "Learning", mission: "Teach",
+      peo: "PEO1: Apply skills", program: "PO1: Knowledge\nPSO1: Practice",
+      peoMap: "PEO1,PO1,3", scale: "3", method: "Class mean",
+      pass: "50", target: "60", levels: "40,60,80", direct: "100",
+    });
+    const approve = { decision: "Approve", reason };
+    write(hod, "outcomes", "programReview:", approve);
+    write(lecturer, "outcomes", "outcomePlan:", {
+      outcomes: "CO1: Implement\nCO2: Compare", CO1: "Apply", CO2: "Analyze",
+      mapping: "CO1,PO1,3\nCO2,PSO1,2",
+      items: "CO1,Component,Task one,1\nCO2,SEE,Final,total", reason,
+    });
+    write(hod, "outcomes", "mappingReview:", approve);
+    const pending = buildCampus(state, hod, now, "outcomes").screen;
+    expect(pending.forms.some(f => f.id.startsWith("lockOutcomes:"))).toBe(false);
+    write(hod, "exams", "publishResult:", { reason });
+    write(hod, "outcomes", "lockOutcomes:", { verify: "Confirmed", reason });
+    const snapshot = JSON.parse(state.campus!.events.at(-1)!.v.snapshot);
+    expect(snapshot.inputs).toEqual([["40", "45"], ["36", "45"]]);
+    expect(snapshot.rows[0].actual).toBeCloseTo(76);
+    const own = buildCampus(state, student, now, "outcomes").screen.tables
+      .find(t => t.title === "Student CO performance")!;
+    expect(own.rows).toHaveLength(2);
+    expect(own.rows.map(r => r[3])).toEqual(["80.00%", "90.00%"]);
   });
 });
 import { studentServices } from "./student-services";
 studentServices(() => scheduled().state, actor, now);
 import { administration } from "./administration";
 administration(() => scheduled().state, actor, now);
+import { quality } from "./quality";
+quality(() => scheduled().state, actor, now);

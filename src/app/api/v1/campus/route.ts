@@ -42,6 +42,11 @@ export async function GET(request: Request) {
       params.get("date") ?? undefined,
     );
     if (!v) return denied();
+    if (params.has("bundle")) {
+      if (!["nba", "naac", "audits", "development"].includes(area)) return denied();
+      const { evidenceZip } = await import("@/server/campus/evidence");
+      return download(await evidenceZip(v.screen, v.downloads), area + "-evidence.zip");
+    }
     if (params.has("file")) {
       const file = v.downloads.get(params.get("file")!);
       if (!file) return denied();
@@ -64,7 +69,7 @@ export async function GET(request: Request) {
         book.addWorksheet("Results").addRow(importColumns);
       } else
         for (const [i, t] of v.screen.tables.entries()) {
-          if (t.title === "Private counselling notes") continue;
+          if (t.title === "Private counselling notes"||t.title==="Identified survey responses") continue;
           const sheet = book.addWorksheet(
             (i + 1 + " " + t.title).slice(0, 31),
             { views: [{ state: "frozen", ySplit: 1 }] },

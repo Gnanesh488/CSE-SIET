@@ -1,0 +1,131 @@
+Requirement ID,Approved requirement,Development status,Review location,Boundary or review note
+11-OBE-001,Vision and mission,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-002,PEO,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-003,PO,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-004,PSO,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-005,CO,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-006,Scheme-wise outcomes,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-007,Course CO definitions,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-008,Bloom taxonomy,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-009,CO-PO mapping,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-010,CO-PSO mapping,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-011,PEO-PO mapping,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-012,Configurable mapping strength,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-013,Mapping approval,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-014,Historical outcomes,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-015,IA question-to-CO,Preview workflow,src/server/campus/outcomes.ts,Use a published component or SEE total where available. Enter item breakdowns manually.
+11-OBE-016,Assignment-to-CO,Preview workflow,src/server/campus/outcomes.ts,Use a published component or SEE total where available. Enter item breakdowns manually.
+11-OBE-017,Quiz-to-CO,Preview workflow,src/server/campus/outcomes.ts,Use a published component or SEE total where available. Enter item breakdowns manually.
+11-OBE-018,Lab experiment-to-CO,Preview workflow,src/server/campus/outcomes.ts,Use a published component or SEE total where available. Enter item breakdowns manually.
+11-OBE-019,University exam mapping where data exists,Preview workflow,src/server/campus/outcomes.ts,Use a published component or SEE total where available. Enter item breakdowns manually.
+11-OBE-020,Student CO performance,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-021,Course CO attainment,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-022,Configurable targets,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-023,Configurable levels,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-024,Automatic direct attainment,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-025,PO and PSO attainment,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-026,Verification,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-027,Course-end surveys,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-028,Program exit surveys,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-029,Alumni surveys,Aggregate entry,src/server/campus/outcome-surveys.ts,External collection is separate. Supply de-identified counts and proof for at least five respondents.
+11-OBE-030,Employer surveys,Aggregate entry,src/server/campus/outcome-surveys.ts,External collection is separate. Supply de-identified counts and proof for at least five respondents.
+11-OBE-031,Survey question mapping,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-032,Configurable rating scales,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-033,Automatic survey analysis,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-034,Indirect attainment,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-OBE-035,Direct/indirect weights,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-036,Combined attainment,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-037,Gap identification,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-038,Unattained outcomes,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-039,Corrective action plan,Preview workflow,src/server/campus/quality-actions.ts,Faculty actions link to locked outcome gaps and require review.
+11-OBE-040,Faculty action assignment,Preview workflow,src/server/campus/quality-actions.ts,Faculty actions link to locked outcome gaps and require review.
+11-OBE-041,Action tracking,Preview workflow,src/server/campus/quality-actions.ts,Faculty actions link to locked outcome gaps and require review.
+11-OBE-042,Prior year comparisons,Preview workflow,src/server/campus/outcomes.ts,Compare locked sections using the same program method version.
+11-OBE-043,Target versus actual,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-044,Action taken reports,Preview workflow,src/server/campus/quality-actions.ts,Faculty actions link to locked outcome gaps and require review.
+11-OBE-045,Continuous improvement records,Preview workflow,src/server/campus/quality-actions.ts,Faculty actions link to locked outcome gaps and require review.
+11-OBE-046,Approval and locking,Preview workflow,src/server/campus/outcomes.ts,Approved scheme methods and mappings determine available actions.
+11-OBE-047,Scheme/program configurable methodology,Preview workflow,src/server/campus/attainment.ts,Reconcile local calculation settings with institutional formulas.
+11-OBE-048,Automatic calculation with authorized corrections,Preview workflow,src/server/campus/outcomes.ts,HOD reopens a correction cycle. Correct the source and lock a new version.
+11-OBE-049,Configurable survey privacy,Preview workflow,src/server/campus/outcome-surveys.ts,Course-linked responses and aggregate ratings. Check eligibility before inviting participants.
+11-NBA-001,Configurable criteria/subcriteria,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-002,Criterion coordinators,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-003,Evidence collection,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-004,SAR preparation,Department contribution,src/server/campus/accreditation.ts,Review local Excel and browser PDF outputs against official submission templates.
+11-NBA-005,Admission statistics,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-006,Academic performance statistics,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-007,Student success rate,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-008,Faculty qualifications,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-009,Faculty retention,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-010,Student-faculty ratio,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-011,Research/publications,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-012,FDP records,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-013,Lab/infrastructure evidence,Manual evidence,src/server/campus/accreditation.ts,Coordinator supplies classified evidence. Automated summaries alone are insufficient.
+11-NBA-014,Placement/higher education stats,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-015,CO-PO documentation,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-016,Continuous improvement,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-017,Budget/utilization evidence,Summary and evidence,src/server/campus/evidence.ts,HOD only. Check fiscal period against academic reporting year.
+11-NBA-018,Industry interaction,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NBA-019,Evidence verification,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-020,Missing evidence,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-021,Readiness dashboard,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-022,Year-wise archive,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NBA-023,Report export,Department contribution,src/server/campus/accreditation.ts,Review local Excel and browser PDF outputs against official submission templates.
+11-NAAC-001,Configurable criteria/metrics,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-002,Metric coordinators,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-003,Curricular documentation,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NAAC-004,Teaching/learning documentation,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NAAC-005,Research/innovation,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NAAC-006,Extension/outreach,Manual evidence,src/server/campus/accreditation.ts,Coordinator supplies classified evidence. Automated summaries alone are insufficient.
+11-NAAC-007,Infrastructure,Manual evidence,src/server/campus/accreditation.ts,Coordinator supplies classified evidence. Automated summaries alone are insufficient.
+11-NAAC-008,Student support/progression,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NAAC-009,Governance/leadership,Summary and evidence,src/server/campus/evidence.ts,Check source counts against official definitions and attach additional evidence where needed.
+11-NAAC-010,Best practices,Manual evidence,src/server/campus/accreditation.ts,Coordinator supplies classified evidence. Automated summaries alone are insufficient.
+11-NAAC-011,Department AQAR contribution,Department contribution,src/server/campus/accreditation.ts,Review local Excel and browser PDF outputs against official submission templates.
+11-NAAC-012,Department SSR contribution,Department contribution,src/server/campus/accreditation.ts,Review local Excel and browser PDF outputs against official submission templates.
+11-NAAC-013,Evidence repository,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-014,Metric data validation,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-015,Yearly stats,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-016,Missing documentation reminders,Preview workflow,src/server/campus/alerts.ts,In-app reminders for assigned checklists.
+11-NAAC-017,Readiness dashboard,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-018,Export,Department contribution,src/server/campus/accreditation.ts,Review local Excel and browser PDF outputs against official submission templates.
+11-NAAC-019,Automatic retrieval and manual evidence uploads,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-NAAC-020,Coordinators with HOD approval,Preview workflow,src/server/campus/accreditation.ts,SIET supplies the edition and criteria. Each checklist has a named coordinator.
+11-FDEV-001,Research publications,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-002,Journals/conferences,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-003,DOI/links,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-004,Patents,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-005,Research projects,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-006,Grants/funding,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-007,FDPs,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-008,Workshops/training,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-009,Certifications,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-010,Professional memberships,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-011,Awards/achievements,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-012,Consultancy,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-013,Industry interactions,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-014,Guest lectures,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-015,Evidence upload,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-016,Verification,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-017,Annual performance reports,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-FDEV-018,Historical records,Preview workflow,src/server/campus/audits.ts,Faculty submit with evidence. HOD verifies. Publication and funding details require human validation.
+11-AUD-001,Automatic course file compilation with customization,Summary and checklist,src/server/campus/audits.ts,"Compiles counts, syllabus and outcome summaries. Additional checklist items need approved files."
+11-AUD-002,Course file checklist,Summary and checklist,src/server/campus/audits.ts,"Compiles counts, syllabus and outcome summaries. Additional checklist items need approved files."
+11-AUD-003,CO attainment report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-004,CO-PO matrix,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-005,CO-PSO matrix,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-006,PO attainment report,Preview workflow,src/server/campus/outcomes.ts,"Uses latest locks by scheme, method and year."
+11-AUD-007,Question paper mapping report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-008,Student performance report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-009,Faculty contribution report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-010,Annual department report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-011,Academic audit checklist,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-012,Internal audit,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-013,External audit,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-014,Observations/findings,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-015,Corrective action tracking,Preview workflow,src/server/campus/quality-actions.ts,Check submissions and review before closure.
+11-AUD-016,Action taken reports,Preview workflow,src/server/campus/quality-actions.ts,Check submissions and review before closure.
+11-AUD-017,Evidence completeness report,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-018,Multi-year comparison,Preview workflow,src/server/campus/audits.ts,Scoped course and departmental review tables. Verify source registers separately.
+11-AUD-019,Bulk evidence export,Preview workflow,src/server/campus/evidence.ts,Only approved attachments. Check file contents before distribution.
+11-AUD-020,PDF/Excel reports,Preview workflow,src/server/campus/audits.ts,Authorized Excel tables and browser print to PDF.

@@ -7,6 +7,8 @@ import {
 } from "./operations";
 import { stockLevel, physical, labStaff } from "./inventory";
 import { addDays } from "@/shared/timetable";
+import {evidenceStatus,isCoordinator} from "./accreditation"
+import {resolveAction} from "./quality-actions"
 import { route } from "./grievances";
 import { allowed, type Area } from "@/shared/campus";
 import type { State } from "../auth/policy";
@@ -31,6 +33,20 @@ export function alerts(
     if (areas.includes(area) && n) task(label, n, "campus?area=" + area);
   };
 
+  for(const area of ["nba","naac"] as const)if(areas.includes(area)){
+    const assigned=all("criterion",area).filter(e=>hod||isCoordinator(ctx,e))
+    const incomplete=assigned.flatMap(e=>evidenceStatus(ctx,e).reports.filter(r=>r.status==="Missing"||r.status==="Returned"))
+    count(area,area.toUpperCase()+" evidence needed",incomplete.length)
+    count(area,area.toUpperCase()+" overdue checklists",assigned.filter(e=>e.v.due<ctx.today&&!last("criterionReport",e.id)).length)
+  }
+  if(hod){
+    count("outcomes","Mappings awaiting approval",all("outcomePlan").filter(e=>!last("mappingReview",e.id)).length)
+    count("development","Professional records to verify",all("facultyWork").filter(e=>!last("facultyDecision",e.id)).length)
+  }
+  for(const area of ["audits","outcomes"] as const){
+    const open=all("qualityAction").filter(e=>e.v.category===area&&(hod||faculty&&e.v.owner===ctx.uid)&&resolveAction(ctx,e)!=="Closed")
+    count(area,area==="audits"?"Audit actions open":"Outcome improvements open",open.length)
+  }
   count(
     "notices",
     "Mandatory acknowledgements",

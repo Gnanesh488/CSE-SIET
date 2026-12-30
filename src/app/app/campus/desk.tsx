@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
-  ArrowLeft,
+  Target, LibraryBig, BookUser, ListChecks, GraduationCap,ArrowLeft,
   ShieldCheck,
   BriefcaseBusiness,
   FolderKanban,
@@ -27,9 +27,9 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
-import { type Screen, modules, type Area, type Form } from "@/shared/campus";
+import { verifiedEvidence,type Screen, modules, type Area, type Form } from "@/shared/campus";
 const icons = {
-  notices: Megaphone,
+  outcomes:Target,nba:LibraryBig,naac:BookUser,development:GraduationCap,audits:ListChecks,notices: Megaphone,
   tasks: ClipboardList,
   budget: Landmark,
   documents: FolderOpen,
@@ -293,6 +293,7 @@ export default function Desk({
                 <RefreshCw size={16} />
                 Refresh
               </button>
+              {["nba","naac","audits","development"].includes(v.area)&&v.tables.some(t=>t.links.some((l,i)=>l.length>0&&verifiedEvidence(t,i)))&&<button disabled={busy} onClick={()=>download(v.area+"-evidence.zip","&bundle=1")}><FileDown size={16}/>Evidence ZIP</button>}
               {v.tables.length > 0 && v.area !== "grievances" && (
                 <>
                   <button
@@ -310,6 +311,7 @@ export default function Desk({
               )}
             </div>
           </div>
+          {v.metrics&&v.metrics.length>0&&<dl className="quality-stats">{v.metrics.map(m=><div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>}
           {v.tips.map((t) => (
             <p className="camp-info" key={t}>
               {t}
@@ -371,7 +373,7 @@ export default function Desk({
                 key={t.title}
                 className={
                   v.area === "grievances" ||
-                  t.title === "Private counselling notes"
+                  t.title === "Private counselling notes" || t.title==="Identified survey responses"
                     ? "private-record"
                     : undefined
                 }
