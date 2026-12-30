@@ -6,7 +6,7 @@ GATE-04,15-AC-004,All module integrations work,Open,"R01, R02 and R03 pass on de
 GATE-05,15-AC-005,No critical/high-severity security vulnerabilities unresolved,Open,Obtain an independent release assessment and signed disposition of critical and high issues.,Institution security owner and QA lead
 GATE-06,15-AC-006,No nonfunctional buttons or incomplete workflows,Open,Walk every control and error path on supported devices. Recheck R03 with hosted document storage.,QA lead and role representatives
 GATE-07,15-AC-007,Required reports correct,Open,"Confirm R01 and R02 with institutional examples. Validate required formats, fonts and official templates.","HOD, report owners and exam/office coordinators"
-GATE-08,15-AC-008,Offline sync reliable,Blocked,"Test offline restart, queue expiry, lock conflicts and reconnect on real devices. Current roster depends on a warm page.",QA lead and faculty/attendance coordinator
+GATE-08,15-AC-008,Offline sync reliable,Blocked,"Test offline restart, queue expiry, lock conflicts and reconnect on real devices. Reopening covers one prepared faculty roster.",QA lead and faculty/attendance coordinator
 GATE-09,15-AC-009,Backup and restore tested,Open,X09 covers a local snapshot only. Rehearse full hosted database and attachment recovery with recorded RPO and RTO.,Institution platform owner and QA lead
 GATE-10,15-AC-010,Mobile and desktop work,Open,"Complete the browser, screen reader, keyboard, tablet and low-bandwidth matrix with representative users.",QA lead and representative users
 GATE-11,15-AC-011,Performance targets validated,Blocked,The 100-account directory cannot demonstrate the target cohort. Measure concurrent loads and response times on staging.,"Institution platform owner, QA lead"

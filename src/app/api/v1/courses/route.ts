@@ -10,12 +10,12 @@ import { courseAccess } from "@/shared/courses";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export async function GET() {
-  const view = getStore()?.courses(await sessionToken());
+  const view = (await getStore())?.courses(await sessionToken());
   return view ? json(view) : json({ error: "Access denied." }, 403);
 }
 export async function POST(request: Request) {
   try {
-    const store = getStore(),
+    const store = await getStore(),
       token = await sessionToken(),
       session = store?.read(token);
     const csrf = request.headers.get("x-csrf-token"),
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       (mode === "student" && body.kind !== "elective")
     )
       return json({ error: "Request denied." }, 403);
-    return json(store.updateCourses(token, csrf, body));
+    return json(await store.updateCourses(token, csrf, body));
   } catch (e) {
     return e instanceof RecordError
       ? json({ error: e.message }, 400)

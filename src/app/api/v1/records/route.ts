@@ -18,7 +18,7 @@ function failure(e: unknown) {
 }
 export async function GET(request: Request) {
   try {
-    const store = getStore(),
+    const store = await getStore(),
       token = await sessionToken();
     const session = store?.read(token);
     if (!store || store.external || !session || !access(session.active))
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
-    const store = getStore(),
+    const store = await getStore(),
       token = await sessionToken(),
       session = store?.read(token);
     const csrf = request.headers.get("x-csrf-token") ?? "";
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
       if (photo) {
         const image = await thumbnail(Buffer.concat(chunks));
         return json(
-          store.changeRecords(token, csrf, {
+          await store.changeRecords(token, csrf, {
             action: "photo",
             id: url.searchParams.get("photo"),
             revision: Number(url.searchParams.get("revision")),
@@ -94,14 +94,14 @@ export async function POST(request: Request) {
         url.searchParams.get("format") ?? "",
         Buffer.concat(chunks),
       );
-      return json(store.preview(token, csrf, kind, rows));
+      return json(await store.preview(token, csrf, kind, rows));
     }
     const body = await readBody(request, 16384);
     requireThat(
       body && body.action !== "photo" && !("thumbnail" in body),
       "Invalid request.",
     );
-    return json(store.changeRecords(token, csrf, body));
+    return json(await store.changeRecords(token, csrf, body));
   } catch (e) {
     return failure(e);
   }

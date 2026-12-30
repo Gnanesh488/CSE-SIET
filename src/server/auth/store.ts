@@ -153,6 +153,28 @@ export class SyntheticStore {
       reporting,
     };
   }
+  // Stage writes on a private copy. Readers see the last acknowledged revision
+  // while the database is committing. Session tokens never leave this process.
+  async staged<T>(
+    work: (draft: SyntheticStore) => T,
+    save: (state: State, messages: Delivery[]) => Promise<void>,
+  ): Promise<T> {
+    const draft = new SyntheticStore([], this.clock);
+    draft.state = this.state; // Domain writes clone state before mutations.
+    draft.sessions = structuredClone(this.sessions);
+    draft.resets = structuredClone(this.resets);
+    draft.previews = structuredClone(this.previews);
+    draft.limits = this.limits;
+    let pending: { state: State; messages: Delivery[] } | undefined;
+    draft.persist = (state, messages) => { pending = { state, messages }; };
+    const output = await work(draft);
+    if (pending) await save(pending.state, pending.messages);
+    this.state = draft.state;
+    this.sessions = draft.sessions;
+    this.resets = draft.resets;
+    this.previews = draft.previews;
+    return output;
+  }
   get external() {
     return !!this.provider;
   }

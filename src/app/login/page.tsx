@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 export default async function LoginPage() {
   if (await getSession()) redirect("/app");
+  const store = await getStore();
   return (
     <main className="login-shell">
       <aside className="brand-pane">
@@ -53,13 +54,13 @@ export default async function LoginPage() {
           </div>
           <h2>Sign in</h2>
           <p className="muted">
-            {getStore()?.external
+            {store?.external
               ? "Use your linked Supabase sandbox credentials."
               : "Use your locally generated synthetic identifier and password."}
           </p>
           <LoginForm
-            enabled={Boolean(getStore())}
-            external={!!getStore()?.external}
+            enabled={Boolean(store)}
+            external={!!store?.external}
           />
           <div className="privacy-note">
             <ShieldCheck size={19} />
@@ -69,7 +70,7 @@ export default async function LoginPage() {
             </span>
           </div>
         </div>
-        <footer>SIET Department Management System · v2.0.0-dev.15</footer>
+        <footer>SIET Department Management System · v2.0.0-dev.16</footer>
       </section>
     </main>
   );

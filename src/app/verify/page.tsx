@@ -11,7 +11,7 @@ export default async function Verify({
   searchParams: Promise<{ id?: string }>;
 }) {
   const id = (await searchParams).id;
-  const record = typeof id === "string" ? getStore()?.verifyDocument(id) : null;
+  const record = typeof id === "string" ? (await getStore())?.verifyDocument(id) : null;
   return (
     <main
       style={{

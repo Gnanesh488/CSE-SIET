@@ -1,0 +1,57 @@
+import { parseAccounts } from "./domain";
+import type { repository } from "./persistence";
+import { SyntheticStore } from "./store";
+
+// Read-only methods keep their normal signatures. Methods which can change
+// sessions, data or scheduled jobs must finish before HTTP acknowledgement.
+const writers = [
+  "login", "switch", "logout", "requestRecovery", "recover", "manage",
+  "changeRecords", "preview", "changeAcademics", "updateCourses", "updateSchedule",
+  "updateAttendance", "updateAssessments", "updateOverview", "changeCampus",
+  "runDueReports", "reportCentre", "reportBatch", "reportAction",
+] as const satisfies readonly (keyof SyntheticStore)[];
+type Writer = typeof writers[number];
+export type Connected = Omit<SyntheticStore, Writer | "staged"> & {
+  [K in Writer]: (...args: Parameters<SyntheticStore[K]>) =>
+    Promise<Awaited<ReturnType<SyntheticStore[K]>>>;
+};
+
+export function connection(db: ReturnType<typeof repository>) {
+  let live: Connected | undefined;
+  let tail = Promise.resolve();
+  function serial<T>(work: () => Promise<T>) {
+    const result = tail.then(work);
+    tail = result.then(() => {}, () => {});
+    return result;
+  }
+  return () => serial(async () => {
+    const state = await db.read();
+    if (state === undefined && live) return live;
+    // An external commit invalidates existing sessions and in-flight forms.
+    live = undefined;
+    if (!state) throw Error("Initialize the dedicated preview database first.");
+    const store = new SyntheticStore(
+      parseAccounts(state.accounts), Date.now,
+      () => { throw Error("Unstaged database write."); },
+      state.audit, undefined, state.register, state.academics, state.courses,
+      state.calendar, state.attendance, state.assessments, state.campus, state.reporting,
+    );
+    const wrapped = new Proxy(store, {
+      get(target, key) {
+        if (writers.includes(key as Writer)) {
+          return (...args: unknown[]) => serial(async () => {
+            if (live !== wrapped) throw Error("The database revision changed.");
+            return target.staged(
+              draft => Reflect.apply(draft[key as Writer], draft, args),
+              db.save,
+            );
+          });
+        }
+        const value = Reflect.get(target, key);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    }) as unknown as Connected;
+    live = wrapped;
+    return wrapped;
+  });
+}

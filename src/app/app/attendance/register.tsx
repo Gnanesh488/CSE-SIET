@@ -106,7 +106,7 @@ export default function Register({
         exit();
         throw Error();
       }
-      if (r.status >= 500) throw Error();
+      if (r.status >= 500 || [408, 425, 429].includes(r.status)) throw Error();
       const data = await r.json();
       if (!r.ok) return String(data.error);
       set(data.view);
@@ -200,9 +200,7 @@ export default function Register({
       return;
     }
     try {
-      await cache.put(item);
-      if (editing && editing.op.key !== op.key)
-        await cache.remove(editing.op.key);
+      await cache.put(item, editing?.op.key);
       list(await cache.list());
       edit(undefined);
       say(
@@ -285,7 +283,7 @@ export default function Register({
           </p>
           {v.mode !== "hod" && (
             <p>
-              Keep this page open to mark offline. Drafts expire at{" "}
+              Keep this page open or use a prepared offline register. Local copies expire at{" "}
               {stamp(initial.expires)} IST or when you sign out or switch roles.
               Only synced entries count.
             </p>
@@ -462,6 +460,34 @@ export default function Register({
                 ))}
               </select>
             </label>
+            {v.mode === "faculty" && current.available && !current.locked &&
+              !current.history.length && current.opens < initial.expires && (
+                <details className="rec-card no-print">
+                  <summary>Prepare for offline use</summary>
+                  <p>Save this class before losing access to the internet. This replaces the previously prepared roster. Use a private device and a separate passphrase.</p>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    const form = e.currentTarget;
+                    const passphrase = String(new FormData(form).get("passphrase") ?? "");
+                    form.reset();
+                    working(true);
+                    try {
+                      await cache.prepare(current, describe(current), passphrase);
+                      say("Offline register ready. Bookmark the offline link before disconnecting.");
+                    } catch {
+                      say("Could not prepare this class. Check browser storage, connectivity and the 12-character passphrase requirement.");
+                    } finally { working(false); }
+                  }}>
+                    <label>Offline passphrase (12 or more characters)
+                      <input name="passphrase" type="password" required minLength={12} autoComplete="new-password" />
+                    </label>
+                    <button disabled={busy || !online || queue.some(d => d.op.session === current.id)}>
+                      Save offline roster
+                    </button>
+                  </form>
+                  <p><a href="/offline-attendance/index.html">Open offline register</a></p>
+                </details>
+              )}
             <Editor
               key={current.id + current.base + (editing?.op.key ?? "")}
               s={current}

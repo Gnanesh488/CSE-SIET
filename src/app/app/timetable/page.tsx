@@ -9,7 +9,7 @@ export default async function TimetablePage({
 }: {
   searchParams: Promise<{ week?: string }>;
 }) {
-  const store = getStore(),
+  const store = await getStore(),
     token = await sessionToken(),
     session = store?.read(token);
   if (!store || !session) redirect("/login");

@@ -10,12 +10,12 @@ import { academicAccess } from "@/shared/academics";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export async function GET() {
-  const view = getStore()?.academicView(await sessionToken());
+  const view = (await getStore())?.academicView(await sessionToken());
   return view ? json(view) : json({ error: "Access denied." }, 403);
 }
 export async function POST(request: Request) {
   try {
-    const store = getStore(),
+    const store = await getStore(),
       token = await sessionToken(),
       session = store?.read(token);
     const csrf = request.headers.get("x-csrf-token"),
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
         (mode === "send") !== (body.kind === "handover"))
     )
       return json({ error: "Request denied." }, 403);
-    return json(store.changeAcademics(token, csrf, body));
+    return json(await store.changeAcademics(token, csrf, body));
   } catch (e) {
     return e instanceof RecordError
       ? json({ error: e.message }, 400)

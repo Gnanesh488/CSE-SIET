@@ -5,7 +5,7 @@ import "../records/records.css";
 import "./academics.css";
 export const dynamic = "force-dynamic";
 export default async function AcademicPage() {
-  const store = getStore(),
+  const store = await getStore(),
     token = await sessionToken(),
     session = store?.read(token);
   if (!store || !session) redirect("/login");

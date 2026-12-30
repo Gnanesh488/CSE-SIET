@@ -1,14 +1,17 @@
 import { getStore, json } from "@/server/auth/runtime";
 export const dynamic = "force-dynamic";
-export function GET() {
+export async function GET() {
+  const remote = process.env.SIET_STORAGE_MODE === "supabase-preview";
+  const store = await getStore().catch(() => null);
+  if (remote && !store) return json({ status: "unavailable", database: "unavailable" }, 503);
   return json({
     status: "ok",
-    release: "2.0.0-dev.15",
-    authentication: getStore()?.external
+    release: "2.0.0-dev.16",
+    authentication: store?.external
       ? "supabase-sandbox"
-      : getStore()
+      : store
         ? "synthetic-development"
         : "disabled",
-    database: "not-connected",
+    database: remote ? "supabase-preview" : "not-connected",
   });
 }

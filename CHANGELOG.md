@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.16 — 2026-12-30
+
+- Added an optional encrypted PostgreSQL preview store, migration 015, revision checks, transactional test deliveries and explicit seed and export tools.
+- Added a passphrase-protected offline register for one selected faculty class. The offline page queues marks for the existing attendance sync process.
+- Made draft replacement atomic and kept throttled or temporarily unavailable submissions queued.
+- Added isolated PostgreSQL tests and extended the Chromium attendance scenario. See the [setup and recovery guide](docs/implementation/persistence-offline.md).
+
 ## 2.0.0-dev.15 — 2026-12-30
 
 - Read the latest approved topic revision in both the teaching diary and course file. Keep logged hours on the original topic.

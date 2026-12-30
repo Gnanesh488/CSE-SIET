@@ -8,7 +8,7 @@ import {
 } from "@/server/auth/runtime";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
-  const store = getStore();
+  const store = await getStore();
   if (!store) return json({ error: "Authentication is not configured." }, 503);
   if (!checkOrigin(request))
     return json({ error: "Origin not permitted." }, 403);
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   if (!result) return json({ error: "Invalid identifier or password." }, 401);
   const previousToken = await sessionToken();
   const previous = store.read(previousToken);
-  if (previous) store.logout(previousToken, previous.csrf);
+  if (previous) await store.logout(previousToken, previous.csrf);
   const response = json(result.session);
   response.cookies.set(COOKIE, result.token, {
     httpOnly: true,

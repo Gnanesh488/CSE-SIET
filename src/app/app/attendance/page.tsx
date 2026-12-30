@@ -5,7 +5,7 @@ import "../records/records.css";
 import "./attendance.css";
 export const dynamic = "force-dynamic";
 export default async function AttendancePage() {
-  const store = getStore(),
+  const store = await getStore(),
     token = await sessionToken(),
     session = store?.read(token);
   if (!store || !session) redirect("/login");

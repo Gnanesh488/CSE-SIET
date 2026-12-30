@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 export default async function WorkspacePage() {
   const session = await getSession();
   if (!session) redirect("/login");
-  return <Workspace initial={session} external={!!getStore()?.external} />;
+  return <Workspace initial={session} external={!!(await getStore())?.external} />;
 }

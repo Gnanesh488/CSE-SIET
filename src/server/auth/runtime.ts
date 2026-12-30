@@ -6,17 +6,36 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { parseAccounts, syntheticEnabled, validOrigin } from "./domain";
 import { randomUUID } from "node:crypto";
+import { connection, type Connected } from "./connected";
+import { database } from "./persistence";
 import { SyntheticStore } from "./store";
 export const COOKIE = "siet_dev_session";
 const shared = globalThis as typeof globalThis & {
   sietSyntheticStore?: SyntheticStore;
+  sietDatabase?: ReturnType<typeof connection>;
 };
 export function configuredOrigin() {
   const origin = process.env.SIET_DEV_ORIGIN;
   return syntheticEnabled(process.env) && validOrigin(origin) ? origin : null;
 }
-export function getStore(): SyntheticStore | null {
+export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (!configuredOrigin()) return null;
+  const storage = process.env.SIET_STORAGE_MODE ?? "local";
+  if (storage === "supabase-preview") {
+    if ((process.env.SIET_IDENTITY_MODE ?? "local") !== "local" || shared.sietSyntheticStore)
+      throw Error("Incompatible preview storage configuration.");
+    if (!shared.sietDatabase) {
+      const connect = connection(database(process.env));
+      shared.sietDatabase = connect;
+      const timer = setInterval(async () => {
+        try { await (await connect()).runDueReports(); }
+        catch { console.error("Scheduled reports unavailable. Retrying on the next tick."); }
+      }, 60000);
+      timer.unref();
+    }
+    return shared.sietDatabase();
+  }
+  if (storage !== "local" || shared.sietDatabase) throw Error("Unknown or changed storage mode.");
   try {
     const mode = process.env.SIET_IDENTITY_MODE ?? "local";
     if (!["local", "supabase-sandbox"].includes(mode)) return null;
@@ -95,7 +114,7 @@ export async function sessionToken() {
   return (await cookies()).get(COOKIE)?.value;
 }
 export async function getSession() {
-  return getStore()?.read(await sessionToken()) ?? null;
+  return (await getStore())?.read(await sessionToken()) ?? null;
 }
 export function json(body: unknown, status = 200) {
   return NextResponse.json(body, {

@@ -35,7 +35,7 @@ export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams,
       area = params.get("area") as Area;
-    const v = getStore()?.campus(
+    const v = (await getStore())?.campus(
       await sessionToken(),
       request.headers.get("x-csrf-token") ?? "",
       area,
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
   try {
     const token = await sessionToken(),
       csrf = request.headers.get("x-csrf-token"),
-      store = getStore(),
+      store = await getStore(),
       session = store?.read(token);
     if (
       !store ||
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
         rows: rows.map((r) => [r.USN, r.SEE].join(",")).join("\n"),
       });
     }
-    return json(store.changeCampus(token, csrf, b, await attachments(b.files)));
+    return json(await store.changeCampus(token, csrf, b, await attachments(b.files)));
   } catch (e) {
     return failure(e);
   }

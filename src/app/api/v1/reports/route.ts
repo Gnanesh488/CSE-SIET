@@ -15,7 +15,7 @@ function file(data: Buffer, name: string) {
   });
 }
 export async function POST(request: Request) {
-  const store = getStore(),
+  const store = await getStore(),
     token = await sessionToken(),
     session = store?.read(token),
     csrf = request.headers.get("x-csrf-token");
@@ -27,12 +27,12 @@ export async function POST(request: Request) {
     if (!b) return json({
       error: "Invalid report request."
     }, 400);
-    if (b.action === "preview") return json(store.reportCentre(token, csrf, b.spec));
+    if (b.action === "preview") return json(await store.reportCentre(token, csrf, b.spec));
     if (b.action === "calendar") return file(calendarFile(store.reportDates(token, csrf), Date.now()), "SIET-calendar.ics");
     if (b.action === "bulk") {
       const JSZip = (await import("jszip")).default;
       const zip = new JSZip();
-      const reports = store.reportBatch(token, csrf, b);
+      const reports = await store.reportBatch(token, csrf, b);
       for (const [i, run] of reports.entries()) zip.file(i + 1 + "-" + run.reference + "." + run.format, await render(run.report, run.format));
       zip.file("index.json", JSON.stringify(reports.map(t => ({
         title: t.title,
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       }, 403);
       return file(bytes, "SIET-report-batch.zip");
     }
-    const output = store.reportAction(token, csrf, b);
+    const output = await store.reportAction(token, csrf, b);
     if (!output) return json({
       ok: true
     });

@@ -7,11 +7,11 @@ import {
 } from "@/server/auth/runtime";
 export const dynamic = "force-dynamic";
 export async function GET() {
-  const result = getStore()?.directory(await sessionToken());
+  const result = (await getStore())?.directory(await sessionToken());
   return result ? json(result) : json({ error: "Access denied." }, 403);
 }
 export async function POST(request: Request) {
-  const store = getStore();
+  const store = await getStore();
   if (!store || !checkOrigin(request))
     return json({ error: "Access denied." }, 403);
   const token = await sessionToken();
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     )
   )
     return json({ error: "Invalid request." }, 400);
-  if (!store.manage(token, request.headers.get("x-csrf-token") ?? "", body))
+  if (!(await store.manage(token, request.headers.get("x-csrf-token") ?? "", body)))
     return json(
       {
         error:

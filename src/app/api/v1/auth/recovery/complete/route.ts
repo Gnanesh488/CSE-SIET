@@ -1,6 +1,6 @@
 import { checkOrigin, getStore, json, readBody } from "@/server/auth/runtime";
 export async function POST(request: Request) {
-  const store = getStore();
+  const store = await getStore();
   if (!store || store.external || !checkOrigin(request))
     return json({ error: "Request unavailable." }, 403);
   const body = await readBody(request);
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     Object.keys(body).some(
       (k) => !["identifier", "token", "password", "code"].includes(k),
     ) ||
-    !store.recover(body.identifier, body.token, body.password, body.code)
+    !(await store.recover(body.identifier, body.token, body.password, body.code))
   )
     return json(
       {

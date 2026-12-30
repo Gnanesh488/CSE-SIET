@@ -10,14 +10,14 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const denied = () => json({ error: "Refresh your session." }, 403);
 export async function GET(request: Request) {
-  const s = getStore()?.overview(
+  const s = (await getStore())?.overview(
     await sessionToken(),
     request.headers.get("x-csrf-token") ?? "",
   );
   return s ? json(s) : denied();
 }
 export async function POST(request: Request) {
-  const store = getStore(),
+  const store = await getStore(),
     token = await sessionToken(),
     csrf = request.headers.get("x-csrf-token"),
     session = store?.read(token);
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   try {
     const body = await readBody(request, 65536);
     if (!body) return json({ error: "Invalid selection." }, 400);
-    return json(store.updateOverview(token, csrf, body));
+    return json(await store.updateOverview(token, csrf, body));
   } catch (e) {
     return e instanceof RecordError
       ? json({ error: e.message }, 400)

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Offline attendance · SIET</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="register.js" defer></script>
+</head>
+<body>
+<header>SIET &nbsp; / &nbsp; Computer Science and Engineering</header>
+<main>
+  <h1>Offline attendance</h1>
+  <p id="notice" role="status">Use the passphrase you chose when preparing this class.</p>
+  <form id="unlock">
+    <label>Offline passphrase <input type="password" autocomplete="off" required minlength="12"></label>
+    <button>Unlock register</button>
+  </form>
+  <section id="sheet" hidden>
+    <h2 id="title"></h2>
+    <p id="timing"></p>
+    <button id="present">Mark all present</button>
+    <form id="marks">
+      <div id="students"></div>
+      <button id="queue">Queue attendance</button>
+    </form>
+    <button id="lock">Lock without saving</button>
+  </section>
+  <p><a href="/app/attendance">Return to attendance and sync online</a></p>
+</main>
+</body>
+</html>

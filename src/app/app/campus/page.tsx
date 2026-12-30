@@ -10,7 +10,7 @@ export default async function AcademicServices({
   searchParams: Promise<{ area?: string }>;
 }) {
   const token = await sessionToken(),
-    store = getStore(),
+    store = await getStore(),
     s = store?.read(token);
   if (!store || !s) redirect("/login");
   const area = (await searchParams).area as Area,

@@ -285,10 +285,31 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(
     faculty.getByRole("button", { name: "Refresh and sync" }),
   ).toBeEnabled({ timeout: 30000 });
+  await faculty.getByText("Prepare for offline use", { exact: true }).click();
+  const passphrase = "Temporary offline " + crypto.randomUUID();
+  await faculty.getByLabel(/Offline passphrase/).fill(passphrase);
+  await click(faculty, "Save offline roster");
+  await expect(faculty.getByText(/Offline register ready/)).toBeVisible({ timeout: 30000 });
   await faculty.context().setOffline(true);
+  // Exercise the warm-page queue and discard before testing a new offline page.
   await click(faculty, "Mark all present");
   await click(faculty, "Queue for sync");
   await expect(faculty.getByText("Waiting to sync")).toBeVisible();
+  faculty.once("dialog", dialog => dialog.accept());
+  await click(faculty, "Discard local copy");
+  await expect(faculty.getByText("Waiting to sync")).toHaveCount(0);
+  const offlinePage = await faculty.context().newPage();
+  await offlinePage.goto(origin + "/offline-attendance/index.html");
+  await offlinePage.getByLabel("Offline passphrase").fill("Wrong passphrase");
+  await click(offlinePage, "Unlock register");
+  await expect(offlinePage.getByRole("status")).toContainText("Cannot unlock");
+  await expect(offlinePage.locator("fieldset")).toHaveCount(0);
+  await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
+  await click(offlinePage, "Unlock register");
+  await click(offlinePage, "Mark all present");
+  await click(offlinePage, "Queue attendance");
+  await expect(offlinePage.getByRole("status")).toContainText("Attendance queued");
+  await offlinePage.close();
   expect(
     (await (await student.request.get("/api/v1/attendance")).json()).sheets[0]
       .history,

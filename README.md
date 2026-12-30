@@ -4,7 +4,11 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.15 · P1–P6 regression fixes**
+**2.0.0-dev.16 · Persistence and offline attendance preview**
+
+[Prepare an offline register or configure a dedicated Supabase sandbox](docs/implementation/persistence-offline.md). Local storage remains the default. Faculty can save one upcoming or current unmarked class, reopen the protected register offline and queue attendance for server review.
+
+### P1–P6 regression fixes
 
 Course files now follow approved lesson-plan changes. Historical batch and faculty totals retain published results after graduation. Revoking a participation document also disables its activity download. The [six regression tests](tests/unit/cross-phase.ts) run in the standard suite.
 
@@ -63,6 +67,6 @@ Open http://127.0.0.1:3000. Use only generated synthetic credentials. Start with
 
 The register contains traceability entries, not a deduplicated count of unique features. Priority labels reflect internal milestones; dependent dashboard and automation capabilities belong to the milestone of their underlying module as well.
 
-Hosted identity verification, persistent database integration and academic workflows remain pending. The technical design readiness review documents remaining feature-specific implementations and institutional dependencies; do not deploy or activate official computations before validation. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
+Hosted production identity, normalized database integration, object storage and academic validation remain pending. The technical design readiness review documents remaining feature-specific implementations and institutional dependencies; do not deploy or activate official computations before validation. Official VTU/SIET regulations, report templates, operational constraints and authorization remain pending. Use only synthetic records during development.
 
 GitHub write access has been verified; public repository visibility is explicitly approved. Never commit production records, credentials, secrets, backups, private keys, or real user data. Do not overwrite any existing repository files without inspecting them.

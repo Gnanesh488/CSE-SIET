@@ -19,7 +19,7 @@ function fail(e: unknown) {
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams,
-      store = getStore(),
+      store = await getStore(),
       token = await sessionToken();
     if (params.has("updates")) return json(store?.weekUpdates(token) ?? []);
     const v = store?.schedule(token, params.get("week"));
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
-    const store = getStore(),
+    const store = await getStore(),
       token = await sessionToken(),
       session = store?.read(token);
     const csrf = request.headers.get("x-csrf-token"),
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       ["publish", "return"].includes(String(b.action))
     )
       return json({ error: "Request denied." }, 403);
-    return json(store.updateSchedule(token, csrf, b));
+    return json(await store.updateSchedule(token, csrf, b));
   } catch (e) {
     return fail(e);
   }
