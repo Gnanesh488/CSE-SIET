@@ -14,7 +14,8 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   const hod = await browser.newPage(),
     coord = await browser.newPage(),
     student = await browser.newPage({ viewport: { width: 375, height: 780 } }),
-    faculty = await browser.newPage();
+    facultyContext = await browser.newContext({ baseURL: origin }),
+    faculty = await facultyContext.newPage();
   async function login(p: Page, role: string) {
     p.setDefaultTimeout(30000);
     const r = await p.request.post("/api/v1/auth/login", {
@@ -701,5 +702,6 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     ),
   ).toBe(true);
   await scheduler.close();
-  for (const p of [hod, coord, student, faculty]) await p.close();
+  await facultyContext.close();
+  for (const p of [hod, coord, student]) await p.close();
 });
