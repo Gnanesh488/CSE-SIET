@@ -7,53 +7,9 @@ import {
   directory,
   mentorProgress,
 } from "../integration/overview";
-import { currentResult, gpa } from "./exams";
+import { transcript } from "./transcript";
 import type { Fields } from "@/shared/records";
 
-export function transcript(x: Context, id: string) {
-  const schemes = new Map<
-    string,
-    { rules: Fields; marks: Map<string, Fields | undefined> }
-  >();
-  for (const o of x.offers) {
-    if (!o.seats.some((t) => t.student === id)) continue;
-    const s = x.state.courses!.subjects.find((s) => s.id === o.subject);
-    const rules = x.state.academics?.entries.find(
-      (e) => e.id === s?.scheme,
-    )?.data;
-    if (!s || !rules) continue;
-    const group = schemes.get(s.scheme) ?? {
-      rules,
-      marks: new Map<string, Fields | undefined>(),
-    };
-    const key = s.data.semester + " / " + s.data.code;
-    const result = currentResult(
-      x
-        .all("result", o.id)
-        .filter((r) => r.v.student === id && x.last("publishResult", r.id)),
-      rules.repeat,
-    );
-    const prior = group.marks.get(key);
-    if (
-      !prior ||
-      (result &&
-        (rules.repeat !== "Best verified" || +result.v.points >= +prior.points))
-    )
-      group.marks.set(key, result?.v);
-    schemes.set(s.scheme, group);
-  }
-  const rows = [...schemes.values()];
-  const pending =
-    !rows.length || rows.some((g) => [...g.marks.values()].some((v) => !v));
-  const failures = rows.flatMap((g) =>
-    [...g.marks].filter(([, v]) => v?.outcome === "Fail").map(([key]) => key),
-  );
-  const cgpa =
-    rows.length === 1
-      ? gpa([...rows[0].marks.values()], rows[0].rules)
-      : "Unavailable";
-  return { pending, failures, cgpa };
-}
 export function mentoring(x: Context) {
   const {
     state,
@@ -134,7 +90,7 @@ export function mentoring(x: Context) {
         cgpa,
         failures.join(", ") || (pending ? "Incomplete" : "None"),
         flags,
-        flags || failures.length ? "Follow up" : "No current flags",
+        flags || failures.length ? "Follow up" : pending ? "Check incomplete results" : "No current flags",
       ],
     );
     for (const t of progress)

@@ -6,6 +6,7 @@ import {
   pick,
   files,
   reason,
+  choice,
   amount,
   lines,
   pair,
@@ -15,6 +16,10 @@ import { requireThat as check } from "../records/register";
 import { stamp } from "@/shared/campus";
 import { results, ticks, isScore } from "@/shared/assessments";
 import type { Fields } from "@/shared/records";
+
+import { earnedGpa, standardGpa } from "@/shared/academics";
+import { currentResult, recordsFor, progress, exclusionState, selectedThrough, creditPoints, semesterOf } from "./transcript";
+export { currentResult, gpa } from "./transcript";
 
 export function grade(d: Fields, bands: string, ia: string, see: string) {
   check(
@@ -36,47 +41,62 @@ export function grade(d: Fields, bands: string, ia: string, see: string) {
     ticks(see) >= ticks(d.seeMin) &&
     sum >= ticks(d.minimum);
   return {
-    grade: pass ? band[1] : scale.at(-1)![1],
+    grade: pass || band[3] === "fail" ? band[1] : scale.at(-1)![1],
     points: pass ? band[2] : "0",
     outcome: pass ? "Pass" : "Fail",
   };
 }
-export function gpa(rows: (Fields | undefined)[], rules: Fields) {
-  let credits = 0n,
-    points = 0n;
-  for (const v of rows) {
-    if (!v) return "Incomplete";
-    credits += ticks(v.credits);
-    points += ticks(v.credits) * ticks(v.points);
+function academicProgress(x: Context, student: string) {
+  const { manager, hod, row, form, add, name } = x;
+  const records = recordsFor(x, student);
+  for (const r of records) {
+    const selected = selectedThrough(r, Infinity);
+    const failures = x.events.filter(e => e.kind === "result" && e.v.student === student &&
+      e.v.outcome === "Fail" && r.offers.includes(e.ref) && x.last("publishResult", e.id));
+    if (failures.length) row("Backlog history",
+      "Course|Student|Failed attempts|Current status",
+      [[r.code, r.label, "S" + r.term].join(" · "), name(student), failures.length,
+        selected?.v.outcome === "Pass" ? "Cleared" : "Active"]);
+    const counts = selected && !(r.rules.gpaPolicy === earnedGpa && selected.v.outcome === "Fail");
+    row("CGPA calculation details",
+      "Student|Scheme|Subject|Subject semester|Attempt semester|Attempt|Result|Points|CGPA credits|Credit points",
+      [name(student),r.label,r.code,r.term,selected ? semesterOf(r,selected) : "—",
+        selected?.v.attempt ?? "—",selected?.v.outcome ?? (r.excluded ? "Approved exclusion" : "Incomplete"),
+        selected?.v.points ?? "—",counts ? selected.v.credits : "0",counts ? creditPoints(selected.v) : "0"]);
+    if (r.rules.incomplete !== "Approved exclusion") continue;
+    const { ref, request, review, revoked, status, allowed, snapshot } = exclusionState(x, r);
+    const label = [name(student), r.label, "S" + r.term, r.code].join(" · ");
+    if (request) {
+      row("GPA exclusions", "Student|Scheme|Semester|Subject|Decision|Updated IST",
+        [name(student), r.label, r.term, r.code, status, stamp((revoked ?? review ?? request).at)]);
+      if (manager) for (const original of x.all("excludeGpa", ref)) {
+        const decision = x.last("reviewGpa", original.id), cancellation = x.last("revokeGpa", original.id);
+        row("Exclusion review log", "Record|Requested IST|Request|Decision|Review|Revocation",
+          [label,stamp(original.at),original.v.reason,decision?.v.decision ?? "—",
+            decision?.v.reason ?? "—",cancellation?.v.reason ?? "—"]);
+      }
+    }
+    if (!manager || !allowed) continue;
+    if (status === "Approved") {
+      if (hod) form("revokeGpa:" + ref, "Revoke GPA exclusion", [reason],
+        v => add("revokeGpa", request!.id, v), label);
+    } else if (status === "Awaiting HOD") {
+      if (hod && x.uid !== request!.by) form("reviewGpa:" + ref, "Review GPA exclusion",
+        [choice, reason], v => add("reviewGpa", request!.id, v), label);
+    } else if (!hod) {
+      form("excludeGpa:" + ref, "Request GPA exclusion", [reason], v =>
+        add("excludeGpa", ref, { ...v, snapshot, student, scheme:r.scheme, code:r.code, term:String(r.term) }), label);
+    }
   }
-  if (!credits) return "Unavailable";
-  const scale = Number(rules.scale),
-    n = points * 10n ** BigInt(scale),
-    d = credits * 10000n,
-    q = n / d,
-    r = n % d;
-  const up =
-    rules.round === "Ceiling"
-      ? r > 0n
-      : rules.round === "Half up"
-        ? r * 2n >= d
-        : rules.round === "Half even"
-          ? r * 2n > d || (r * 2n === d && q % 2n === 1n)
-          : false;
-  return (Number(q + BigInt(up)) / 10 ** scale).toFixed(scale);
-}
-export function currentResult(history: Event[], repeat: string) {
-  const attempts: Event[] = [];
-  for (const e of history) {
-    if (e.v.attempt === "Revaluation") attempts.pop();
-    attempts.push(e);
+  for (const r of progress(records)) {
+    row("Academic progress",
+      "Student|Scheme|Semester|SGPA|CGPA|Active backlogs|SGPA credits|CGPA credits|Missing|Excluded subjects|Method",
+      [name(student), r.label, r.term, r.sgpa, r.cgpa, r.failures.join(", ") || "—",
+        r.semesterCredits, r.cumulativeCredits, r.missing.length, r.excluded.join(", ") || "—",
+        r.rules.gpaPolicy ?? standardGpa]);
   }
-  return repeat === "Best verified"
-    ? attempts.sort(
-        (a, b) => +b.v.points - +a.v.points || +b.v.see - +a.v.see,
-      )[0]
-    : attempts.at(-1);
 }
+
 function schedule(x: Context, k: Course) {
   const {
       manager,
@@ -244,15 +264,10 @@ export function exams(x: Context) {
   screen.tips.push(
     "Results and credit averages use the linked synthetic scheme. Only published attempts count. Use the approved source for every result.",
   );
-  const totals = new Map<
-    string,
-    {
-      s: string;
-      section: string;
-      rules: Fields;
-      values: Map<string, Fields | undefined>;
-    }
-  >();
+  const learners = new Set<string>();
+  if (manager || student) screen.tips.push(
+    "Averages cover recorded enrolments in each scheme. A missing grade blocks the average unless the scheme permits an exclusion and the HOD approves it. An exclusion earns no credit and cannot clear a backlog.",
+  );
   const stats = new Map<string, { n: number; pass: number; pending: number }>();
   for (const k of catalog) {
     const { o, s, label, c, roster, rules } = k;
@@ -278,7 +293,9 @@ export function exams(x: Context) {
         complete && ia.result?.eligible && att.status === "Meets threshold";
       const { list, published, current } = attempts.get(p.id)!;
       if (manager || student || faculty) {
-        if (published.some((e) => e.v.outcome === "Fail"))
+        // A teacher sees only the offering they teach. Managers and students
+        // receive the combined subject history from academicProgress.
+        if (faculty && published.some((e) => e.v.outcome === "Fail"))
           row(
             "Backlog history",
             "Course|Student|Failed attempts|Current status",
@@ -325,24 +342,7 @@ export function exams(x: Context) {
             current?.v.outcome ?? "Pending",
           ],
         );
-        if (manager || student) {
-          const key = p.id + "|" + s.scheme;
-          const v = totals.get(key) ?? {
-            s: p.id,
-            section: s.schemeLabel,
-            rules,
-            values: new Map<string, Fields | undefined>(),
-          };
-          const old = v.values.get(s.data.semester + "|" + s.data.code);
-          if (
-            !old ||
-            (current &&
-              (rules.repeat !== "Best verified" ||
-                +current.v.points >= +old.points))
-          )
-            v.values.set(s.data.semester + "|" + s.data.code, current?.v);
-          totals.set(key, v);
-        }
+        if (manager || student) learners.add(p.id);
       }
       for (const e of manager ? list : published) {
         if (last("withdrawResult", e.id)) continue;
@@ -350,7 +350,7 @@ export function exams(x: Context) {
           pub = last("publishResult", e.id);
         row(
           "Attempt history",
-          "Subject|Student|Attempt|IA|SEE|Grade|Points|Outcome|Recognition|Status|Recorded",
+          "Subject|Student|Attempt|IA|SEE|Grade|Points|Outcome|Recognition|Status|Recorded|Attempt semester|Credits",
           [
             label,
             name(p.id),
@@ -363,6 +363,8 @@ export function exams(x: Context) {
             v.award,
             pub ? "Published" : "Draft",
             stamp(e.at),
+            v.term || s.data.semester,
+            v.credits,
           ],
         );
         if (hod && !pub)
@@ -451,9 +453,22 @@ export function exams(x: Context) {
             ? v.credits
             : s.data.credits;
         amount(credits, 100);
+        check((+credits === 0) === (+s.data.credits === 0),
+          "Check whether this course carries credits.");
+        const term = rules.gpaPolicy === earnedGpa ? v.term : s.data.semester;
+        const previousTerm = prior.at(-1)?.v.term || s.data.semester;
+        if (rules.gpaPolicy === earnedGpa) {
+          check(+term >= +s.data.semester && +term <= +p.data.semester,
+            "The attempt must fall between the subject semester and the student's current semester.");
+          check(v.attempt === "Revaluation" ? term === previousTerm : +term >= +previousTerm,
+            "Revaluations retain their original semester. New attempts cannot precede the last one.");
+          if (v.attempt === "Regular" && !o.seats.find(seat => seat.student === p.id)?.backlog)
+            check(term === s.data.semester, "Regular results use the subject semester.");
+        }
         add("result", o.id, {
           student: p.id,
           attempt: v.attempt,
+          term,
           reason: v.reason,
           award: v.award,
           credits,
@@ -464,6 +479,9 @@ export function exams(x: Context) {
       };
       const fields = [
         pick("attempt", "Attempt", ["Regular", "Revaluation", "Supplementary"]),
+        ...(rules.gpaPolicy === earnedGpa ? [
+          pick("term", "Semester of examination", ["3","4","5","6","7","8"].filter(t => +t >= +s.data.semester)),
+        ] : []),
         ...(rules.creditBasis === "Approved attempt credits"
           ? [field("credits", "Verified credits", "number")]
           : []),
@@ -508,35 +526,7 @@ export function exams(x: Context) {
       );
     }
   }
-  for (const r of totals.values()) {
-    const items = [...r.values];
-    for (const term of new Set(items.map(([key]) => key.split("|")[0]))) {
-      const rows = items.filter(([key]) => key.startsWith(term + "|"));
-      row(
-        "Academic progress",
-        "Student|Scheme|Semester|SGPA|CGPA|Active backlogs",
-        [
-          name(r.s),
-          r.section,
-          term,
-          gpa(
-            rows.map(([, v]) => v),
-            r.rules,
-          ),
-          gpa(
-            items
-              .filter(([key]) => +key.split("|")[0] <= +term)
-              .map(([, v]) => v),
-            r.rules,
-          ),
-          rows
-            .filter(([, v]) => v?.outcome === "Fail")
-            .map(([key]) => key.split("|")[1])
-            .join(", ") || "—",
-        ],
-      );
-    }
-  }
+  for (const id of learners) academicProgress(x, id);
   for (const [group, t] of stats)
     row(
       "Batch performance",

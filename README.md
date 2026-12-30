@@ -4,7 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.18 · Offline timetables, attendance drafts and parent notification retries**
+**2.0.0-dev.19 · Academic calculations and GPA review**
+
+[Calculation methods and worked example](docs/implementation/academic-calculations.md) · [Tests](tests/unit/transcript.test.ts)
+
+Exams, mentoring, placements and promotion reports now share subject result selection. Existing schemes retain their calculation method. The optional attempt-semester method reproduces the VTU 2022 Appendix I(a) example. Institution-specific rules still need review. GPA exclusions require a coordinator request and independent HOD approval.
+
+### Offline timetables, attendance drafts and parent notification retries
 
 [Offline guide](docs/implementation/persistence-offline.md) · [Test the delivery queue](docs/implementation/data-files-jobs.md#parent-delivery-simulation-in-dev18)
 

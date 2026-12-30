@@ -9,13 +9,14 @@ import { attendanceAccess, reports } from "@/shared/attendance";
 import { attendance } from "../attendance/service";
 import { assessments } from "../assessments/service";
 import { assessmentAccess, statistics } from "@/shared/assessments";
-import { currentResult } from "../campus/exams";
+import { recordsFor, selectedThrough } from "../campus/transcript";
+import { ticks } from "@/shared/assessments";
 import { assignment, localDay } from "../academics/catalogue";
 import { type Spec, type Source, type Preview, type Sheet, validDay } from "@/shared/reports";
 
 // Deliberate allowlist. Never discover reportable tables from the whole event log.
 const tables: Partial<Record<Area, string[]>> = {
-  exams: ["Examination timetable", "Academic progress", "Batch performance", "Backlog history", "Faculty subject performance", "Eligibility and results"],
+  exams: ["Examination timetable", "Academic progress", "CGPA calculation details", "GPA exclusions", "Batch performance", "Backlog history", "Faculty subject performance", "Eligibility and results"],
   workload: ["Weekly workload"],
   diary: ["Syllabus progress"],
   learning: ["Assignment performance"],
@@ -52,7 +53,10 @@ export function sources(a: Actor) {
   if (g.department?.id === CSE.id && ["hod", "student"].includes(g.role)) add("promotion", "Promotion eligibility review", "Academics");
   if (assessmentAccess(g)) add("marks", "Internal assessment", "Academics");
   if (g.department?.id === CSE.id && ["mentor", "student"].includes(g.role)) add("progress", "Academic progress summary", "Academics");
-  for (const area of allowed(g)) for (const t of tables[area] ?? []) add(area + "/" + t, t, modules[area]);
+  for (const area of allowed(g)) for (const t of tables[area] ?? []) {
+    if (g.role === "faculty" && ["CGPA calculation details","GPA exclusions"].includes(t)) continue;
+    add(area + "/" + t, t, modules[area]);
+  }
   return list;
 }
 export function dates(s: State, a: Actor, n: number) {
@@ -83,24 +87,19 @@ function data(s: State, a: Actor, n: number, id: string): Sheet {
         semester = Number(d.semester),
         target = semester + 1;
       const scheme = assignment(s.academics?.entries ?? [], d, x.today)?.scheme;
-      const groups = new Map<string, typeof x.catalog>();
-      for (const course of x.catalog) {
-        if (course.s.scheme !== scheme?.id || Number(course.s.data.semester) > semester || !course.o.seats.some(r => r.student === p.id)) continue;
-        const code = course.s.data.semester + "/" + course.s.data.code;
-        groups.set(code, [...(groups.get(code) ?? []), course]);
+      const groups = recordsFor(x, p.id).filter(r => r.scheme === scheme?.id && r.term <= semester);
+      let earned = 0n, backlogs = 0, missing = 0;
+      for (const group of groups) {
+        const latest = selectedThrough(group, semester);
+        if (!latest) missing++;
+        else if (latest.v.outcome === "Pass") earned += ticks(latest.v.credits);
+        else backlogs++;
       }
-      let earned = 0,
-        backlogs = 0,
-        missing = 0;
-      for (const group of groups.values()) {
-        const records = group.map(k => currentResult(x.all("result", k.o.id).filter(t => t.v.student === p.id && x.last("publishResult", t.id)), k.rules.repeat)).filter(t => t !== undefined).sort((a, b) => a.at - b.at);
-        const latest = scheme?.data.repeat === "Best verified" ? records.sort((a, b) => +b.v.points - +a.v.points || +b.v.see - +a.v.see)[0] : records.at(-1);
-        if (!latest) missing++;else if (latest.v.outcome === "Pass") earned += Math.round(+latest.v.credits * 10000);else backlogs++;
-      }
-      const ready = !!scheme && groups.size > 0 && missing === 0 && [...groups.keys()].some(k => k.startsWith(semester + "/"));
-      const eligible = scheme && scheme.data.targets.split(",").includes(String(target)) && earned >= Math.round(+scheme.data.minimum * 10000) && backlogs <= +scheme.data.backlogs;
+      const ready = !!scheme && missing === 0 && groups.some(g => g.term === semester);
+      const eligible = scheme && scheme.data.targets.split(",").includes(String(target)) &&
+        earned >= ticks(scheme.data.minimum) && backlogs <= +scheme.data.backlogs;
       const status = semester >= 8 ? "Final semester" : !ready ? "Incomplete" : eligible ? "Meets recorded rules" : "Below requirements";
-      return [d.batch, d.section, d.semester, d.identifier, d.name, d.scheme, semester >= 8 ? "—" : target, earned / 10000, scheme?.data.minimum ?? "—", backlogs, scheme?.data.backlogs ?? "—", missing, status];
+      return [d.batch, d.section, d.semester, d.identifier, d.name, d.scheme, semester >= 8 ? "—" : target, Number(earned) / 10000, scheme?.data.minimum ?? "—", backlogs, scheme?.data.backlogs ?? "—", missing, status];
     });
     return simple("Batch|Section|Semester|USN|Student|Scheme|Target semester|Credits|Required credits|Backlogs|Limit|Missing|Status", rows);
   }
@@ -188,6 +187,8 @@ export function preview(s: State, a: Actor, n: number, value: unknown): Preview 
     return spec.filters.every(([k, v]) => v.startsWith("=") ? row[fields.indexOf(k)] === v.slice(1) : match(row[fields.indexOf(k)] ?? "", v)) && (!spec.query || row.some(v => match(v, spec.query)));
   });
   const warnings: string[] = [];
+  if (src.id === "exams/Academic progress" && selected.some(r => r[fields.indexOf("Excluded subjects")] !== "—"))
+    warnings.push("A GPA includes approved exclusions. Confirm the missing results separately for promotion and placement.");
   if (src.id === "promotion") warnings.push("Advisory only. Verify prior credits, missing enrollments and first-year handover before promotion.");
   if (!selected.length) warnings.push("No visible rows match this selection.");
   const incomplete = selected.filter(r => r.some(v => /^(Missing|Incomplete|Pending|Unmarked|Unavailable|Provisional)(\b|$)/i.test(v)) || Number(r[fields.indexOf("Missing")]) > 0).length;

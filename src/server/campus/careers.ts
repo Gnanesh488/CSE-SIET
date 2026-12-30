@@ -10,7 +10,7 @@ import {
 } from "./core";
 import { stamp } from "@/shared/campus";
 import { requireThat as check } from "../records/register";
-import { transcript } from "./mentoring";
+import { transcript } from "./transcript";
 const required = { ...files, optional: false };
 export function careers(x: Context) {
   const {

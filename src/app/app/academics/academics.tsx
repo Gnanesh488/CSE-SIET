@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import {
   labels,
-  groups,
+  groups, standardGpa,
   approved,
   weekdays,
   teachingDays,
@@ -49,7 +49,7 @@ function value(kind: Kind, key: string, v: string, entries: Edition[]) {
     const e = entries.find((x) => x.id === v);
     return e ? title(e) : "Unavailable";
   }
-  return v || "—";
+  return v || (key === "gpaPolicy" ? standardGpa : "—");
 }
 
 function Editor({
@@ -66,7 +66,7 @@ function Editor({
       <legend>{g.title}</legend>
       <div className="rec-grid">
         {g.fields.map((f) => {
-          const v = seed[f.key] ?? "";
+          const v = seed[f.key] ?? (f.key === "gpaPolicy" ? standardGpa : "");
           if (f.type === "week")
             return (
               <fieldset key={f.key} className="ac-wide">

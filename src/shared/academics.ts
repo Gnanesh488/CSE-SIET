@@ -42,6 +42,8 @@ export function academicAccess(g: Grant) {
     return "prepare";
   return "read";
 }
+export const standardGpa = "Subject semester";
+export const earnedGpa = "Attempt semester and earned CGPA credits";
 export const categories = ["Theory", "Laboratory", "Integrated"];
 export const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 type Field = {
@@ -146,6 +148,7 @@ export const groups = {
         "textarea",
         "One per line, highest first. Use minimum %, grade, points, pass or fail. End at 0%.",
       ),
+      choice("gpaPolicy", "GPA calculation method", [standardGpa, earnedGpa]),
       choice("creditBasis", "SGPA and CGPA credit basis", [
         "Scheme credits",
         "Approved attempt credits",
@@ -286,6 +289,7 @@ export const example: Record<Kind, Fields> = {
       ),
     ),
     bands: "80,A,9,pass\n50,B,6,pass\n0,F,0,fail",
+    gpaPolicy: standardGpa,
     creditBasis: "Scheme credits",
     repeat: "Latest verified",
     incomplete: "Unavailable",

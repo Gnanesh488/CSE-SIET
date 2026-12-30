@@ -1,6 +1,6 @@
 # P1–P6 release audit
 
-**30 December 2026 · Production release blocked · Synthetic CSE data only**
+**31 December 2026 · Production release blocked · Synthetic CSE data only**
 
 ## Regression results · 2.0.0-dev.15
 
@@ -33,7 +33,7 @@ The [approved register](../requirements-register.csv) contains 1,244 distinct ID
 | Phase | Rows | Remaining work identified in the preview |
 | --- | ---: | --- |
 | [P1 · Core records and academics](audit/p1.csv) | 599 | The [local directory](../../src/server/auth/store.ts) caps accounts at 100. Transition academic data from single-process JSON to hosted relational storage and private file storage. Rehearse load with 1,000 students, 100 staff and 200 concurrent users. [The dev.18 preview](persistence-offline.md) supports weekly timetable snapshots, encrypted attendance drafts and review of offline diary notes. Verify institutional device policy and recovery across browsers. |
-| [P2 · Academic services](audit/p2.csv) | 186 | Obtain the official university workbook and rule examples. Reconcile the configured approved-exclusion option with the GPA path that returns Incomplete for missing attempts. Verify first-year transfers and transcript completeness. Prove consent and delivery with actual approved providers. |
+| [P2 · Academic services](audit/p2.csv) | 186 | Obtain the official university workbook and rule examples. Verify the [dev.19 GPA policies and exclusion workflow](academic-calculations.md) against applicable schemes and approved SIET examples. Verify first-year transfers and transcript completeness. Prove consent and delivery with actual approved providers. |
 | [P3 · Student services](audit/p3.csv) | 123 | Validate counselling confidentiality and anonymous feedback in the hosted environment. Review the single-question survey limits and local vocabulary-based project comparison. Recheck R03 on hosted storage. |
 | [P4 · Administration](audit/p4.csv) | 123 | Confirm signature and seal authority, event issuance policy, staff-only loans, financial year, and one-final-invoice-per-purchase handling. Verify institution-approved formats and revocation across modules. |
 | [P5 · Accreditation](audit/p5.csv) | 130 | Reconcile course files and historical counts. Confirm outcome weights, evidence definitions and accreditation editions. Review summary-based and manually supplied metrics before institutional submission. |

@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.18",
+  "version": "2.0.0-dev.19",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {

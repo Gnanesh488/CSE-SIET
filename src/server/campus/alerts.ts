@@ -1,3 +1,4 @@
+import { exclusionState, recordsFor } from "./transcript";
 import { deliveryIndex } from "./parents";
 import {
   calendarEntries,
@@ -175,6 +176,13 @@ export function alerts(
       );
   }
   if (hod) {
+    if (all("excludeGpa").length) {
+      const awaiting = ctx.students.reduce((sum, p) => sum + recordsFor(ctx,p.id).filter(r => {
+        const item = exclusionState(ctx,r);
+        return item.status === "Awaiting HOD" && item.request?.by !== ctx.uid;
+      }).length,0);
+      count("exams", "GPA exclusions awaiting review", awaiting);
+    }
     count(
       "exams",
       "Result drafts",

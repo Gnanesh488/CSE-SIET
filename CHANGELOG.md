@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.19 — 2026-12-31
+
+- Added attempt-semester SGPA and earned-credit CGPA as a scheme option. Existing editions retain the subject-semester method.
+- Unified attempt selection across exams, mentoring, placement checks and the promotion report. Revaluations replace the related offering's attempt.
+- Added exam coordinator requests, independent HOD decisions and revocation for missing results under an approved exclusion policy.
+- Added cumulative credit details, exclusion warnings and exact fractional credit tests. See the [VTU 2022 numerical check](docs/implementation/academic-calculations.md).
+
 ## 2.0.0-dev.18 — 2026-12-30
 
 - Added read-only weekly timetable snapshots for students and multiple eligible faculty registers per saved week.

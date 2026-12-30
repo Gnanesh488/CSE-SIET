@@ -1,6 +1,6 @@
 import { assessmentGroups } from "@/shared/assessments";
 import {
-  groups,
+  groups, standardGpa,
   weekdays,
   categories,
   teachingDays,
@@ -144,11 +144,12 @@ function scheme(d: Fields) {
         !codes.has(grade.toUpperCase()) &&
         decimal.test(points) &&
         +points <= 10 &&
+        (result !== "fail" || +points === 0) &&
         ["pass", "fail"].includes(result) &&
         (!fail || result === "fail"),
       "Check grade band " +
         (index + 1) +
-        ". Use descending thresholds, unique codes and 0–10 points.",
+        ". Use descending thresholds, unique codes, 0–10 points and zero for failures.",
     );
     codes.add(grade.toUpperCase());
     last = +min;
@@ -179,7 +180,7 @@ export function validate(kind: Kind, input: unknown, entries: Edition[]) {
   for (const f of columns) {
     const lines = f.type === "textarea";
     const v = plain(
-      (input as Fields)[f.key] ?? "",
+      (input as Fields)[f.key] ?? (f.key === "gpaPolicy" ? standardGpa : ""),
       lines ? 4000 : f.key.startsWith("pattern") ? 900 : 120,
       lines,
     );

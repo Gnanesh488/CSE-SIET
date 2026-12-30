@@ -1,3 +1,5 @@
+import { transcript } from "@/server/campus/transcript";
+import { earnedGpa } from "@/shared/academics";
 import { splitState, joinState } from "@/server/auth/entities";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "@/server/records/register";
@@ -213,6 +215,107 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       expect(report("progress", mentor).rows[0][2]).toContain("1/2");
       expect(report("attendance", s).rows[0]).toContain("Recorded");
       expect(JSON.stringify(report("progress", mentor))).not.toContain("9999999999");
+    });
+    it("requires independent review and keeps a GPA-only exception out of placement and promotion", () => {
+      const f = results();
+      const coord = actor("coordinator","reviewer");
+      coord.active.scope = "exams:manage";
+      const rules = f.state.academics!.entries.find(e => e.kind === "scheme")!;
+      rules.data = {...rules.data, incomplete:"Approved exclusion"};
+      const courses = f.state.courses!;
+      const subject = structuredClone(courses.subjects[0]);
+      subject.id = "additional";
+      subject.data.code = "SYN302";
+      courses.subjects.push(subject);
+      const offer = structuredClone(courses.offers[0]);
+      offer.id = "extra";
+      offer.subject = subject.id;
+      offer.seats = offer.seats.filter(seat=>seat.student === "S2");
+      courses.offers.push(offer);
+      const transcriptReport = () => f.report("exams/Academic progress",other);
+      const can = (a:Actor,prefix:string) => f.view(a,"exams").screen.forms.some(q=>q.id.startsWith(prefix));
+      expect(transcriptReport().rows[0][4]).toBe("Incomplete");
+      expect(can(other,"excludeGpa:")).toBe(false);
+      expect(can(hod,"excludeGpa:")).toBe(false);
+      f.send(coord,"exams","excludeGpa:",{reason:"Restricted request details"});
+      expect(transcriptReport().rows[0][4]).toBe("Incomplete");
+      expect(can(actor("hod","reviewer"),"reviewGpa:")).toBe(false);
+      expect(JSON.stringify(f.view(other,"exams").screen)).not.toContain("Restricted request details");
+      expect(JSON.stringify(f.view(s,"exams").screen)).not.toContain("SYN302");
+      f.send(hod,"exams","reviewGpa:",approve);
+      expect(transcriptReport().rows[0][4]).toBe("9.00");
+      expect(transcriptReport().rows[0][9]).toBe("SYN302");
+      const detail = f.report("exams/CGPA calculation details",other);
+      expect(detail.rows.map(row=>row.slice(-2))).toEqual([["4","36"],["0","0"]]);
+      expect(detail.rows[1]).toContain("Approved exclusion");
+      expect(()=>f.report("exams/CGPA calculation details",faculty)).toThrow();
+      expect(transcriptReport().warnings.join()).toContain("approved exclusions");
+      expect(transcript(f.view(hod,"exams"),"S2")).toMatchObject({cgpa:"9.00",pending:true});
+      expect(f.report("promotion",other).rows[0].at(-1)).toBe("Incomplete");
+      f.send(hod,"exams","revokeGpa:",{reason});
+      expect(transcriptReport().rows[0][4]).toBe("Incomplete");
+      expect(f.state.audit.some(e=>e.action==="exams.revokeGpa")).toBe(true);
+    });
+    it("rejects GPA exclusions under default rules and supersedes approvals when results arrive",()=>{
+      const f = setup(graded());
+      const coord = actor("coordinator","examiner");
+      coord.active.scope = "exams:manage";
+      const can = () => f.view(coord,"exams").screen.forms.some(q=>q.id.startsWith("excludeGpa:"));
+      expect(can()).toBe(false);
+      const rules = f.state.academics!.entries.find(e => e.kind === "scheme")!;
+      rules.data = {...rules.data,incomplete:"Approved exclusion"};
+      f.send(coord,"exams","excludeGpa:",{reason});
+      f.send(hod,"exams","reviewGpa:",{reason,decision:"Reject"});
+      expect(f.table("exams","GPA exclusions")[0]).toContain("Rejected");
+      f.send(coord,"exams","excludeGpa:",{reason});
+      f.send(hod,"exams","reviewGpa:",approve);
+      f.send(hod,"exams","result:",{usn:"S1",see:"10",attempt:"Regular",reason});
+      expect(f.table("exams","GPA exclusions")[0]).toContain("Superseded");
+      f.send(hod,"exams","withdrawResult:",{reason});
+      expect(f.table("exams","GPA exclusions")[0]).toContain("Superseded");
+      f.send(hod,"exams","result:",{usn:"S1",see:"10",attempt:"Regular",reason});
+      f.send(hod,"exams","publishResult:",{reason});
+      expect(f.report("exams/Academic progress",s).rows[0][5]).toBe("SYN301");
+      expect(f.report("exams/GPA exclusions",s).rows[0]).toContain("Superseded");
+    });
+    it("validates examination semesters and keeps an earlier failure visible after clearing it",()=>{
+      const f = setup(graded());
+      const rules = f.state.academics!.entries.find(e => e.kind === "scheme")!;
+      rules.data = {...rules.data,gpaPolicy:earnedGpa};
+      const submit = (term:string,attempt:string,see="45") =>
+        f.send(hod,"exams","result:",{usn:"S1",see,attempt,term,reason});
+      expect(()=>submit("4","Regular")).toThrow();
+      submit("3","Regular","10");
+      f.send(hod,"exams","publishResult:",{reason});
+      f.state.register!.people.find(p=>p.id==="S1")!.data.semester="4";
+      expect(()=>submit("4","Revaluation")).toThrow(/Revaluations/);
+      submit("4","Supplementary");
+      expect(f.report("exams/Academic progress",s).rows).toHaveLength(1);
+      f.send(hod,"exams","publishResult:",{reason});
+      const rows = f.report("exams/Academic progress",s).rows;
+      expect(rows.map(r=>r.slice(2,6))).toEqual([
+        ["3","0.00","Unavailable","SYN301"],["4","9.00","9.00","—"]]);
+      expect(transcript(f.view(hod,"exams"),"S1")).toMatchObject({cgpa:"9.00",failures:[],pending:false});
+    });
+    it("clears a backlog across offerings without granting other teachers transcript access",()=>{
+      const f = results();
+      const course = f.state.courses!.offers[0];
+      const repeat = structuredClone(course);
+      repeat.id = "later-offering";
+      repeat.seats = repeat.seats.filter(s => s.student === "S1");
+      repeat.seats[0].backlog = true;
+      f.state.courses!.offers.unshift(repeat);
+      const events = f.state.campus!.events;
+      const pass = events.find(e=>e.kind==="result" && e.v.student==="S2")!;
+      const approval = events.find(e=>e.kind==="publishResult" && e.ref===pass.id)!;
+      events.push({...pass,id:"second",ref:repeat.id,v:{...pass.v,student:"S1"}},
+        {...approval,id:"second-published",ref:"second"});
+      const progress = f.report("exams/Academic progress",s).rows[0];
+      expect(progress.slice(3,8)).toEqual(["9.00","9.00","—","4","4"]);
+      expect(f.report("exams/Backlog history",s).rows.map(row=>row.at(-1))).toEqual(["Cleared"]);
+      expect(transcript(f.view(hod,"exams"),"S1")).toMatchObject({cgpa:"9.00",failures:[]});
+      expect(f.report("promotion",s).rows[0][9]).toBe("0");
+      expect(()=>f.report("exams/CGPA calculation details",faculty)).toThrow();
     });
     it("X02 reconciles a failed attempt and revaluation with annual results and published progress", () => {
       const {
