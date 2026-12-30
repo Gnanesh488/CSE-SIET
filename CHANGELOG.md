@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased · 2026-12-30
+## 2.0.0-dev.15 — 2026-12-30
+
+- Read the latest approved topic revision in both the teaching diary and course file. Keep logged hours on the original topic.
+- Count scoped offering enrollments for batch and faculty summaries, including published revaluations. Keep current-student checks on result entry.
+- Remove the linked activity download after a QR participation document is revoked. Preserve attendance and points.
+- Added six standard regression checks for R01–R03. No data migration is required.
+
+### Audit of 2.0.0-dev.14
 
 - Mapped 1,244 requirements and 16 release gates in the [P1–P6 audit](docs/implementation/release-audit.md).
 - Added 27 standard tests and three separate release checks for revised hours, historical cohorts and revoked participation samples. The three release checks fail on dev.14. Application behavior is unchanged.

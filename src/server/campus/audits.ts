@@ -3,6 +3,7 @@ import { stamp } from "@/shared/campus";
 import { requireThat as check } from "../records/register";
 import { user } from "./operations";
 import { assignAction, improvements, resolveAction, yearField, years, yearName } from "./quality-actions";
+import { lessonPlan } from "./learning";
 import { yearly } from "./evidence";
 import { locked, pct } from "./attainment";
 import { evidenceStatus } from "./accreditation";
@@ -107,7 +108,13 @@ export function audits(x: Context) {
     if (missing.length) incomplete++;
     row("Course file checklist", "Course|Batch|Required sections|Present|Missing", [label, o.batchLabel, mandatory.length, mandatory.length - missing.length, missing.join(" · ") || "None"]);
     row("Compiled course files", "Course|Syllabus|Outcomes|Topics|Diary entries|Attendance registers|Published IA|Assignments|Resources|Attainment", [label, s.data.syllabus, s.data.outcomes, topics.length, diary.length, attended.length, published.length + "/" + components.length, counts[5], counts[6], snapshot ? "Published" : "Pending"]);
-    for (const t of topics) row("Lesson coverage", "Course|Module|Topic|CO|Planned hours|Logged hours", [label, t.v.module, t.v.title, t.v.co, t.v.hours, all("diary", t.id).reduce((a, b) => a + Number(b.v.hours), 0).toFixed(2)]);
+    for (const t of topics) {
+      const { plan } = lessonPlan(x, t);
+      const logged = all("diary", t.id).reduce((sum, entry) => sum + Number(entry.v.hours), 0);
+      row("Lesson coverage", "Course|Module|Topic|CO|Planned hours|Logged hours", [
+        label, plan.module, plan.title, plan.co, plan.hours, logged.toFixed(2)
+      ]);
+    }
     if (snapshot) {
       for (const item of snapshot.items) row("Question to CO report", "Course|Assessment|Item|CO|Max", [label, item.kind, item.label, item.co, item.max]);
       for (const m of snapshot.matrix) row("Outcome mapping report", "Course|CO|Destination|Strength", [label, m.from, m.to, m.strength]);

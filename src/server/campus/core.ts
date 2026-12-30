@@ -153,6 +153,8 @@ export function context(
         s,
         rules,
         c,
+        // Scoped offering seats survive graduation. Use the active roster for entry.
+        enrollments: seats,
         roster,
         duties,
         label: [s.data.code, s.data.name, o.yearLabel, o.section].join(" · "),

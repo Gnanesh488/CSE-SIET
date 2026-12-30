@@ -675,6 +675,15 @@ function assignment(x: Context, k: Course, e: Event) {
   );
 }
 
+// Diary entries stay attached to the original topic across plan revisions.
+export function lessonPlan(x: Context, topic: Event) {
+  const changes = x.all("revise", topic.id);
+  const approved = changes.findLast(
+    (t) => x.last("revisionReview", t.id)?.v.decision === "Approve",
+  );
+  return { changes, plan: approved?.v ?? topic.v };
+}
+
 export function diary(x: Context) {
   const {
     catalog,
@@ -737,12 +746,8 @@ export function diary(x: Context) {
     let planned = 0,
       completed = 0;
     for (const e of all("topic", o.id)) {
-      const changes = all("revise", e.id);
-      const current = changes.findLast(
-        (t) => last("revisionReview", t.id)?.v.decision === "Approve",
-      );
-      const v = current?.v ?? e.v,
-        review = last("planReview", e.id),
+      const { changes, plan: v } = lessonPlan(x, e);
+      const review = last("planReview", e.id),
         approved = review?.v.decision === "Approve";
       if (
         (student && !approved) ||

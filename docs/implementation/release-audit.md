@@ -2,9 +2,21 @@
 
 **30 December 2026 · Production release blocked · Synthetic CSE data only**
 
-The [development preview](https://github.com/Gnanesh488/CSE-SIET/tree/8c75f2f2d4971b78a1b3ee602afde3f451dac379) remains at 2.0.0-dev.14. This audit adds tests and review evidence. It changes no application behavior. All 228 standard tests passed locally, including 27 added checks. Three additional release checks failed. None of the [16 release gates](audit/gates.csv) has institutional sign-off in this audit.
+## Regression results · 2.0.0-dev.15
 
-## Fix first
+**R01, R02 and R03 are fixed in the synthetic preview.** The six checks in [cross-phase.ts](../../tests/unit/cross-phase.ts) now run with every standard suite. Running the same tests against the [dev.14 audit checkout](https://github.com/Gnanesh488/CSE-SIET/tree/a98641a1b46f7d28fc4f40e8ffde46c04bbb7b67) reproduced six failures. All six pass on dev.15. The [16 release gates](audit/gates.csv) still need review.
+
+| Finding | Verified behavior |
+| --- | --- |
+| R01 | The diary and course file share the latest approved plan. Pending and rejected changes leave approved hours intact. A later approval updates both views and preserves the diary history. |
+| R02 | Historical batch and faculty totals count students in the authorized offering and lab. Published revaluations count once. Inactive students stay outside the active entry roster. Department totals remain available when the whole roster has left. |
+| R03 | Both certificate views use the event registration to locate the same revocation. A previously issued activity link disappears from the server download map for the participant and staff. The other participant retains access. Attendance and activity points remain. Existing files saved outside the system cannot be recalled. |
+
+No schema migration is required. Regenerate current reports for corrected values. Existing saved report snapshots retain their original values.
+
+## Original findings · 2.0.0-dev.14
+
+The [original audit](https://github.com/Gnanesh488/CSE-SIET/blob/a98641a1b46f7d28fc4f40e8ffde46c04bbb7b67/docs/implementation/release-audit.md) recorded 228 passing standard tests and three failing separate checks. This table preserves the initial observations.
 
 | Check | Reproduction and observed result | Recommended fix and retest |
 | --- | --- | --- |
@@ -12,7 +24,7 @@ The [development preview](https://github.com/Gnanesh488/CSE-SIET/tree/8c75f2f2d4
 | R02 · Historical results | Start with two published results. Set one learner to a simulated graduated, disabled state. The batch report drops from **2 to 1**. The annual comparison still shows one pass out of two. The stored results remain present. | [Exam analysis](../../src/server/campus/exams.ts) uses the [current roster](../../src/server/campus/core.ts). Select the historical enrollment cohort for that offering and period, then enforce current viewer permissions. Retest transfers, withdrawals and revaluations. |
 | R03 · Participation certificates | Issue and revoke an event document. [Document verification](../../src/server/campus/documents.ts) shows revoked and removes its download. [Activities](../../src/server/campus/activities.ts) still offers **one separate printable HTML sample** for that event. | Link both views to the same issuance record. Suppress the stale sample on revocation. Retest download, QR status and reissue. The QR check itself passed. |
 
-Run the three checks below before promoting a build. A standard CI pass alone leaves all three unresolved. Once fixed, include the assertions in the standard suite.
+The findings below identify the original regression cases. Recheck them on hosted staging with institution-approved scenarios.
 
 ## Coverage register
 
@@ -22,7 +34,7 @@ The [approved register](../requirements-register.csv) contains 1,244 distinct ID
 | --- | ---: | --- |
 | [P1 · Core records and academics](audit/p1.csv) | 599 | The [local directory](../../src/server/auth/store.ts) caps accounts at 100. Transition academic data from single-process JSON to hosted relational storage and private file storage. Rehearse load with 1,000 students, 100 staff and 200 concurrent users. [Offline marking](p1-attendance.md) depends on the open page and session. Add cold start, persistent roster and timetable access, diary drafts and tested recovery across restarts. |
 | [P2 · Academic services](audit/p2.csv) | 186 | Obtain the official university workbook and rule examples. Reconcile the configured approved-exclusion option with the GPA path that returns Incomplete for missing attempts. Verify first-year transfers and transcript completeness. Prove consent and delivery with actual approved providers. |
-| [P3 · Student services](audit/p3.csv) | 123 | Validate counselling confidentiality and anonymous feedback in the hosted environment. Review the single-question survey limits and local vocabulary-based project comparison. Resolve R03. |
+| [P3 · Student services](audit/p3.csv) | 123 | Validate counselling confidentiality and anonymous feedback in the hosted environment. Review the single-question survey limits and local vocabulary-based project comparison. Recheck R03 on hosted storage. |
 | [P4 · Administration](audit/p4.csv) | 123 | Confirm signature and seal authority, event issuance policy, staff-only loans, financial year, and one-final-invoice-per-purchase handling. Verify institution-approved formats and revocation across modules. |
 | [P5 · Accreditation](audit/p5.csv) | 130 | Reconcile course files and historical counts. Confirm outcome weights, evidence definitions and accreditation editions. Review summary-based and manually supplied metrics before institutional submission. |
 | [P6 · Reporting and automation](audit/p6.csv) | 83 | Move scheduled processing to a durable worker. Exercise provider outages, retries and background delivery. Check localized UI and PDF font coverage, large reports and completeness warnings. The preview caps snapshots at 10,000 rows and 3 MB each. |
@@ -50,7 +62,7 @@ The [17 arithmetic checks](../../tests/unit/release-calculations.test.ts) plus X
 
 ## Reproduce
 
-Use Node 24 in a clean synthetic checkout. The first command group runs lint, type checks, standard tests and a production build. The second runs only the three failing acceptance checks. The optional browser run uses Chromium and the repository's synthetic identity setup.
+Use Node 24 in a clean synthetic checkout. The first command group runs lint, type checks, standard tests and a production build. The second runs just the six regression checks. The optional browser run uses Chromium and the repository's synthetic identity setup.
 
 ```sh
 npm ci
@@ -58,7 +70,7 @@ npm run check
 ```
 
 ```sh
-SIET_RELEASE_PROBES=1 npm test -- tests/unit/courses.test.ts -t 'Release probes'
+npm test -- tests/unit/courses.test.ts -t 'Release regressions'
 ```
 
 ```sh
@@ -68,7 +80,7 @@ npm run test:identity
 
 ## Order of work
 
-1. Fix R01–R03 together and move the checks into regular regression testing.
+1. Keep R01–R03 in regular regression testing and verify equivalent staging behavior.
 2. Complete hosted persistence, offline recovery and durable jobs. Repeat cross-role, restore, load and integration tests on staging.
 3. Reconcile official rules and formats, live services or authorized alternatives, and data handling policy with SIET. Obtain authorization before any real-data migration.
 4. Record migration reconciliations, independent security review, accessibility checks, role-based UAT, training, rollback rehearsal and institutional release approval.

@@ -102,7 +102,7 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
     f.send(hod, "diary", "planReview:", approve);
     return f;
   }
-  function event() {
+  function event(bothPresent = false) {
     const f = setup(register().state);
     f.send(hod, "documents", "letterhead", {
       heading: "Sample",
@@ -136,7 +136,7 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
     const at = n + 7200000;
     f.send(faculty, "activities", "presence:", {
       [a.id]: "Present",
-      [b.id]: "Absent"
+      [b.id]: bothPresent ? "Present" : "Absent"
     }, at);
     f.send(hod, "activities", "issue:", {
       points: "3",
@@ -461,8 +461,7 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       }
     }, 20000);
   });
-  // Additional acceptance checks are run explicitly during the release audit.
-  if (process.env.SIET_RELEASE_PROBES === "1") describe("Release probes", () => {
+  describe("Release regressions", () => {
     it("R01 approved revised hours must match the compiled course file", () => {
       const f = topic();
       f.send(teacher, "diary", "revise:", {
@@ -474,6 +473,27 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       expect(f.table("diary", "Lesson plan")[0][4]).toBe("4");
       expect(f.table("audits", "Lesson coverage")[0][4]).toBe("4");
     });
+    it("R01 keeps the last approval through pending, rejected and later revisions", () => {
+      const f = topic();
+      const revise = (hours: string) =>
+        f.send(teacher, "diary", "revise:", { hours, due: day, reason });
+      const checkHours = (hours: string) => {
+        expect(f.table("diary", "Lesson plan")[0][4]).toBe(hours);
+        expect(f.table("audits", "Lesson coverage")[0][4]).toBe(hours);
+        expect(f.report("diary/Syllabus progress").rows[0][1]).toBe(hours + ".00");
+      };
+      revise("4");
+      checkHours("2");
+      f.send(hod, "diary", "revisionReview:", approve);
+      revise("7");
+      checkHours("4");
+      f.send(hod, "diary", "revisionReview:", { decision: "Reject", reason });
+      checkHours("4");
+      revise("5");
+      f.send(hod, "diary", "revisionReview:", approve);
+      checkHours("5");
+      expect(f.table("diary", "Plan revision history")).toHaveLength(3);
+    });
     it("R02 graduation must preserve historical batch counts", () => {
       const f = results();
       const count = () => f.report("exams/Batch performance").rows[0][1];
@@ -484,6 +504,31 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       f.state.accounts.find(a => a.id === p.owner)!.disabled = true;
       expect(f.report("audits/Annual department comparison").rows.find(r => r[1] === "Academic results")![2]).toContain("1 / 2");
       expect(count()).toBe("2");
+    });
+    it("R02 preserves published revaluations and lab totals without restoring entry rights", () => {
+      const f = results();
+      const batch = () => f.table("exams", "Batch performance")[0].slice(1);
+      const labTotals = () => f.table("exams", "Faculty subject performance")
+        .find(row => row[3] === "G1")!.slice(4, 8);
+      const scoped = f.view(teacher, "exams").screen.tables
+        .find(t => t.title === "Batch performance")!;
+      expect(scoped.rows[0].slice(1, 5)).toEqual(["1", "0", "1", "0"]);
+      f.send(hod, "exams", "result:", {
+        usn: "S1", see: "45", attempt: "Revaluation", reason
+      });
+      expect(batch()).toEqual(["2", "1", "1", "0", "50.00"]);
+      f.send(hod, "exams", "publishResult:", { reason });
+      const person = f.state.register!.people.find(p => p.id === "S1")!;
+      person.data.status = "discontinued";
+      expect(batch()).toEqual(["2", "2", "0", "0", "100.00"]);
+      expect(labTotals()).toEqual(["1", "1", "1", "0"]);
+      expect(() => f.send(hod, "exams", "import:", {
+        rows: "S1,20", attempt: "Revaluation", reason
+      })).toThrow(/out-of-scope/);
+      expect(f.view(other, "exams").screen.tables.some(t => t.title === "Batch performance")).toBe(false);
+      f.state.register!.people.find(p => p.id === "S2")!.data.status = "graduated";
+      expect(batch()).toEqual(["2", "2", "0", "0", "100.00"]);
+      expect(f.view(hod, "exams").screen.forms.some(t => t.id.startsWith("result:"))).toBe(false);
     });
     it("R03 revoked participation documents should not remain available as activity certificates", () => {
       const {
@@ -498,6 +543,26 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       }, at);
       expect(verification(state, letter.v.id)?.status).toBe("Revoked");
       expect([...view(s, "activities", at).downloads.values()].filter(t => t.name.startsWith("participation-"))).toHaveLength(0);
+    });
+    it("R03 invalidates the existing link only for the revoked registration and keeps points", () => {
+      const f = event(true);
+      const activity = (a: Actor) => f.view(a, "activities", f.at);
+      const id = [...activity(s).downloads.keys()][0];
+      const otherId = [...activity(other).downloads.keys()][0];
+      expect(activity(s).downloads.get(id)?.name).toMatch(/^participation-/);
+      expect(otherId).toBeTruthy();
+      expect(otherId).not.toBe(id);
+      const letters = f.state.campus!.events.filter(e => e.kind === "issuedLetter");
+      const revoked = letters.find(e => e.v.holder === "S1")!;
+      f.send(hod, "documents", "revokeLetter:" + revoked.id, { reason }, f.at);
+      for (const viewer of [s, hod, faculty]) {
+        expect(activity(viewer).downloads.has(id)).toBe(false);
+      }
+      expect(activity(other).downloads.has(otherId)).toBe(true);
+      expect(verification(f.state, letters.find(e => e.v.holder === "S2")!.v.id)?.status).toBe("Valid sample");
+      const tables = activity(s).screen.tables;
+      expect(tables.find(t => t.title === "Participation")!.rows[0].slice(-2)).toEqual(["3", "Revoked"]);
+      expect(tables.find(t => t.title === "Verified activity points")!.rows[0][1]).toBe("3");
     });
   });
 }

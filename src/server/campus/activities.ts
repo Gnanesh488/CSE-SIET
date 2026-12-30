@@ -331,16 +331,20 @@ export function activities(x: Context) {
     )) {
       const status = last("presence", t.id),
         issued = last("certificate", t.id);
+      // Both the legacy sample and the QR document reference this registration.
+      const letter = issued && last("issuedLetter", t.id);
+      const revoked = letter && last("revokeLetter", letter.id);
       row(
         "Participation",
-        "Event|Participant|Status|Points",
+        "Event|Participant|Status|Points|Certificate",
         [
           group,
           name(t.person),
           status?.v.status ?? "Registered",
           issued?.v.points ?? "—",
+          revoked ? "Revoked" : issued ? "Issued sample" : "—",
         ],
-        issued,
+        revoked ? undefined : issued,
       );
       if (issued) credit(t.person, issued.v.points);
       if (

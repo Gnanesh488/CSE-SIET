@@ -258,15 +258,25 @@ export function exams(x: Context) {
     const { o, s, label, c, roster, rules } = k;
     schedule(x, k);
     const marks = c ? results(c) : [];
+    const history = new Map<string, Event[]>();
+    for (const e of all("result", o.id)) {
+      const list = history.get(e.v.student) ?? [];
+      list.push(e);
+      history.set(e.v.student, list);
+    }
+    const attempts = new Map(k.enrollments.map(({ student }) => {
+      const list = history.get(student) ?? [];
+      const published = list.filter((e) => last("publishResult", e.id));
+      const current = currentResult(published, rules.repeat);
+      return [student, { list, published, current }] as const;
+    }));
     for (const p of roster) {
       const ia = marks.find((m) => m.id === p.id),
         att = x.attendance(o.id, p.id);
       const complete = ia?.stage === "Published" && ia.result;
       const eligible =
         complete && ia.result?.eligible && att.status === "Meets threshold";
-      const list = all("result", o.id).filter((e) => e.v.student === p.id);
-      const published = list.filter((e) => last("publishResult", e.id));
-      const current = currentResult(published, rules.repeat);
+      const { list, published, current } = attempts.get(p.id)!;
       if (manager || student || faculty) {
         if (published.some((e) => e.v.outcome === "Fail"))
           row(
@@ -333,22 +343,6 @@ export function exams(x: Context) {
             v.values.set(s.data.semester + "|" + s.data.code, current?.v);
           totals.set(key, v);
         }
-        if (manager || faculty) {
-          const group =
-            o.batchLabel +
-            " · S" +
-            s.data.semester +
-            " · " +
-            s.data.code +
-            " · " +
-            o.section;
-          const stat = stats.get(group) ?? { n: 0, pass: 0, pending: 0 };
-          if (current) {
-            stat.n++;
-            if (current.v.outcome === "Pass") stat.pass++;
-          } else stat.pending++;
-          stats.set(group, stat);
-        }
       }
       for (const e of manager ? list : published) {
         if (last("withdrawResult", e.id)) continue;
@@ -395,24 +389,25 @@ export function exams(x: Context) {
           );
       }
     }
+    if (manager || faculty) {
+      const group = [o.batchLabel, "S" + s.data.semester, s.data.code, o.section].join(" · ");
+      const stat = stats.get(group) ?? { n: 0, pass: 0, pending: 0 };
+      for (const seat of k.enrollments) {
+        const result = attempts.get(seat.student)?.current;
+        if (result) {
+          stat.n++;
+          if (result.v.outcome === "Pass") stat.pass++;
+        } else stat.pending++;
+      }
+      if (k.enrollments.length) stats.set(group, stat);
+    }
     if (hod)
       for (const duty of o.duties) {
-        const scope = roster.filter(
-          (p) =>
-            !duty.lab ||
-            o.seats.some(
-              (seat) => seat.student === p.id && seat.lab === duty.lab,
-            ),
+        const scope = k.enrollments.filter(
+          (seat) => !duty.lab || seat.lab === duty.lab,
         );
         const grades = scope
-          .map((p) =>
-            currentResult(
-              all("result", o.id).filter(
-                (r) => r.v.student === p.id && last("publishResult", r.id),
-              ),
-              rules.repeat,
-            ),
-          )
+          .map((seat) => attempts.get(seat.student)?.current)
           .filter(Boolean);
         const passed = grades.filter((r) => r?.v.outcome === "Pass").length;
         row(
