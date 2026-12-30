@@ -1,0 +1,600 @@
+id,requirement,scenario,review_location,preview_scope,finding,review_note
+01-GOV-001,Initial SIET CSE deployment,SC-GOV-01,docs/SRS.md,Review target,,Only synthetic CSE data was in scope.
+01-GOV-002,Expandable to other departments,SC-GOV-01,docs/SRS.md,Review target,,Only synthetic CSE data was in scope.
+01-GOV-003,All eight semesters,SC-GOV-01,docs/SRS.md,Review target,,Only synthetic CSE data was in scope.
+01-GOV-004,Eight user roles,SC-GOV-01,docs/SRS.md,Review target,,Only synthetic CSE data was in scope.
+01-GOV-005,Centralized digitalization and automation,SC-GOV-01,docs/SRS.md,Review target,,Only synthetic CSE data was in scope.
+02-IAM-001,One account per person with multiple roles,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-002,HOD department-scoped access,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-003,Faculty assigned subjects and classes only,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-004,Student own confidential academic records only,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-005,Mentor assigned mentees only,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-006,Coordinator activity-specific permissions,SC-IAM-01,src/server/auth/policy.ts,Source mapping,,"Review Account, multi-role and actor/object boundaries."
+02-IAM-007,HOD grants and revokes department roles,SC-IAM-02,src/server/auth/policy.ts,Source mapping,,Review Controlled delegation and expiry.
+02-IAM-008,Super Admin manages institution roles and permissions,SC-IAM-02,src/server/auth/policy.ts,Source mapping,,Review Controlled delegation and expiry.
+02-IAM-009,Temporary role expiry,SC-IAM-02,src/server/auth/policy.ts,Source mapping,,Review Controlled delegation and expiry.
+02-IAM-010,Approval for sensitive modifications,SC-IAM-03,src/server/auth/policy.ts,Source mapping,,"Review Sensitive approvals, audit and archival."
+02-IAM-011,Audit important modifications,SC-IAM-03,src/server/auth/policy.ts,Source mapping,,"Review Sensitive approvals, audit and archival."
+02-IAM-012,No permanent deletion of finalized academic records,SC-IAM-03,src/server/auth/policy.ts,Source mapping,,"Review Sensitive approvals, audit and archival."
+02-IAM-013,No unrestricted confidential access for administrators,SC-IAM-03,src/server/auth/policy.ts,Source mapping,,"Review Sensitive approvals, audit and archival."
+03-AUTH-001,Individual account creation,SC-AUTH-01,src/server/auth/store.ts,Source mapping,,Review Provisioning and identifier authentication.
+03-AUTH-002,Bulk account import,SC-AUTH-01,src/server/auth/store.ts,Source mapping,,Review Provisioning and identifier authentication.
+03-AUTH-003,Student USN login,SC-AUTH-01,src/server/auth/store.ts,Source mapping,,Review Provisioning and identifier authentication.
+03-AUTH-004,Staff employee ID login,SC-AUTH-01,src/server/auth/store.ts,Source mapping,,Review Provisioning and identifier authentication.
+03-AUTH-005,Unique temporary password,SC-AUTH-01,src/server/auth/store.ts,Source mapping,,Review Provisioning and identifier authentication.
+03-AUTH-006,Mandatory first login password change,SC-AUTH-02,src/server/auth/store.ts,Source mapping,,"Review Onboarding, MFA and recovery."
+03-AUTH-007,Mandatory MFA for HOD and Super Admin,SC-AUTH-02,src/server/auth/store.ts,Source mapping,,"Review Onboarding, MFA and recovery."
+03-AUTH-008,Optional MFA for others,SC-AUTH-02,src/server/auth/store.ts,Source mapping,,"Review Onboarding, MFA and recovery."
+03-AUTH-009,Verified email recovery,SC-AUTH-02,src/server/auth/store.ts,Source mapping,,"Review Onboarding, MFA and recovery."
+03-AUTH-010,Identity-verified administrator-assisted reset,SC-AUTH-02,src/server/auth/store.ts,Source mapping,,"Review Onboarding, MFA and recovery."
+03-STU-001,Full name,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-002,USN,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-003,Admission number,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-004,Profile photograph,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-005,Date of birth,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-006,Gender,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-007,Blood group (optional restricted),SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-008,Personal email,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-009,Institutional email,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-010,Mobile number,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-011,Residential address,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-012,Parent/guardian name,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-013,Parent/guardian contact number,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-014,Department,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-015,Admission year and batch,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-016,Current semester,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-017,Section,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-018,University regulation/scheme,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-019,Admission type (regular/lateral entry),SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-020,Admission status,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-021,Assigned mentor,SC-STU-02,src/server/integration/overview.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-022,Linked subject enrollment,SC-STU-03,src/server/courses/service.ts,Source mapping,,Review Linked student academic history.
+03-STU-023,Linked attendance history,SC-STU-03,src/server/attendance/service.ts,Source mapping,,Review Linked student academic history.
+03-STU-024,Linked internal marks history,SC-STU-03,src/server/assessments/service.ts,Source mapping,,Review Linked student academic history.
+03-STU-025,Linked SGPA and CGPA,SC-STU-03,src/server/campus/exams.ts,Source mapping,,Review Linked student academic history.
+03-STU-026,Linked university examination results,SC-STU-03,src/server/campus/exams.ts,Source mapping,,Review Linked student academic history.
+03-STU-027,Linked active and cleared backlogs,SC-STU-03,src/server/campus/exams.ts,Source mapping,,Review Linked student academic history.
+03-STU-028,Linked assignment records,SC-STU-03,src/server/campus/learning.ts,Source mapping,,Review Linked student academic history.
+03-STU-029,Linked leave and OD records,SC-STU-03,src/server/campus/staff.ts,Source mapping,,Review Linked student academic history.
+03-STU-030,Linked project records,SC-STU-03,src/server/campus/projects.ts,Source mapping,,Review Linked student academic history.
+03-STU-031,Linked achievements and certifications,SC-STU-03,src/server/campus/activities.ts,Source mapping,,Review Linked student academic history.
+03-STU-032,Linked placement and internship records,SC-STU-03,src/server/campus/careers.ts,Source mapping,,Review Linked student academic history.
+03-STU-033,Linked mentorship records,SC-STU-03,src/server/campus/mentoring.ts,Source mapping,,Review Linked student academic history.
+03-STU-034,Permanent internal student ID,SC-STU-03,src/server/records/register.ts,Source mapping,,Review Linked student academic history.
+03-STU-035,Emergency contact,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-STU-036,Profile verification status,SC-STU-01,src/server/records/register.ts,Source mapping,,Review Student personal and contact fields.
+03-STU-037,Alumni status,SC-STU-02,src/server/records/register.ts,Source mapping,,Review Student academic identity and lifecycle.
+03-FAC-001,Full name,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-002,Employee ID,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-003,Profile photograph,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-004,Email address,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-005,Mobile number,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-006,Designation,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-007,Department,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-008,Qualifications,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-009,Specialization,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-010,Teaching experience,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-011,Date of joining,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-012,Employment status,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-FAC-013,Linked assigned roles and responsibilities,SC-FAC-02,src/server/auth/policy.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-014,Linked subject allocation,SC-FAC-02,src/server/courses/service.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-015,Linked teaching workload,SC-FAC-02,src/server/campus/staff.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-016,Linked faculty timetable,SC-FAC-02,src/server/timetable/service.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-017,Linked assigned mentees,SC-FAC-02,src/server/campus/mentoring.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-018,Linked project guidance,SC-FAC-02,src/server/campus/projects.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-019,Linked research and publications,SC-FAC-02,src/server/campus/audits.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-020,Linked FDPs and certifications,SC-FAC-02,src/server/campus/audits.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-021,Linked leave records,SC-FAC-02,src/server/campus/staff.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-022,Linked faculty achievements,SC-FAC-02,src/server/campus/audits.ts,Source mapping,,Review Faculty responsibility and historical links.
+03-FAC-023,Employment type,SC-FAC-01,src/server/records/register.ts,Source mapping,,Review Faculty master and personal fields.
+03-REC-001,Bulk Excel/CSV student and faculty import,SC-REC-01,src/server/records/register.ts,Source mapping,,"Review Bulk import, validation and repeat protection."
+03-REC-002,Standard Excel import templates,SC-REC-01,src/server/records/register.ts,Source mapping,,"Review Bulk import, validation and repeat protection."
+03-REC-003,Duplicate USN and employee ID detection,SC-REC-01,src/server/records/register.ts,Source mapping,,"Review Bulk import, validation and repeat protection."
+03-REC-004,Preview and validate before import,SC-REC-01,src/server/records/register.ts,Source mapping,,"Review Bulk import, validation and repeat protection."
+03-REC-005,Student edits permitted contact info,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-006,Staff edits permitted personal info,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-007,Approval for official academic detail changes,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-008,Lateral-entry and transferred students,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-009,"Detained, discontinued and graduated statuses",SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-010,Semester-wise promotion,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-011,Previous semester and section history,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-012,Deactivate accounts without deleting academic records,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-013,Restrict sensitive personal information,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-014,Import error reports,SC-REC-01,src/server/records/register.ts,Source mapping,,"Review Bulk import, validation and repeat protection."
+03-REC-015,Profile change history,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+03-REC-016,Data retention policy,SC-REC-02,src/server/records/register.ts,Source mapping,,"Review Verified updates, student transitions and retention."
+04-REG-001,VTU affiliation,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-002,All existing and future schemes,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-003,Separate first-year department and authorized record transfer,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-004,Multiple university schemes and regulations,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-005,Batch-wise regulation assignment,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-006,Configurable attendance eligibility percentage,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-007,Configurable internal assessment patterns,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-008,Subject-wise maximum and minimum marks,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-009,Credit-based academic structure,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-010,SGPA and CGPA calculation rules,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-011,Semester promotion eligibility rules,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-012,Backlog and re-registration rules,SC-REG-02,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Regulation-dependent academic calculations.
+04-REG-013,Academic year start and end dates,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-014,Odd and even semesters,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-015,Academic holidays and working days,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-016,Historical regulation preservation,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-REG-017,Separate theory and laboratory assessment rules,SC-REG-01,src/server/academics/catalogue.ts + src/shared/academics.ts,Source mapping,,Review Scheme and academic period configuration.
+04-SUB-001,Subject name,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-002,Subject code,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-003,University scheme,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-004,Semester,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-005,Theory/lab/integrated category,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-006,Core/elective/mandatory classification,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-007,Credits,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-008,Lecture/tutorial/practical hours (L-T-P),SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-009,IA maximum marks,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-010,University examination maximum marks,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-011,Minimum passing marks,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-012,Syllabus and reference materials,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-013,Course outcomes,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-014,CO-PO and CO-PSO mapping,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-015,Prerequisite subjects,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-SUB-016,Subject activation and archival status,SC-SUB-01,src/server/courses/service.ts,Source mapping,,"Review Subject metadata, constraints and archive."
+04-ALLOC-001,Semester-wise faculty-subject allocation,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-002,Different faculty per section,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-003,Multiple faculty teaching same subject,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-004,Separate theory and lab faculty,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-005,Lab batch allocation,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-006,Elective selection and enrollment,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-007,Open elective and cross-department subjects,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-008,Automatic workload calculation,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-009,Duplicate/conflicting allocation detection,SC-ALLOC-02,src/server/courses/service.ts,Source mapping,,"Review Conflict, substitution approval and historical allocation."
+04-ALLOC-010,Temporary substitute assignment,SC-ALLOC-02,src/server/courses/service.ts,Source mapping,,"Review Conflict, substitution approval and historical allocation."
+04-ALLOC-011,HOD approval,SC-ALLOC-02,src/server/courses/service.ts,Source mapping,,"Review Conflict, substitution approval and historical allocation."
+04-ALLOC-012,Bulk subject/faculty allocation,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+04-ALLOC-013,Preserve prior semester allocations,SC-ALLOC-02,src/server/courses/service.ts,Source mapping,,"Review Conflict, substitution approval and historical allocation."
+04-ALLOC-014,Backlog subject enrollment,SC-ALLOC-01,src/server/courses/service.ts,Source mapping,,"Review Subject, enrollment and workload allocation."
+05-ATM-001,Manual digital student list,SC-ATM-01,src/server/attendance/service.ts,Source mapping,,Review Attendance entry methods.
+05-ATM-002,Mark all present and select absentees,SC-ATM-01,src/server/attendance/service.ts,Source mapping,,Review Attendance entry methods.
+05-ATM-003,Individual present/absent,SC-ATM-01,src/server/attendance/service.ts,Source mapping,,Review Attendance entry methods.
+05-ATM-004,Excel import,SC-ATM-01,src/server/attendance/service.ts,Source mapping,,Review Attendance entry methods.
+05-ATM-005,Offline attendance with later synchronization,SC-ATM-01,src/server/attendance/service.ts,Source mapping,,Review Attendance entry methods.
+05-ATT-001,Subject-wise attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-002,Period-wise attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-003,Theory and lab attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-004,Section and lab batch attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-005,Extra/remedial class attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-006,Substitute attendance,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-007,Rescheduled classes,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-008,Cancelled classes,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-009,Backlog students,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-010,Multiple consecutive periods,SC-ATT-01,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance session variants.
+05-ATT-011,Automatic percentage,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-012,Total conducted,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-013,Total attended,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-014,Total absent,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-015,Scheme-specific threshold,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-016,Shortage prediction,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-017,Minimum future classes required,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-018,Maximum allowable future absences,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-019,Separate actual and adjusted attendance,SC-ATT-02,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance and eligibility arithmetic.
+05-ATT-020,Prevent duplicate entries,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-021,Submission deadline,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-022,24-hour faculty correction window,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-023,Correction request after locking,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-024,HOD or authorized approval,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-025,Student discrepancy requests,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-026,Modification history,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-027,Missing entry reminders,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-028,Daily absentee list,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-029,Weekly report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-030,Monthly report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-031,Subject-wise report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-032,Individual student report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-033,Consolidated semester report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-034,Shortage list,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-035,Mentor-wise report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-036,Parent shortage notifications,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-037,PDF and Excel exports,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-038,Eligibility report,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+05-ATT-039,Immediate student visibility,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-040,Leave and OD recorded separately; no automatic adjustment,SC-ATT-03,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance submission/revision lifecycle.
+05-ATT-041,Daily consolidated absentee notifications,SC-ATT-04,src/server/attendance/service.ts + src/shared/attendance.ts,Source mapping,,Review Attendance reports and notification outputs.
+06-IA-001,Multiple internal exams,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-002,Subject-wise assessment config,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-003,Theory and lab marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-004,Assignment marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-005,Quiz marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-006,Seminar and presentation marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-007,Lab record marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-008,Project and practical marks,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-009,Makeup and improvement exams,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-010,Custom components,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-011,Individual marks entry,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-012,Class-wise marks entry,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-013,Bulk Excel import,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-014,Absent marking,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-015,Pending evaluation,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-016,Draft marks,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-017,Automatic validation,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-018,Assessment-specific deadlines,SC-IA-02,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Individual and class marks entry.
+06-IA-019,Best-of-N calculation,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-020,Average marks,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-021,Weighted calculations,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-022,Scaling and conversion,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-023,Configurable rounding,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-024,Automatic final IA marks,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-025,Minimum eligibility,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-026,Scheme-specific formulas,SC-IA-03,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment computation and eligibility.
+06-IA-027,Faculty verification,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-028,HOD or exam coordinator approval,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-029,Final locking,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-030,Correction requests,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-031,Student discrepancy requests,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-032,Modification history,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-033,Controlled publication,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-034,Missing marks reminders,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-035,Subject performance,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-036,Class average and highest marks,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-037,Pass/fail percentages,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-038,Low-performing student identification,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-039,Improvement tracking,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-040,Mentor-wise performance reports,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-041,Remedial recommendations,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-042,Student performance history,SC-IA-05,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment analysis and intervention.
+06-IA-043,Dynamic regulation-specific pattern,SC-IA-01,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,Review Assessment component configuration.
+06-IA-044,Immediate provisional visibility,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-045,48-hour editing until final lock,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+06-IA-046,Parent notification after each published assessment,SC-IA-04,src/server/assessments/service.ts + src/shared/assessments.ts,Source mapping,,"Review IA verification, lock, publication and correction."
+07-TT-001,Manual timetable creation,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-002,Automatic generation enhancement optional before full release,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-003,Excel import,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-004,Drag-and-drop editing,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-005,Semester/section timetable,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-006,Faculty timetable,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-007,Lab batch timetable,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-008,Classroom timetable,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-009,Elective scheduling,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-010,Consecutive lab periods,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-011,Configurable working days/periods,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-012,Lunch and breaks,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-013,Saturday config,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-014,Faculty conflicts,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-015,Classroom conflicts,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-016,Lab conflicts,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-017,Student batch conflicts,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-018,Faculty availability,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-019,Maximum daily teaching hours,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-020,Weekly subject hour requirements,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-021,Cross-department conflicts,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-022,Drafts,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-023,Coordinator prepares and HOD approves publication,SC-TT-02,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable conflicts and approval.
+07-TT-024,Version history,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-025,Temporary changes,SC-TT-03,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,"Review Changes, cancellations and notifications."
+07-TT-026,Cancel/reschedule class,SC-TT-03,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,"Review Changes, cancellations and notifications."
+07-TT-027,Extra/remedial class scheduling,SC-TT-03,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,"Review Changes, cancellations and notifications."
+07-TT-028,Holiday adjustments,SC-TT-03,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,"Review Changes, cancellations and notifications."
+07-TT-029,Immediate faculty/student notifications,SC-TT-03,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,"Review Changes, cancellations and notifications."
+07-TT-030,PDF/Excel exports,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-031,Daily/weekly views,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-TT-032,Manual operating policy,SC-TT-01,src/server/timetable/service.ts + src/server/timetable/engine.ts,Source mapping,,Review Timetable planning and presentation.
+07-ROOM-001,Classroom master,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-002,Lab master,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-003,Seating capacity,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-004,Room availability,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-005,Equipment availability,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-006,Shared classroom allocation,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-007,Seminar hall booking,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-008,Booking approval,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-009,Maintenance/unavailability,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+07-ROOM-010,Utilization reports,SC-ROOM-01,src/server/timetable/service.ts,Source mapping,,Review Space constraints and utilization.
+12-D-HOD-001,Student/faculty overview,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-002,Daily attendance overview,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-003,Shortage statistics,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-004,IA and university result analysis,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-005,Workload overview,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-006,Syllabus monitoring,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-007,Pending approvals,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-008,Tasks progress,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-009,Mentorship overview,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-010,Placement/internship statistics,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-011,Budget utilization,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-012,Accreditation readiness,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-013,Performance trends,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-HOD-014,Events and deadlines,SC-D-HOD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review HOD role dashboard.
+12-D-FAC-001,Today's timetable,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-002,Assigned subjects/classes,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-003,Pending attendance,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-004,Pending marks,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-005,Assignment evaluation,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-006,Syllabus progress,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-007,Department tasks,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-008,Substitution duties,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-009,Exam duties,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-010,Upcoming deadlines,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-FAC-011,Workload summary,SC-D-FAC-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Faculty dashboard.
+12-D-STU-001,Today's timetable,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-002,Subject attendance,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-003,Attendance eligibility,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-004,IA marks,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-005,University results/CGPA,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-006,Pending assignments,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-007,Study materials,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-008,Exams,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-009,Leave/OD status,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-010,Projects,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-011,Placement/internship opportunities,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-012,Achievements/activity points,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-013,Mentor details,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-STU-014,Notices,SC-D-STU-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Student dashboard.
+12-D-COORD-001,Assigned responsibilities,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-COORD-002,Activity statistics,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-COORD-003,Pending verification,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-COORD-004,Activity progress,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-COORD-005,Deadlines,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-COORD-006,Coordinator reports,SC-D-COORD-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Coordinator dashboard.
+12-D-OFF-001,Student records,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-OFF-002,Pending document requests,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-OFF-003,Admission/academic records,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-OFF-004,Certificate status,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-OFF-005,Authorized finance records,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-OFF-006,Administrative tasks,SC-D-OFF-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Office dashboard.
+12-D-ADMIN-001,Department management,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-002,User account management,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-003,Roles/permissions,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-004,System activity,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-005,Storage utilization,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-006,Backup status,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-007,Health monitoring,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-ADMIN-008,Security/audit alerts,SC-D-ADMIN-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Super Admin dashboard.
+12-D-COM-001,Personalized layout,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-002,Role switching,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-003,Global search,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-004,Quick actions,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-005,Interactive charts/statistics,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-006,Academic year/semester filters,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-007,Department/section filters,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-008,Date range filters,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-009,Authorized drilldown,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-010,Recent activity,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-011,Deadline calendar,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-012,Unified notification centre,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-013,Unified approval centre,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-014,Unified task centre,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-015,Mobile responsive,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+12-D-COM-016,Dark/light themes,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-017,Default layouts with customization,SC-D-COM-01,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,Review Personalized scoped shell.
+12-D-COM-018,Live data updates,SC-D-COM-02,src/server/integration/overview.ts + src/app/app/reports/centre.tsx,Source mapping,,"Review Dashboard freshness, charts and queues."
+13-SEC-001,Secure password hashing,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-002,Mandatory first-login password change,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-003,Role-based MFA,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-004,Secure recovery,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-005,Login rate limit,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-006,Suspicious login detection,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-007,Session expiration,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-008,Remote revocation,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-009,Account suspension,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-010,Active session management,SC-SEC-01,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-011,RBAC,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-012,Fine-grained permissions,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-013,Department isolation,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-014,Database RLS,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-015,Server authorization,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-016,Encryption in transit,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-017,Encryption at rest,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-018,Sensitive field restrictions,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-019,Secure documents,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-020,Time-limited downloads,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-021,Unauthorized modification protection,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-022,Restricted production DB access,SC-SEC-02,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-023,SQL injection prevention,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-024,XSS prevention,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-025,CSRF where applicable,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-026,API rate limits,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-027,Server input validation,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-028,Secure uploads,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-029,Malicious file detection,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-030,Environment variable security,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-031,Dependency scanning,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-032,Incident logging,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-033,Security alerts,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-034,Protected production error info,SC-SEC-03,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-035,Login history,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-036,Academic modification history,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-037,Before/after sensitive changes,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-038,Approval history,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-039,Role/permission history,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-040,Report export history,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-041,Confidential access logging,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-042,Tamper-resistant audit logs,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-043,Authorized audit exports,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-SEC-044,Configurable audit retention,SC-SEC-04,docs/design/role-permissions.md + src/server/auth/policy.ts,Review target,,Review control-specific evidence with an authorized reviewer.
+13-DB-001,Central relational DB,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-002,Unique internal IDs,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-003,Referential integrity,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-004,Transactions,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-005,Prevent duplicates,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-006,Academic year separation,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-007,Department separation,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-008,Historical academic records,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-009,Soft delete/archival,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-010,Indexing,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-011,Schema versioning,SC-DB-01,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-012,Migrations,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-013,Bulk import validation,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-014,Consistency verification,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-015,Configurable retention,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-016,Data portability,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-017,Institutional export,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-018,Separate development/production DB,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-019,Synthetic/anonymized test data,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-DB-020,Concurrent modification protection,SC-DB-02,docs/design/technical/physical-database-specification.md + supabase/migrations,Review target,,Local JSON is active. Hosted schema and data integrity need a deployment rehearsal.
+13-OFFLINE-001,Attendance marking,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-002,Timetable view,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,Offline restart and persisted timetable access remain unverified.
+13-OFFLINE-003,Roster view,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,Roster is held in page memory.
+13-OFFLINE-004,Teaching diary drafts,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,No offline diary queue identified in the attendance vault.
+13-OFFLINE-005,Attendance correction drafts,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-006,Auto sync,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-007,Manual sync,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-008,Pending indicator,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-009,Failure alerts,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-010,Duplicate prevention,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-011,Conflict detection,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-012,Authorized conflict resolution,SC-OFFLINE-02,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-013,Protected local storage,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-014,Local data expiry,SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-OFFLINE-015,"Exclude confidential counselling, finance and finalized marks",SC-OFFLINE-01,src/app/app/attendance/vault.ts + src/app/app/attendance/register.tsx,Review target,,"Session-bound preview. Rehearse restart, expiry and connectivity loss."
+13-BAK-001,Automatic database backups,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-002,Document and attachment backups,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-003,Manual authorized backups,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-004,Encryption,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-005,Off-site copies,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-006,Completion verification,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-007,Failure alerts,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-008,Point-in-time recovery if supported,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-009,Selective recovery where feasible,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-010,Complete recovery,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-011,Restore testing,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-012,Disaster recovery documentation,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-013,Access restrictions,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-014,Retention management,SC-BAK-02,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-015,Daily backup,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-BAK-016,90-day retention,SC-BAK-01,scripts/snapshot.mjs + scripts/daily-backup.mjs,Review target,,X09 covers local restore only. Verify hosted scope and retention separately.
+13-UI-001,Professional design,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-002,SIET branding,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-003,Responsive desktop,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-004,Responsive tablet,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-005,Responsive mobile,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-006,Dark mode,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-007,Light mode,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-008,Collapsible sidebar,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-009,Role-based navigation,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-010,Consistent forms/tables,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-011,Searchable dropdowns,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-012,Pagination,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-013,Loading indicators,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-014,Clear errors,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-015,Destructive action confirmation,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-016,Keyboard navigation,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-017,Screen reader,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-018,Accessible contrast,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-019,Low bandwidth,SC-UI-02,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-020,English,SC-UI-01,docs/design/ui + src/app/app,Review target,,"Requires device, accessibility and usability review."
+13-UI-021,Kannada,SC-UI-01,docs/design/ui + src/app/app,Review target,,Kannada communication options do not establish a localized interface.
+13-TEST-001,Unit tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-002,Integration tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-003,End-to-end tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-004,Role and permission tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-005,Security tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-006,Database integrity tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-007,Load/performance tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-008,Mobile responsive tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-009,Offline sync tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-010,Restore tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-011,Academic calculation tests,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-012,UAT,SC-TEST-02,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-013,Automated deployment checks,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-014,Dev/staging,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-015,Production monitoring,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-016,Error tracking,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-017,Maintenance mode,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-018,App version history,SC-TEST-02,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-019,Deployment rollback,SC-TEST-01,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-020,Technical documentation,SC-TEST-02,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-021,User manuals,SC-TEST-02,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TEST-022,Admin training,SC-TEST-02,docs/design/testing/test-strategy.md + tests,Review target,,Review executed evidence separately from the design.
+13-TECH-001,PWA,SC-TECH-01,docs/design/technical + package.json,Review target,,No cold-start offline application shell in this preview.
+13-TECH-002,Next.js React TypeScript,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-003,Tailwind CSS,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-004,Next.js server APIs,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-005,PostgreSQL and Supabase,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-006,Supabase Auth,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-007,Supabase Storage,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-008,Vercel proposed hosting,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-009,Git and GitHub,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-010,Recharts,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-011,Server PDF generation,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-012,ExcelJS,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-013,IndexedDB,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-014,Scheduled workers/jobs,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-015,Vitest/Playwright,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-016,Cloud hosting,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-017,Free-tier where possible,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-018,Institution-owned infrastructure,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-019,"1,000 initial students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
+13-TECH-020,100 staff,SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
+13-TECH-021,200 concurrent users,SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
+13-TECH-022,"10,000 future students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
+13-TECH-023,India hosting preferred,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-024,Public repository; code and synthetic data only,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-025,Dashboard 3s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-026,Attendance submit 2s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-027,Standard search 2s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-028,Marks submission 3s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-029,Standard report 10s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-030,Large report background processing,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-031,99.9% monthly availability target,SC-TECH-04,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-032,RPO 24h target,SC-TECH-04,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+13-TECH-033,RTO 4h target,SC-TECH-04,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
+14-DEV-001,All modules completed before release,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-002,Initial deployment entire CSE department,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-003,Synthetic development data,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-004,Test every module before proceeding,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-005,Manual and bulk migration,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-006,Quality and reliability priority,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-007,Six internal milestones P1-P6,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-008,No fake/placeholder released workflows,SC-DEV-01,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-009,No hardcoded department or regulation data,SC-DEV-02,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-010,No exposed credentials,SC-DEV-02,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-011,Centralized reusable logic,SC-DEV-02,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-012,Migrations and versions,SC-DEV-02,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+14-DEV-013,Regression testing,SC-DEV-02,docs/design/technical/development-plan.md,Review target,,Validate delivery evidence with release owners.
+15-RES-001,Develop/test incrementally; release after all modules,SC-RES-01,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-002,Free tiers for development and verified production upgrades,SC-RES-01,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-003,Provisional instant marks versus final approval,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-004,Actual attendance separate from adjustments,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-005,Offline sync respects locks,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-006,Admin cannot bypass confidentiality,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-007,Automatic certificates only preauthorized categories,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-008,History preserved subject to retention policy,SC-RES-02,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-009,Authorized first-year data transfer,SC-RES-03,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-010,Manual timetable plus optional automatic generation before release,SC-RES-03,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-011,Authorized calculation overrides with audit,SC-RES-03,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-RES-012,Authorized integrations or approved alternatives,SC-RES-03,docs/SRS.md,Review target,,Check both sides of the approved policy in staging.
+15-SAFE-001,Institutional privacy and processing policy,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-002,Parent contact verification and consent,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-003,Restricted sensitive information,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-004,Deactivate graduates/departing employees,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-005,Authorized academic record handover,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-006,Emergency account recovery,SC-SAFE-01,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-007,Incident response,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-008,Background retries and failure tracking,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-009,Notification deduplication,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-010,Import rollback/recovery,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-011,Report completeness,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-012,Institution-owned source and production data,SC-SAFE-03,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-013,Administrator handover documentation,SC-SAFE-03,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-014,Third-party failure handling,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-015,Deployment rollback,SC-SAFE-02,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-016,Accessibility and usability acceptance,SC-SAFE-03,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-017,Authorization before real records,SC-SAFE-03,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-SAFE-018,Production readiness review,SC-SAFE-03,docs/design/testing/acceptance-and-operations.md,Review target,,Obtain operational evidence and institutional review.
+15-AC-001,All approved functionalities implemented,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Capture reviewed evidence for each of the 1,244 requirements. Resolve R01–R03 and the documented preview limits."
+15-AC-002,All eight roles correctly enforced,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"X08 samples eight report catalogues. Complete all role, department, delegation, storage and worker variants."
+15-AC-003,Official regulation calculations verified,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,21 synthetic case IDs have targeted assertions. Reconcile every scheme and exception against signed worked examples.
+15-AC-004,All module integrations work,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"R01, R02 and R03 fail on the P6 preview. Repeat them after fixes and complete the remaining integration paths."
+15-AC-005,No critical/high-severity security vulnerabilities unresolved,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,Obtain an independent release assessment and signed disposition of critical and high issues.
+15-AC-006,No nonfunctional buttons or incomplete workflows,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,Walk every control and error path on supported devices. Resolve the stale activity certificate download in R03.
+15-AC-007,Required reports correct,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Reconcile revised hours and alumni counts (R01, R02). Validate required formats, fonts and official templates."
+15-AC-008,Offline sync reliable,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Test offline restart, queue expiry, lock conflicts and reconnect on real devices. Current roster depends on a warm page."
+15-AC-009,Backup and restore tested,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,X09 covers a local snapshot only. Rehearse full hosted database and attachment recovery with recorded RPO and RTO.
+15-AC-010,Mobile and desktop work,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Complete the browser, screen reader, keyboard, tablet and low-bandwidth matrix with representative users."
+15-AC-011,Performance targets validated,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,The 100-account directory cannot demonstrate the target cohort. Measure concurrent loads and response times on staging.
+15-AC-012,Data migration verified,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Rehearse authorized imports and rollback. Obtain row, attachment, history and total reconciliations from owners."
+15-AC-013,Integrations or approved alternatives operational,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Test approved live providers or obtain alternative sign-off. Demonstrate retries, delivery receipts and outage recovery."
+15-AC-014,UAT complete,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Collect role-specific SIET user acceptance results, defect retests and sign-off."
+15-AC-015,Technical and user documentation complete,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Validate manuals, recovery and rollback procedures, administrator training and operational handover."
+15-AC-016,Institutional deployment approval,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Obtain SIET authorization for real records, infrastructure, privacy controls and the final release."
+15-GIT-001,GitHub Gnanesh488/CSE-SIET primary repository,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-002,No Google Drive source backup,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-003,Commit descriptive tested updates after every modification,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-004,Push immediately to authorized branch when connected,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-005,Maintain version history and changelog,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-006,Deliver updated complete project ZIP in chat,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.
+15-GIT-007,Exclude credentials and confidential institutional records,SC-GIT-01,README.md + CHANGELOG.md,Review target,,Review Repository and artifact change control.

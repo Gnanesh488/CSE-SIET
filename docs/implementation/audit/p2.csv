@@ -1,0 +1,187 @@
+id,requirement,scenario,review_location,preview_scope,finding,review_note
+06-EXAM-001,Internal and university exam schedule,SC-EXAM-01,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-002,Exam timetable publication,SC-EXAM-01,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-003,Eligibility verification,SC-EXAM-01,src/server/campus/exams.ts,Limited preview,,Eligibility flags use attendance and published IA. SIET must certify final eligibility.
+06-EXAM-004,Room and seating arrangements,SC-EXAM-01,src/server/campus/exams.ts,Limited preview,,One room per class. Seat numbers follow the recorded roster order.
+06-EXAM-005,Invigilation allocation,SC-EXAM-01,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-006,Exam attendance,SC-EXAM-01,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-007,Restricted question paper repository,SC-EXAM-01,src/server/campus/exams.ts,Limited preview,,Restricted per-exam attachments. Private production storage and scanning pending.
+06-EXAM-008,University result import and manual entry,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-009,Subject-wise SEE marks and grades,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-010,Automatic SGPA and CGPA,SC-EXAM-02,src/server/campus/exams.ts,Limited preview,,Review the approved exclusion rule. Missing attempts currently produce Incomplete.
+06-EXAM-011,Pass/fail status,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-012,Backlog tracking,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-013,Revaluation updates,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-014,Supplementary exam records,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-015,Semester result analysis,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-016,Batch performance analysis,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,R02,Use enrolled courses and the local scheme. Verify with official examples.
+06-EXAM-017,University rank and distinction,SC-EXAM-02,src/server/campus/exams.ts,Limited preview,,Manual rank or distinction from the verified source.
+06-EXAM-018,Historical exam records,SC-EXAM-02,src/server/campus/exams.ts,Preview workflow,Related to R02,Use enrolled courses and the local scheme. Verify with official examples.
+06-IARP-001,Internal assessment register,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-002,Individual student marks report,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-003,Subject marks sheet,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-004,Consolidated IA marks sheet,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-005,University submission-ready Excel,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Awaiting official format,,Official university layout pending. Department-format Excel is available.
+06-IARP-006,IA eligibility report,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-007,Absent and missing marks report,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-008,Failed student list,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-009,Backlog report,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-010,Semester result analysis,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-011,Faculty-wise subject performance,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+06-IARP-012,Parent academic progress,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts + src/server/campus/parents.ts,Simulation,,Consent-based summary in the simulated parent outbox.
+06-IARP-013,PDF and Excel export,SC-IARP-01,src/server/campus/exams.ts + src/server/assessments/service.ts,Preview workflow,,Review P1 assessment results and P2 exam tables together.
+07-WORK-001,Automatic weekly workload,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-002,Theory/tutorial/practical workload separate,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-003,Faculty-wise distribution,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-004,Designation-specific limits,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-005,Administrative responsibility tracking,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-006,Mentoring workload,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-007,Project guidance workload,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-008,Exam and invigilation duties,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-009,Substitution workload,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-010,Free-period identification,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-011,Overload/underload alerts,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-012,Balancing suggestions,SC-WORK-01,src/server/campus/staff.ts,Limited preview,,Cover ranking uses subject match and current hours. No automatic reallocation.
+07-WORK-013,Planned versus actual hours,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-014,Workload reports,SC-WORK-01,src/server/campus/staff.ts,Preview workflow,,Published timetable hours plus recorded responsibilities. Confirm local workload policy.
+07-WORK-015,Historical records,SC-WORK-01,src/server/campus/staff.ts,Limited preview,,Reconstruct the selected week using published schedules and recorded duties.
+07-SUBST-001,Available faculty identification,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-002,Expertise-based recommendations,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-003,Workload-based recommendations,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-004,Manual selection and assignment,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-005,Multiple class substitution,SC-SUBST-01,src/server/campus/staff.ts,Limited preview,,All same-day periods of a duty are covered. Separate requests for unrelated duties.
+07-SUBST-006,Accept/reject,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-007,Approval workflow,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-008,Emergency substitution,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-009,Temporary subject access,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+07-SUBST-010,History and reports,SC-SUBST-01,src/server/campus/staff.ts,Preview workflow,,"Check one duty and date at a time, including consecutive periods."
+08-ASG-001,Subject-wise creation,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-002,Individual/group assignments,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-003,Instructions and attachments,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-004,Maximum marks,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-005,Deadline,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-006,Scheduled publication,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-007,Multiple per subject,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-008,Reuse previous semesters,SC-ASG-01,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-009,Online file submission,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-010,Text submissions,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-011,Physical submission recording,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-012,Multiple attachments,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-013,Late submission tracking,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-014,Resubmission,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-015,Confirmation,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-016,Submission history,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-017,Group submissions,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-018,Individual evaluation,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-019,Bulk marks entry,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-020,Rubrics,SC-ASG-03,src/server/campus/learning.ts,Limited preview,,Text rubric and faculty feedback. No criterion-level score calculator.
+08-ASG-021,Faculty feedback,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-022,Evaluated file return,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-023,Automatic IA integration,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-024,Pending evaluation,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-025,Marks correction history,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-026,Submitted/not-submitted lists,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-027,Deadline reminders,SC-ASG-02,src/server/campus/learning.ts + src/server/campus/alerts.ts,Limited preview,,Workspace reminder for pending work within 48 hours.
+08-ASG-028,Late reports,SC-ASG-02,src/server/campus/learning.ts,Limited preview,,Submission register identifies late physical receipts. Online submissions close at the deadline.
+08-ASG-029,Student dashboard,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-030,Faculty dashboard,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-031,Performance analysis,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-032,PDF/Excel reports,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-033,Historical archive,SC-ASG-03,src/server/campus/learning.ts,Limited preview,,Closed-course history remains with the HOD and enrolled students. Reuse is author-scoped.
+08-ASG-034,Block late online submissions,SC-ASG-02,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-ASG-035,Immediate marks visibility upon publication,SC-ASG-03,src/server/campus/learning.ts,Preview workflow,,"Use enrolled students, server deadlines and a compatible open IA component where applicable."
+08-MAT-001,Subject-wise material,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-002,Module-wise organization,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-003,PDF/document uploads,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-004,PowerPoint,SC-MAT-01,src/server/campus/learning.ts,Limited preview,,PPTX only. Legacy PPT is excluded.
+08-MAT-005,Images and diagrams,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-006,Videos and external links,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-007,Previous year papers,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-008,Question banks,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-009,Model papers,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-010,Lab manuals,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-011,Reference book info,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-012,Search/filter,SC-MAT-02,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-013,Preview/download,SC-MAT-02,src/server/campus/learning.ts,Limited preview,,Text and image preview. PDFs and Office documents use authenticated download.
+08-MAT-014,Version history,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-015,Scheduled publication,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-016,Material notifications,SC-MAT-01,src/server/campus/learning.ts + src/server/campus/alerts.ts,Limited preview,,Workspace count of released versions in the last seven days.
+08-MAT-017,Faculty sharing,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-018,Reuse previous semester resources,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-019,Access permissions,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-020,Archive,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-021,Faculty direct publication,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-MAT-022,Uploads and external links,SC-MAT-01,src/server/campus/learning.ts,Preview workflow,,Use synthetic attachments up to 512 KiB each or HTTPS resources.
+08-SYL-001,Scheme-wise syllabus,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-002,Module/topic breakdown,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-003,Lesson plans,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-004,Planned teaching hours per topic,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-005,Expected completion dates,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-006,Daily teaching diary,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-007,Topics covered per class,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-008,Attendance and timetable integration,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-009,Automatic completion percentage,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-010,Planned versus actual progress,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-011,Pending syllabus identification,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-012,Delay alerts,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-013,CO mapping,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-014,Additional/remedial teaching records,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-015,HOD monitoring,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-016,Lesson plan approval,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-017,Revision history,SC-SYL-01,src/server/campus/learning.ts,Preview workflow,Related to R01,Use approved topics and submitted attendance for each logged class.
+08-SYL-018,Diary PDF/Excel reports,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-SYL-019,Daily diary updates,SC-SYL-02,src/server/campus/learning.ts,Preview workflow,,Use approved topics and submitted attendance for each logged class.
+08-LEARN-001,Online quizzes/practice tests,SC-LEARN-01,src/server/campus/learning.ts,Limited preview,,Binary objective questions with repeated practice attempts.
+08-LEARN-002,Automatic objective evaluation,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-003,Subject discussion forum,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-004,Student doubt submission,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-005,Faculty clarification,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-006,FAQ,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-007,Course feedback,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-008,Lab experiment instructions,SC-LEARN-01,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-009,Digital lab record submission,SC-LEARN-02,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-010,Learning progress tracking,SC-LEARN-02,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
+08-LEARN-011,Similarity checking with faculty review,SC-LEARN-02,src/server/campus/learning.ts,Limited preview,,Vocabulary overlap on submitted text for staff review. No file analysis or external search.
+09-PAR-001,Verified contacts,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Staff attest independent verification and confirm the number on the protected profile.
+09-PAR-002,Daily absentee notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-003,Shortage alerts,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-004,IA notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-005,University result notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-006,Parent-teacher meeting announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-007,Individual communication,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-008,Department announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-009,Academic progress summaries,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-010,Delivery status,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-011,Communication history,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-012,Preferences,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-013,Configurable language,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Preference stored for routing. Templates are in English.
+09-PAR-014,Email,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-015,SMS,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-016,WhatsApp,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-017,In-app and push notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+10-LEAVE-001,Online leave,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-002,Medical leave,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-003,OD,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-004,Emergency leave,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-005,Supporting documents,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-006,Single/multiple days,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-007,Mentor verification,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-008,Authorized approval,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-009,Rejection reason,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-010,Cancellation requests,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-011,Status,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-012,History,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-013,Attendance integration,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-LEAVE-014,Parent approval notification,SC-LEAVE-01,src/server/campus/staff.ts + src/server/campus/parents.ts,Simulation,,Consent required. Local outbox only.
+10-LEAVE-015,Delegated mentor/class teacher approval within limits,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
+10-FLEAVE-001,Online faculty leave,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-002,Configurable categories,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-003,Balance tracking,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-004,Supporting documents,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-005,HOD approval,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-006,Affected class identification,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-007,Substitution integration,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-008,Cancellation,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-009,Availability calendar,SC-FLEAVE-01,src/server/campus/staff.ts,Limited preview,,Weekly free-period table and monthly leave records. No external calendar sync.
+10-FLEAVE-010,Monthly reports,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.
+10-FLEAVE-011,History,SC-FLEAVE-01,src/server/campus/staff.ts,Preview workflow,,Calendar days within a year. Select the report month using the date control.

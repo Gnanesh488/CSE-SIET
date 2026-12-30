@@ -1222,3 +1222,18 @@ reporting(() => {
   f.apply(f.op());
   return f.state;
 }, actor, periodTime);
+
+// Reuse the same approved course, timetable, register and IA fixtures for the release audit.
+import { crossPhase } from "./cross-phase";
+crossPhase(actor, registerFixture, () => {
+  const {state, configure, run} = assessmentFixture();
+  configure();
+  for (const index of [0, 1]) run(lecturer, "submit", {index, entries: pair("40", "40")});
+  run(labTeacher, "submit", {index: 2, entries: {S1: score("40")}});
+  run(actor("faculty","F3"), "submit", {index: 2, entries: {S2: score("40")}});
+  for (const index of [0, 1, 2]) {
+    run(examiner, "lock", {index});
+    run(hod, "publish", {index});
+  }
+  return state;
+}, periodTime);

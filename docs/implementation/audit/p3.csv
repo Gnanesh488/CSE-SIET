@@ -1,0 +1,124 @@
+id,requirement,scenario,review_location,preview_scope,finding,review_note
+09-MENT-001,Individual mentor assignment,SC-MENT-01,src/server/integration/overview.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-002,Bulk allocation,SC-MENT-01,src/server/integration/overview.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-003,Mentor groups,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-004,Academic progress monitoring,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-005,Attendance shortage monitoring,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-006,Internal marks monitoring,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-007,Backlog monitoring,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-008,At-risk student identification,SC-MENT-01,src/server/campus/mentoring.ts,Limited preview,,"Uses available attendance, marks and result flags. Review incomplete histories manually."
+09-MENT-009,Meeting scheduling,SC-MENT-02,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-010,Meeting records,SC-MENT-02,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-011,Confidential counselling records,SC-MENT-02,src/server/campus/mentoring.ts,Limited preview,,Author and active assignment checks in the app. Local operators have access to the underlying synthetic store.
+09-MENT-012,Appointment requests,SC-MENT-02,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-013,Improvement plans,SC-MENT-02,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-014,Follow-up reminders,SC-MENT-02,src/server/campus/alerts.ts,Limited preview,,Workspace reminders only.
+09-MENT-015,Parent meeting records,SC-MENT-02,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-016,Reassignment,SC-MENT-01,src/server/integration/overview.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-017,History,SC-MENT-01,src/server/integration/overview.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-018,Mentor reports,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-019,HOD monitoring,SC-MENT-01,src/server/campus/mentoring.ts,Preview workflow,,Use the active mentor grant and current assignments. Review shared records after reassignment.
+09-MENT-020,Automatic progress summaries,SC-MENT-01,src/server/campus/mentoring.ts,Limited preview,,"Uses available attendance, marks and result flags. Review incomplete histories manually."
+09-MENT-021,Manual and automatic allocation,SC-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Balanced suggestions for up to 250 unassigned students per confirmation.
+09-MENT-022,Restricted counselling access,SC-MENT-02,src/server/campus/mentoring.ts,Limited preview,,Author and active assignment checks in the app. Local operators have access to the underlying synthetic store.
+09-GRV-001,Online submission,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-002,Categories,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-003,Confidential submission,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-004,Anonymous feedback,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Separate code-based lookup in an authenticated session. Infrastructure anonymity requires further review.
+09-GRV-005,Attachments,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Attachments restricted to identified cases. File screening needs production validation.
+09-GRV-006,Tracking ID,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-007,Automatic authorized routing,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Grant-based routing and workspace reminders checked on access. No background delivery.
+09-GRV-008,Priority classification,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-009,Status tracking,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-010,Response/resolution records,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-011,Escalation,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Grant-based routing and workspace reminders checked on access. No background delivery.
+09-GRV-012,Deadline reminders,SC-GRV-01,src/server/campus/alerts.ts,Limited preview,,Grant-based routing and workspace reminders checked on access. No background delivery.
+09-GRV-013,Satisfaction feedback,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-014,Reopen requests,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
+09-GRV-015,Faculty feedback,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
+09-GRV-016,Course-end survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
+09-GRV-017,Department survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
+09-GRV-018,Confidential feedback reports,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
+09-GRV-019,Identified and anonymous submissions,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Separate code-based lookup in an authenticated session. Infrastructure anonymity requires further review.
+09-PROJ-001,Mini/major registration,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-002,Team creation,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-003,Member allocation,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-004,Title submission,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-005,Proposal submission,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-006,Guide allocation,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-007,Title and proposal approval,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-008,Domain classification,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-009,Milestones,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-010,Periodic progress updates,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-011,Review scheduling,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-012,Panel allocation,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,"One reviewer, rubric and score per round. Add further rounds as needed."
+09-PROJ-013,Review marks,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-014,Guide feedback,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-015,Document submission,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-016,GitHub and demo links,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-017,Report submission,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-018,Presentation submission,SC-PROJ-02,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-019,Rubrics,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,"One reviewer, rubric and score per round. Add further rounds as needed."
+09-PROJ-020,Project similarity checking,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,Local proposal vocabulary overlap only. Human review required.
+09-PROJ-021,Final marks integration,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,Team average scaled to an open Project component. The guide needs matching teaching rights.
+09-PROJ-022,Completed repository,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,Scoped repository with exhibition date and venue.
+09-PROJ-023,Exhibition management,SC-PROJ-02,src/server/campus/projects.ts,Limited preview,,Scoped repository with exhibition date and venue.
+09-PROJ-024,Historical records,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PROJ-025,Student team formation with faculty approval,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
+09-PLACE-001,Placement profiles,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-002,Resumes,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-003,Technical skills,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-004,Company records,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-005,Placement notices,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-006,Internship notices,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-007,Configurable eligibility,SC-PLACE-01,src/server/campus/careers.ts,Limited preview,,"Semester, published CGPA and backlog limits. Validate against institutional data before use."
+09-PLACE-008,Automatic eligible student identification,SC-PLACE-01,src/server/campus/careers.ts,Limited preview,,"Semester, published CGPA and backlog limits. Validate against institutional data before use."
+09-PLACE-009,Opportunity registration,SC-PLACE-01,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-010,Drive scheduling,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-011,Recruitment rounds,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-012,Interview tracking,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-013,Offer letter records,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-014,Placement status,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-015,Multiple offers,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-016,Internship registration,SC-PLACE-03,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-017,Internship approval,SC-PLACE-03,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-018,Duration and organization,SC-PLACE-03,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-019,Progress tracking,SC-PLACE-03,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-020,Certificate submission,SC-PLACE-03,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-021,Evaluation,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-022,Higher education,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-023,Entrepreneurship,SC-PLACE-02,src/server/campus/careers.ts,Preview workflow,,Use synthetic records. Recruitment and document review are local.
+09-PLACE-024,Statistics and reports,SC-PLACE-02,src/server/campus/careers.ts,Limited preview,,Counts based on local verified offers and recorded cohort membership.
+09-PLACE-025,Batch-wise history,SC-PLACE-02,src/server/campus/careers.ts,Limited preview,,Counts based on local verified offers and recorded cohort membership.
+09-ACT-001,Technical/nontechnical achievements,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-002,Hackathons,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-003,Competitions,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-004,Sports/cultural achievements,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-005,Online course certifications,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-006,Research publications,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-007,Patents,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-008,Evidence uploads,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-009,Faculty achievement verification,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-010,Digital portfolio,SC-ACT-01,src/server/campus/activities.ts,Limited preview,,Private portfolio of verified achievements.
+09-ACT-011,Club management,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-012,Membership registration,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-013,Club coordinator allocation,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-014,Workshop/seminar notices,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-015,Event registration,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-016,Event attendance,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-017,Event feedback,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-018,Participation certificates,SC-ACT-02,src/server/campus/activities.ts,Limited preview,R03,Printable sample HTML for verified attendance. Official issuance is pending.
+09-ACT-019,Event photos/documentation,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-020,Activity points tracking,SC-ACT-01,src/server/campus/activities.ts,Limited preview,,Verifier records points. Institutional point rules require confirmation.
+09-ACT-021,Activity points verification,SC-ACT-01,src/server/campus/activities.ts,Limited preview,,Verifier records points. Institutional point rules require confirmation.
+09-ACT-022,Event reports,SC-ACT-02,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-023,Historical records,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+09-ACT-024,Coordinator/faculty verification,SC-ACT-01,src/server/campus/activities.ts,Preview workflow,,Use sample evidence and verify role permissions and point totals.
+12-D-MENT-001,Assigned mentees,SC-D-MENT-01,src/server/integration/overview.ts,Preview workflow,,Open Mentorship from the workspace with an active assignment.
+12-D-MENT-002,Academic performance,SC-D-MENT-01,src/server/integration/overview.ts,Preview workflow,,Open Mentorship from the workspace with an active assignment.
+12-D-MENT-003,Shortage alerts,SC-D-MENT-01,src/server/integration/overview.ts,Preview workflow,,Open Mentorship from the workspace with an active assignment.
+12-D-MENT-004,Backlog overview,SC-D-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Mentorship service summary and available academic flags.
+12-D-MENT-005,At-risk list,SC-D-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Mentorship service summary and available academic flags.
+12-D-MENT-006,Pending meetings,SC-D-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Workspace task counts and details in Mentorship.
+12-D-MENT-007,Improvement plans,SC-D-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Workspace task counts and details in Mentorship.
+12-D-MENT-008,Parent communication history,SC-D-MENT-01,src/server/campus/mentoring.ts,Limited preview,,Delivery metadata for assigned students only.

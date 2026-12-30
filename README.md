@@ -2,6 +2,8 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
+[P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
+
 **2.0.0-dev.14 · P6 reporting and automation preview**
 
 Open **Workspace → Reports and automation** to personalize the dashboard, build reports, save versions and schedule in-app delivery. Review the [P6 walkthrough](docs/implementation/p6-reporting.md) and [83-requirement register](docs/implementation/p6-coverage.csv). Use synthetic data only. Live providers and institutional deployment remain pending.

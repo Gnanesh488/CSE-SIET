@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 2026-12-30
+
+- Mapped 1,244 requirements and 16 release gates in the [P1–P6 audit](docs/implementation/release-audit.md).
+- Added 27 standard tests and three separate release checks for revised hours, historical cohorts and revoked participation samples. The three release checks fail on dev.14. Application behavior is unchanged.
+
 ## 2.0.0-dev.14 — 2026-12-30
 
 - Added a role-scoped dashboard, report builder, promotion review, saved template versions, historical snapshots and bulk generation.
