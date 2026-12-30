@@ -39,11 +39,29 @@ export function allowedRoles(
 ): Role[] {
   if (account.disabled || !manages(actor, account, now)) return [];
   const grants = current(account, now);
-  if (!grants.some((g) => g.role === "faculty" && g.department?.id === CSE.id))
+  if (
+    !grants.some((g) => g.role === "faculty" && g.department?.id === CSE.id)
+  ) {
+    // Existing office staff may be assigned additional office duties only.
+    if (
+      grants.some(
+        (g) =>
+          g.role === "office" &&
+          g.department?.id === CSE.id &&
+          g.expires === undefined,
+      )
+    )
+      return ["office"];
     return [];
+  }
   const options: Role[] =
     actor.role === "admin" ? [...delegable, "hod", "admin"] : delegable;
-  return options.filter((role) => !grants.some((g) => g.role === role));
+  return options.filter(
+    (role) =>
+      role === "office" ||
+      role === "coordinator" ||
+      !grants.some((g) => g.role === role),
+  );
 }
 export type Audit = {
   at: number;

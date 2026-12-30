@@ -1,3 +1,12 @@
+import {
+  calendarEntries,
+  meetingAccess,
+  owner,
+  taskStatus,
+  visibleNotice,
+} from "./operations";
+import { stockLevel, physical, labStaff } from "./inventory";
+import { addDays } from "@/shared/timetable";
 import { route } from "./grievances";
 import { allowed, type Area } from "@/shared/campus";
 import type { State } from "../auth/policy";
@@ -16,10 +25,100 @@ export function alerts(
   if (!state.campus || !areas.length) return;
   const ctx = context(state, a, now, areas[0], localDay(now));
   const { hod, student, faculty, self, me, catalog, all, last } = ctx;
-  if (!ctx.manager && !me) return;
+  if (!ctx.manager && !me && ctx.role !== "lab" && ctx.role !== "office")
+    return;
   const count = (area: Area, label: string, n: number) => {
     if (areas.includes(area) && n) task(label, n, "campus?area=" + area);
   };
+
+  count(
+    "notices",
+    "Mandatory acknowledgements",
+    all("circular").filter(
+      (e) =>
+        e.v.ack === "Mandatory" &&
+        visibleNotice(ctx, e) &&
+        time(e.v.end) > now &&
+        !all("readCircular", e.id).some((t) => t.by === ctx.uid),
+    ).length,
+  );
+  if (areas.includes("meetings"))
+    count(
+      "meetings",
+      "Meetings in the next 48 hours",
+      all("departmentMeeting").filter(
+        (e) =>
+          meetingAccess(ctx, e) &&
+          time(e.v.start) >= now &&
+          time(e.v.start) < now + 172800000,
+      ).length,
+    );
+  count(
+    "calendar",
+    "Upcoming calendar entries",
+    calendarEntries(ctx).filter(
+      (e) => time(e.when) >= now && time(e.when) < now + 172800000,
+    ).length,
+  );
+  if (areas.includes("tasks")) {
+    const pending = all("deptTask").filter(
+      (e) =>
+        (hod || owner(ctx, e) === ctx.uid) &&
+        taskStatus(ctx, e) !== "Completed",
+    );
+    count("tasks", "Open department tasks", pending.length);
+    count(
+      "tasks",
+      "Overdue department tasks",
+      pending.filter((e) => e.v.due < ctx.today).length,
+    );
+  }
+  if (areas.includes("inventory")) {
+    const labs = new Set(
+      all("lab")
+        .filter((l) => labStaff(ctx, l))
+        .map((l) => l.id),
+    );
+    const assets = all("asset")
+      .map((e) => ({ ...physical(ctx, e), expiry: e.v.expiry }))
+      .filter((p) => labs.has(p.lab) && p.status !== "Disposed");
+    count(
+      "inventory",
+      "Low stock",
+      all("stock").filter(
+        (s) => labs.has(s.ref) && stockLevel(ctx, s) <= +s.v.minimum,
+      ).length,
+    );
+    count(
+      "inventory",
+      "Warranty or license due",
+      assets.filter((p) => p.expiry && p.expiry <= addDays(ctx.today, 30))
+        .length,
+    );
+    count(
+      "inventory",
+      "Maintenance required",
+      assets.filter((p) => p.condition !== "Working").length,
+    );
+    count("inventory", "Outstanding loans", assets.filter((p) => p.out).length);
+  }
+  if (hod) {
+    count(
+      "documents",
+      "Document requests pending",
+      all("requestLetter").filter((e) => !last("letterDecision", e.id)).length,
+    );
+    count(
+      "budget",
+      "Purchase approvals",
+      all("purchase").filter((e) => !last("purchaseReview", e.id)).length,
+    );
+    count(
+      "budget",
+      "Pending bills",
+      all("invoice").filter((e) => !last("invoiceReview", e.id)).length,
+    );
+  }
   if (areas.includes("grievances") && ctx.manager) {
     const cases = all("case")
       .map((e) => route(ctx, e))

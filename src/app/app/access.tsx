@@ -171,7 +171,33 @@ export function Access({ csrf }: { csrf: string }) {
                     </label>
                     <label>
                       Responsibility or activity
-                      <input name="scope" required maxLength={100} />
+                      <input
+                        name="scope"
+                        list="grant-scopes"
+                        required
+                        maxLength={100}
+                      />
+                      <datalist id="grant-scopes">
+                        {[
+                          "budget:manage",
+                          "inventory:manage",
+                          "documents:manage",
+                          "meetings:manage",
+                          "notices:publish",
+                          "calendar:manage",
+                          "records:prepare",
+                          "timetable:prepare",
+                          "courses:prepare",
+                          "academics:prepare",
+                          "projects:manage",
+                          "placements:manage",
+                          "activities:manage",
+                          "exams:manage",
+                          "parents:verify",
+                        ].map((s) => (
+                          <option value={s} key={s} />
+                        ))}
+                      </datalist>
                     </label>
                     <label>
                       Expires at (local time)
@@ -188,6 +214,7 @@ export function Access({ csrf }: { csrf: string }) {
                     {removable.map((g) => (
                       <option key={g.id} value={g.id}>
                         {ROLE_LABELS[g.role]}
+                        {g.scope ? " · " + g.scope : ""}
                       </option>
                     ))}
                   </select>

@@ -11,9 +11,16 @@ export const modules = {
   projects: "Projects",
   careers: "Placements & internships",
   activities: "Clubs & achievements",
+  meetings: "Meetings & minutes",
+  notices: "Circulars",
+  calendar: "Academic calendar",
+  tasks: "Department tasks",
+  inventory: "Labs & inventory",
+  budget: "Budget & purchases",
+  documents: "Documents & certificates",
 };
 export type Area = keyof typeof modules;
-export function allowed(g: Grant): Area[] {
+function academic(g: Grant): Area[] {
   if (g.department?.id !== "synthetic-cse") return [];
   if (g.role === "faculty")
     return [
@@ -53,6 +60,21 @@ export function allowed(g: Grant): Area[] {
   }
   return [];
 }
+export function allowed(g: Grant): Area[] {
+  if (g.department?.id !== "synthetic-cse" || g.role === "admin") return [];
+  const list = academic(g);
+  if (g.role === "hod") return list;
+  list.push("notices", "calendar", "documents");
+  if (g.role !== "student") list.push("meetings", "tasks");
+  if (
+    g.role === "lab" ||
+    g.role === "faculty" ||
+    (g.role === "office" && g.scope === "inventory:manage")
+  )
+    list.push("inventory");
+  if (g.role === "office" && g.scope === "budget:manage") list.push("budget");
+  return list;
+}
 export type Input = {
   key: string;
   label: string;
@@ -82,7 +104,11 @@ export type Screen = {
   areas: Area[];
   tips: string[];
 };
-export type Upload = { name: string; bytes: string };
+export type Upload = {
+  name: string;
+  bytes: string;
+  certificate?: Record<string, string>;
+};
 export function stamp(n: number) {
   return new Date(n + 19800000).toISOString().slice(0, 16).replace("T", " ");
 }

@@ -1185,3 +1185,5 @@ describe("P2 marks integration", () => {
 });
 import { studentServices } from "./student-services";
 studentServices(() => scheduled().state, actor, now);
+import { administration } from "./administration";
+administration(() => scheduled().state, actor, now);

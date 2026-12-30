@@ -114,7 +114,11 @@ export type Login =
   | "temporary"
   | "weak"
   | null;
+import { verification } from "../campus/documents";
 export class SyntheticStore {
+  verifyDocument(id: string) {
+    return this.provider ? null : verification(this.state, id);
+  }
   private sessions = new Map<string, Session>();
   private resets = new Map<string, { hash: string; expires: number }>();
   private limits = new Map<string, { count: number; until: number }>();
@@ -817,6 +821,16 @@ export class SyntheticStore {
           typeof input.scope !== "string" ||
           !input.scope.trim() ||
           input.scope.length > 100
+        )
+          return false;
+        const scope = input.scope.trim();
+        if (
+          current(target, now).some(
+            (g) =>
+              g.role === role &&
+              g.department?.id === CSE.id &&
+              g.scope === scope,
+          )
         )
           return false;
         if (

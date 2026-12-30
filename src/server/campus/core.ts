@@ -53,6 +53,12 @@ export const pick = (
   ...field(key, label, "select", "", optional),
   options: values.map((v) => (typeof v === "string" ? [v, v] : v)),
 });
+export const multi = (
+  key: string,
+  label: string,
+  options: [string, string][],
+  optional = false,
+): Input => ({ ...pick(key, label, options, optional), type: "multiple" });
 export const reason = field(
   "reason",
   "Reason or verification reference",
@@ -266,7 +272,7 @@ export function context(
         };
       });
   }
-  if (!me && !manager)
+  if (!me && !manager && role !== "office" && role !== "lab")
     screen.tips.push(
       "A linked, active CSE record is required. Contact the HOD.",
     );
@@ -318,6 +324,18 @@ export function inputs(fields: Input[], values: unknown, uploads: Upload[]) {
     let raw = Object.hasOwn(values, f.key) ? (values as Values)[f.key] : "";
     check(typeof raw === "string");
     raw = raw.trim();
+    if (f.type === "multiple") {
+      const parts = raw ? raw.split(",") : [];
+      check(
+        (parts.length || f.optional) &&
+          parts.length <= 250 &&
+          new Set(parts).size === parts.length &&
+          parts.every((part) => f.options?.some(([id]) => id === part)),
+        "Check recipients or select at most 250.",
+      );
+      v[f.key] = raw;
+      continue;
+    }
     check(
       (raw || f.optional) &&
         raw.length <= (f.type === "textarea" ? 16000 : 360) &&

@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 export function GET() {
   return json({
     status: "ok",
-    release: "2.0.0-dev.11",
+    release: "2.0.0-dev.12",
     authentication: getStore()?.external
       ? "supabase-sandbox"
       : getStore()

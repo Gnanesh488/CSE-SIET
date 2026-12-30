@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0-dev.12 — 2026-12-30
+
+- Added [department administration](docs/implementation/p4-administration.md) with role-specific actions, reminders and report exports.
+- Connected meeting approvals to recurring work, deadline tracking, circular acknowledgements and a consolidated calendar.
+- Added assigned lab access, maintenance, loans, transfers, stock verification and disposal review.
+- Added category ceilings, vendor quotations, purchase orders, bill review and exact paise accounting.
+- Added versioned documents, letter requests, QR sample certificates, minimal verification, P3 award integration and revocation.
+- Added separately selectable office and coordinator responsibilities, database safeguards and permission checks. All workflows remain synthetic.
+
 ## 2.0.0-dev.11 — 2026-12-30
 
 - Added [student services](docs/implementation/p3-student-services.md) for the synthetic CSE workspace and mapped P3 requirements to review locations.

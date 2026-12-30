@@ -1,3 +1,4 @@
+import { automaticAward } from "./documents";
 import {
   type Context,
   field,
@@ -130,6 +131,14 @@ export function activities(x: Context) {
             "Rejected items receive zero points.",
           );
           add("verifyAchievement", e.id, d);
+          if (d.decision === "Approve")
+            automaticAward(
+              x,
+              e.ref,
+              "Achievement",
+              "Verified achievement · " + v.title + " · " + v.date,
+              e.id,
+            );
         },
         name(e.ref),
       );
@@ -301,6 +310,14 @@ export function activities(x: Context) {
           (d) => {
             amount(d.points, 1000);
             const issued = add("issue", e.id, d);
+            for (const t of present)
+              automaticAward(
+                x,
+                t.person,
+                "Participation",
+                "Participated in " + v.title + " on " + v.date,
+                t.id,
+              );
             for (const t of present)
               add("certificate", t.id, { points: d.points, issue: issued.id }, [
                 certificate(name(t.person), v.title, v.date, t.id),

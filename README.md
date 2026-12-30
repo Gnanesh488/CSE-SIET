@@ -2,7 +2,11 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.11 · P3 student services preview**
+**2.0.0-dev.12 · P4 administration preview**
+
+Open **Workspace → Department administration** for meetings, circulars, calendar, tasks, laboratories, inventory, purchasing, documents and sample QR certificates. Use the [P4 walkthrough](docs/implementation/p4-administration.md) and [requirements review](docs/implementation/p4-coverage.csv) for access scopes, workflows and release limits. Use synthetic records only. Certificates have no official validity.
+
+### P3 student services
 
 Open **Workspace → Academic services** for mentorship, counselling, grievances, surveys, projects, placements, internships, clubs and achievements. See the [P3 walkthrough](docs/implementation/p3-student-services.md) and [123-requirement review](docs/implementation/p3-coverage.csv) for roles, examples, data protection and release limits. Use synthetic information only.
 

@@ -151,6 +151,27 @@ export default function Workspace({
                 Academic services
               </Link>
             )}
+            {!external && allowed(session.active).includes("notices") && (
+              <Link
+                className="secondary"
+                style={{ width: "fit-content", marginTop: 12 }}
+                prefetch={false}
+                href={
+                  "/app/campus?area=" +
+                  (session.active.role === "lab"
+                    ? "inventory"
+                    : session.active.scope === "budget:manage"
+                      ? "budget"
+                      : session.active.scope === "inventory:manage"
+                        ? "inventory"
+                        : session.active.scope === "documents:manage"
+                          ? "documents"
+                          : "notices")
+                }
+              >
+                Department administration
+              </Link>
+            )}
             {!external && assessmentAccess(session.active) && (
               <Link
                 className="secondary"
@@ -251,6 +272,10 @@ export default function Workspace({
                     <option key={grant.id} value={grant.id}>
                       {ROLE_LABELS[grant.role]} ·{" "}
                       {grant.department?.code ?? "Institution"}
+                      {session.grants.filter((g) => g.role === grant.role)
+                        .length > 1 && grant.scope
+                        ? " · " + grant.scope
+                        : ""}
                     </option>
                   ))}
                 </select>

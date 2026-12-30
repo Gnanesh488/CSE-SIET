@@ -1,0 +1,124 @@
+Requirement ID,Approved requirement,Development status,Review location,Boundary or review note
+10-MEET-001,Schedule,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-002,Agenda,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-003,Invitations,Limited preview,src/server/campus/operations.ts,In-app only. Invitations and reminders are checked on access.
+10-MEET-004,Attendance,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-005,Minutes,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-006,Attachments,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-007,Action item assignment,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-008,Deadlines,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-009,Completion tracking,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-010,Minutes approval,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-011,Reminders,Limited preview,src/server/campus/alerts.ts,In-app only. Invitations and reminders are checked on access.
+10-MEET-012,Historical records,Preview workflow,src/server/campus/operations.ts,"Schedule, record and approve using test participants."
+10-MEET-013,Minutes PDF,Limited preview,src/server/campus/operations.ts,Filter the minutes register and use browser Print to PDF.
+10-CIRC-001,Department circular creation,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-002,Institution-level distribution,Limited preview,src/server/campus/operations.ts,Relay a referenced institutional circular inside CSE only.
+10-CIRC-003,Role-based announcements,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-004,Semester/section-specific announcements,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-005,Scheduled publication,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-006,Urgent announcements,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-007,Attachments,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-008,Read acknowledgements,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-009,Mandatory acknowledgement tracking,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-010,Expiry,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-011,Numbering,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-012,Archive,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CIRC-013,Delivery tracking,Limited preview,src/server/campus/operations.ts,Publication and explicit read status only. No external delivery receipts.
+10-CIRC-014,HOD and authorized coordinators/staff publication,Preview workflow,src/server/campus/operations.ts,Use active CSE recipients. Verify the release and expiry in IST.
+10-CAL-001,Academic year calendar,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-002,Working days,Limited preview,src/server/campus/operations.ts,Configure working days and holidays in P1. The consolidated calendar is read-only for these fields.
+10-CAL-003,Holidays,Limited preview,src/server/campus/operations.ts,Configure working days and holidays in P1. The consolidated calendar is read-only for these fields.
+10-CAL-004,Internal exam dates,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-005,University exam dates,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-006,Assignment and academic deadlines,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-007,Department events,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-008,Faculty meetings,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-CAL-009,Milestone reminders,Limited preview,src/server/campus/alerts.ts,Reminders and entries derive from source records on access. No external calendar sync.
+10-CAL-010,Cross-module sync,Limited preview,src/server/campus/operations.ts,Reminders and entries derive from source records on access. No external calendar sync.
+10-CAL-011,PDF export,Limited preview,src/server/campus/operations.ts,"Choose the date, filter the report and use Print to PDF."
+10-CAL-012,History,Preview workflow,src/server/campus/operations.ts,Use approved academic years and the report date selector.
+10-INV-001,Lab master,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-002,Lab in-charge allocation,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-003,Equipment register,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-004,Computer inventory,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-005,Hardware specifications,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-006,Software/license inventory,Limited preview,src/server/campus/inventory.ts,License terms and expiry only. Store no activation keys.
+10-INV-007,Equipment IDs,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-008,Purchase records,Limited preview,src/server/campus/inventory.ts,Attach purchase evidence and order reference. No automatic invoice reconciliation.
+10-INV-009,Condition,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-010,Allocation and transfers,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-011,Issue and return,Limited preview,src/server/campus/inventory.ts,Loans to department staff only.
+10-INV-012,Fault reporting,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-013,Maintenance requests,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-014,Maintenance history,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-015,Warranty reminders,Limited preview,src/server/campus/alerts.ts,Workspace alerts when loaded. No background messages.
+10-INV-016,Consumable stock,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-017,Low-stock alerts,Limited preview,src/server/campus/alerts.ts,Workspace alerts when loaded. No background messages.
+10-INV-018,Utilization,Limited preview,src/server/campus/inventory.ts,Compare published room schedules with manually logged utilization.
+10-INV-019,Safety documentation,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-020,Physical verification,Limited preview,src/server/campus/inventory.ts,Repeat physical checks manually. Historical verification register retained.
+10-INV-021,Disposal and approval,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-022,Stock verification reports,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-INV-023,PDF/Excel exports,Limited preview,src/server/campus/inventory.ts,Excel workbook and browser Print to PDF.
+10-INV-024,Assigned lab and office staff permissions,Preview workflow,src/server/campus/inventory.ts,Use assigned lab accounts and authorized inventory staff.
+10-BUD-001,Annual budget,Limited preview,src/server/campus/budget.ts,April to March development convention. Confirm before use.
+10-BUD-002,Category allocation,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-003,Purchase request,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-004,Purchase approval,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-005,Vendor records,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-006,Quotation storage,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-007,Purchase orders,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-008,Invoice and bill uploads,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-009,Expenditure tracking,Limited preview,src/server/campus/budget.ts,One approved final invoice per purchase. Lab or event references are entered manually.
+10-BUD-010,Event expenditure,Limited preview,src/server/campus/budget.ts,One approved final invoice per purchase. Lab or event references are entered manually.
+10-BUD-011,Lab expenditure,Limited preview,src/server/campus/budget.ts,One approved final invoice per purchase. Lab or event references are entered manually.
+10-BUD-012,Available budget calculation,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-013,Utilization reports,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-014,Approval history,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-015,Financial year history,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-BUD-016,PDF/Excel reports,Limited preview,src/server/campus/budget.ts,Excel workbook and browser Print to PDF.
+10-BUD-017,HOD and explicitly authorized office staff only,Preview workflow,src/server/campus/budget.ts,HOD and budget:manage office grant only. Enter synthetic amounts in INR.
+10-DOC-001,Centralized repository,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-002,Category organization,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-003,Academic year organization,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-004,Upload/download,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-005,Preview,Limited preview,src/server/campus/documents.ts,"Text, PNG and JPEG preview. Download other permitted file types."
+10-DOC-006,Search/filter,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-007,Version control,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-008,Confidential permissions,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-009,Approval workflow,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-010,Official numbering,Limited preview,src/server/campus/documents.ts,"Sample sequence, header, signatory label and seal reference. Official signing awaits institutional approval."
+10-DOC-011,Letterhead templates,Limited preview,src/server/campus/documents.ts,"Sample sequence, header, signatory label and seal reference. Official signing awaits institutional approval."
+10-DOC-012,Bonafide requests,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-013,Recommendation letters,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-014,Internship permission letters,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-015,Participation certificates,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-016,Achievement certificates,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-017,Bulk generation,Limited preview,src/server/campus/documents.ts,Up to 250 recipients per submission. Downloads are individual.
+10-DOC-018,Automatic profile details,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-019,Authorized signature/seal,Limited preview,src/server/campus/documents.ts,"Sample sequence, header, signatory label and seal reference. Official signing awaits institutional approval."
+10-DOC-020,Unique verification ID,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-021,QR verification,Limited preview,src/app/verify/page.tsx,Same-installation lookup by opaque ID. A localhost QR is local to the server computer.
+10-DOC-022,Issuance history,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-023,Revocation,Preview workflow,src/server/campus/documents.ts,"Test the uploader, approver and recipient views separately."
+10-DOC-024,PDF generation,Limited preview,src/server/campus/letter-pdf.ts,Direct PDF with a printable HTML fallback for unsupported script glyphs.
+10-DOC-025,Automatic and approval-based issuance by category,Limited preview,src/server/campus/documents.ts,Manual issuance and automatic sample awards from future P3 verification events.
+10-TASK-001,HOD task assignment,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-002,Individual/group tasks,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-003,Recurring tasks,Limited preview,src/server/campus/operations.ts,"Weekly or monthly, up to 52 occurrences and 250 tasks per submission."
+10-TASK-004,Priority/deadline,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-005,Status,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-006,Completion evidence,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-007,Review/approval,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-008,Overdue reminders,Limited preview,src/server/campus/alerts.ts,Overdue counts appear when the workspace loads.
+10-TASK-009,Faculty pending tasks dashboard,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-010,Department task dashboard,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-011,Reassignment,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+10-TASK-012,History,Preview workflow,src/server/campus/operations.ts,Review as HOD and as the assigned staff member.
+12-D-LAB-001,Lab schedules,Preview workflow,src/server/integration/overview.ts,Use the active lab role and compare assignment-scoped schedules and counts.
+12-D-LAB-002,Equipment availability,Preview workflow,src/server/integration/overview.ts,Use the active lab role and compare assignment-scoped schedules and counts.
+12-D-LAB-003,Inventory status,Preview workflow,src/server/integration/overview.ts,Use the active lab role and compare assignment-scoped schedules and counts.
+12-D-LAB-004,Pending maintenance,Preview workflow,src/server/campus/alerts.ts,Use the active lab role and compare assignment-scoped schedules and counts.
+12-D-LAB-005,Low stock,Preview workflow,src/server/campus/alerts.ts,Use the active lab role and compare assignment-scoped schedules and counts.
+12-D-LAB-006,Issue/return status,Preview workflow,src/server/campus/alerts.ts,Use the active lab role and compare assignment-scoped schedules and counts.

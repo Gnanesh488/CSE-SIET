@@ -309,3 +309,31 @@
     display: none !important;
   }
 }
+.camp-picks {
+  display: grid;
+  max-height: 12rem;
+  overflow: auto;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.camp .camp-picks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.camp .camp-picks input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+@media (min-width: 921px) and (hover: hover) {
+  .camp nav {
+    max-height: calc(100vh - 40px);
+    position: sticky;
+    top: 20px;
+    overflow: auto;
+  }
+}

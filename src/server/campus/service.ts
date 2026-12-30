@@ -1,3 +1,7 @@
+import { meetings, notices, calendar, tasks } from "./operations";
+import { inventory } from "./inventory";
+import { budget } from "./budget";
+import { documents } from "./documents";
 import { mentoring } from "./mentoring";
 import { grievances } from "./grievances";
 import { projects } from "./projects";
@@ -14,6 +18,13 @@ import type { State } from "../auth/policy";
 import { localDay } from "../academics/catalogue";
 import { current } from "../auth/policy";
 const builders = {
+  meetings,
+  notices,
+  calendar,
+  tasks,
+  inventory,
+  budget,
+  documents,
   mentoring,
   grievances,
   projects,
@@ -44,7 +55,8 @@ export function build(
     "Choose a valid date.",
   );
   const x = context(state, a, now, area, date);
-  if (x.manager || x.me) builders[area](x);
+  if (x.manager || x.me || x.role === "office" || x.role === "lab")
+    builders[area](x);
   x.screen.version = hash([
     a.active.id,
     a.account.id,

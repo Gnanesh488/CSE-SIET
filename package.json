@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.11",
+  "version": "2.0.0-dev.12",
   "private": true,
   "description": "SIET Department Management System — P1 technical foundation",
   "engines": {
@@ -30,6 +30,8 @@
     "lucide-react": "^0.468.0",
     "next": "16.5.3",
     "otpauth": "9.6.0",
+    "pdf-lib": "1.17.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",

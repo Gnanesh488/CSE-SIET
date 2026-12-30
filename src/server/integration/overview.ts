@@ -1,3 +1,5 @@
+import { context as campusContext } from "../campus/core";
+import { labStaff, physical } from "../campus/inventory";
 import { alerts } from "../campus/alerts";
 import { workload } from "@/shared/courses";
 import { current, CSE, type State } from "../auth/policy";
@@ -361,11 +363,30 @@ export function overview(state: State, a: Actor, now: number) {
     metric("Today's sessions", schedule.length);
   }
   if (role === "lab") {
+    const ctx = campusContext(state, a, now, "inventory", today);
+    const labs = ctx.all("lab").filter((l) => labStaff(ctx, l));
+    const assets = ctx
+      .all("asset")
+      .map((e) => physical(ctx, e))
+      .filter(
+        (p) => labs.some((l) => l.id === p.lab) && p.status !== "Disposed",
+      );
+    metric("Registered equipment", assets.length);
+    metric(
+      "Available equipment",
+      assets.filter((p) => p.status === "Available").length,
+    );
+
     const live = state.calendar?.weeks[monday(today)]?.findLast(
       (v) => v.status === "published",
     );
     for (const l of live?.snapshot ?? [])
-      if (l.date === today && l.part === "P" && l.kind !== "Cancelled")
+      if (
+        l.date === today &&
+        l.part === "P" &&
+        l.kind !== "Cancelled" &&
+        labs.some((t) => t.v.code === l.room.toUpperCase())
+      )
         schedule.push({
           time: l.start + "–" + l.end,
           title: l.title + " · " + l.lab,

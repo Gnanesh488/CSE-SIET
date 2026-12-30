@@ -6,6 +6,13 @@ import {
   BriefcaseBusiness,
   FolderKanban,
   HeartHandshake,
+  Megaphone,
+  ClipboardList,
+  Landmark,
+  FolderOpen,
+  Monitor,
+  Presentation,
+  CalendarRange,
   Trophy,
   BookOpen,
   CalendarDays,
@@ -22,6 +29,13 @@ import {
 } from "lucide-react";
 import { type Screen, modules, type Area, type Form } from "@/shared/campus";
 const icons = {
+  notices: Megaphone,
+  tasks: ClipboardList,
+  budget: Landmark,
+  documents: FolderOpen,
+  inventory: Monitor,
+  meetings: Presentation,
+  calendar: CalendarRange,
   mentoring: HeartHandshake,
   grievances: ShieldCheck,
   projects: FolderKanban,
@@ -167,7 +181,10 @@ export default function Desk({
         blob = await r.blob();
       const href = URL.createObjectURL(blob),
         a = document.createElement("a");
-      a.download = file;
+      a.download =
+        r.headers
+          .get("Content-Disposition")
+          ?.match(/filename="([a-zA-Z0-9_. -]+)"/)?.[1] ?? file;
       a.href = href;
       a.click();
       setTimeout(() => URL.revokeObjectURL(href), 30000);
@@ -180,6 +197,9 @@ export default function Desk({
     const values = Object.fromEntries(
       [...data.entries()].filter(([, s]) => typeof s === "string"),
     );
+    for (const field of chosen.fields)
+      if (field.type === "multiple")
+        values[field.key] = data.getAll(field.key).join(",");
     const attachments = data
       .getAll("files")
       .filter((f): f is File => f instanceof File && !!f.name);
@@ -261,7 +281,7 @@ export default function Desk({
               <h1>{modules[v.area]}</h1>
             </div>
             <div className="camp-buttons">
-              {["workload", "leave"].includes(v.area) && (
+              {["workload", "leave", "calendar"].includes(v.area) && (
                 <input
                   type="date"
                   aria-label="Report date"
@@ -514,78 +534,97 @@ export default function Desk({
                 </label>
               </>
             )}
-            {chosen.fields.map((f) => (
-              <label key={f.key}>
-                {f.label}
-                {f.optional ? " (optional)" : ""}
-                {f.type === "secret" ? (
-                  <>
-                    <input
-                      readOnly
-                      autoComplete="off"
-                      name="token"
-                      value={secret}
-                      onFocus={(e) => e.target.select()}
-                    />
-                    <small>
-                      Keep the full code private. It cannot be recovered.
-                    </small>
-                    <span>
-                      <input
-                        aria-label="I saved the code"
-                        type="checkbox"
-                        required
-                        style={{ width: "auto" }}
-                      />{" "}
-                      I saved the code
-                    </span>
-                  </>
-                ) : f.options ? (
-                  <select
-                    aria-label={f.label}
-                    name={f.key}
-                    required={!f.optional}
-                    defaultValue=""
-                  >
-                    <option value="">Choose…</option>
-                    {f.options.map(([id, s]) => (
-                      <option value={id} key={id}>
+            {chosen.fields.map((f) =>
+              f.type === "multiple" ? (
+                <fieldset key={f.key}>
+                  <legend>{f.label}</legend>
+                  <div className="camp-picks">
+                    {f.options?.map(([id, s]) => (
+                      <label key={id}>
+                        <input
+                          type="checkbox"
+                          name={f.key}
+                          value={id}
+                          aria-label={s}
+                        />
                         {s}
-                      </option>
+                      </label>
                     ))}
-                  </select>
-                ) : f.type === "textarea" ? (
-                  <textarea
-                    name={f.key}
-                    rows={4}
-                    required={!f.optional}
-                    defaultValue={f.initial}
-                  />
-                ) : f.type === "file" ? (
-                  <>
-                    <input
-                      multiple
-                      type="file"
-                      name="files"
-                      accept=".pdf,.png,.jpg,.jpeg,.txt,.docx,.pptx"
+                  </div>
+                </fieldset>
+              ) : (
+                <label key={f.key}>
+                  {f.label}
+                  {f.optional ? " (optional)" : ""}
+                  {f.type === "secret" ? (
+                    <>
+                      <input
+                        readOnly
+                        autoComplete="off"
+                        name="token"
+                        value={secret}
+                        onFocus={(e) => e.target.select()}
+                      />
+                      <small>
+                        Keep the full code private. It cannot be recovered.
+                      </small>
+                      <span>
+                        <input
+                          aria-label="I saved the code"
+                          type="checkbox"
+                          required
+                          style={{ width: "auto" }}
+                        />{" "}
+                        I saved the code
+                      </span>
+                    </>
+                  ) : f.options ? (
+                    <select
+                      aria-label={f.label}
+                      name={f.key}
                       required={!f.optional}
+                      defaultValue=""
+                    >
+                      <option value="">Choose…</option>
+                      {f.options.map(([id, s]) => (
+                        <option value={id} key={id}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  ) : f.type === "textarea" ? (
+                    <textarea
+                      name={f.key}
+                      rows={4}
+                      required={!f.optional}
+                      defaultValue={f.initial}
                     />
-                    <small>
-                      Up to 3 files · 512 KiB each · PDF, images, text, DOCX or
-                      PPTX
-                    </small>
-                  </>
-                ) : (
-                  <input
-                    type={f.type}
-                    step={f.type === "number" ? "any" : undefined}
-                    name={f.key}
-                    required={!f.optional}
-                    defaultValue={f.initial}
-                  />
-                )}
-              </label>
-            ))}
+                  ) : f.type === "file" ? (
+                    <>
+                      <input
+                        multiple
+                        type="file"
+                        name="files"
+                        accept=".pdf,.png,.jpg,.jpeg,.txt,.docx,.pptx"
+                        required={!f.optional}
+                      />
+                      <small>
+                        Up to 3 files · 512 KiB each · PDF, images, text, DOCX
+                        or PPTX
+                      </small>
+                    </>
+                  ) : (
+                    <input
+                      type={f.type}
+                      step={f.type === "number" ? "any" : undefined}
+                      name={f.key}
+                      required={!f.optional}
+                      defaultValue={f.initial}
+                    />
+                  )}
+                </label>
+              ),
+            )}
             {status}
             <button className="camp-save" disabled={busy}>
               Confirm and save

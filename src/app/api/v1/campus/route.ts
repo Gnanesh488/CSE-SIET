@@ -1,4 +1,5 @@
 import {
+  configuredOrigin,
   checkOrigin,
   getStore,
   json,
@@ -44,6 +45,14 @@ export async function GET(request: Request) {
     if (params.has("file")) {
       const file = v.downloads.get(params.get("file")!);
       if (!file) return denied();
+      if (file.certificate) {
+        const { renderLetter } = await import("@/server/campus/letter-pdf");
+        const output = await renderLetter(
+          file.certificate,
+          configuredOrigin()!,
+        );
+        return download(output.bytes, file.name.replace(/pdf$/, output.ext));
+      }
       return download(Buffer.from(file.bytes, "base64"), file.name);
     }
     if (params.has("xlsx")) {

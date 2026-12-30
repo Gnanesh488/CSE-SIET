@@ -65,6 +65,12 @@ describe("initial identity migration (isolated PGlite)", () => {
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612300012_administration.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -93,7 +99,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(44);
+    expect(r.rows).toHaveLength(46);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -301,6 +307,34 @@ describe("initial identity migration (isolated PGlite)", () => {
         db.query(insert, [i1, d1, service, kind, payload]),
       ).rejects.toThrow(/check constraint/);
   });
+  it("requires issuance before revocation and one acknowledgement per recipient", async () => {
+    const id = (
+      await db.query<{ id: string }>(
+        `WITH person AS (INSERT INTO app_private.people(institution_id,full_name,status) VALUES ($1,'Test signer','active') RETURNING id)
+ INSERT INTO app_private.accounts(institution_id,person_id,auth_subject,status,first_login_required) SELECT $1,id,gen_random_uuid(),'active',false FROM person RETURNING id`,
+        [i1],
+      )
+    ).rows[0].id;
+    const event = async (kind: string, service = "documents") =>
+      (
+        await db.query<{ id: string }>(
+          "INSERT INTO app_private.administration_events(institution_id,department_id,id,actor_id,service,event_kind,entity_ref,payload) VALUES ($1,$2,gen_random_uuid(),$3,$4,$5,'sample','{}') RETURNING id",
+          [i1, d1, id, service, kind],
+        )
+      ).rows[0].id;
+    const source = await event("issuedLetter"),
+      revocation = await event("revokeLetter");
+    const verify =
+      "INSERT INTO app_private.verification_events(institution_id,department_id,verification_id,source_event,stage) VALUES ($1,$2,$3,$4,$5)";
+    const token = crypto.randomUUID();
+    await expect(
+      db.query(verify, [i1, d1, token, revocation, "revoked"]),
+    ).rejects.toThrow(/foreign key/);
+    await db.query(verify, [i1, d1, token, source, "issued"]);
+    await db.query(verify, [i1, d1, token, revocation, "revoked"]);
+    await event("readCircular", "notices");
+    await expect(event("readCircular", "notices")).rejects.toThrow(/unique/);
+  });
   it("keeps attendance revisions, decisions and marks append-only", async () => {
     for (const table of [
       "attendance_revisions",
@@ -312,6 +346,8 @@ describe("initial identity migration (isolated PGlite)", () => {
       "academic_service_receipts",
       "student_service_events",
       "counselling_notes",
+      "administration_events",
+      "verification_events",
     ]) {
       await expect(db.exec("DELETE FROM app_private." + table)).rejects.toThrow(
         /append-only/,

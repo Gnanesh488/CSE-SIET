@@ -9,10 +9,11 @@ const password = randomBytes(25).toString("hex"),
 const hash = scryptSync(password, salt, 64).toString("hex");
 const replacement = randomBytes(24).toString("base64url");
 const auth = new TOTP({ secret: new Secret({ size: 20 }) });
-function fixture() {
+function fixture(includeOffice = false) {
   let now = 1800000000000;
   const inbox: Delivery[] = [];
   const roles: Role[] = ["hod", "admin", "faculty", "student"];
+  if (includeOffice) roles.push("office");
   const accounts: Account[] = roles.map((role) => ({
     id: role,
     identifier: role.toUpperCase(),
@@ -60,6 +61,41 @@ const grant = {
   scope: "Batch 1",
 };
 describe("identity lifecycle", () => {
+  it("keeps office responsibilities separate and removes only the selected grant", async () => {
+    const { store, login, expires } = fixture(true);
+    const h = await login("hod");
+    const request = (revision: number, scope: string, role = "office") =>
+      store.manage(h.token, h.session.csrf, {
+        ...grant,
+        identifier: "OFFICE",
+        revision,
+        scope,
+        role,
+        expires,
+      });
+    expect(request(0, "budget:manage", "coordinator")).toBe(false);
+    expect(request(0, "budget:manage")).toBe(true);
+    expect(request(1, "budget:manage")).toBe(false);
+    expect(request(1, "documents:manage")).toBe(true);
+    const office = await login("office");
+    const grantId = office.session.grants.find(
+      (g) => g.scope === "budget:manage",
+    )!.id;
+    expect(
+      store.manage(h.token, h.session.csrf, {
+        action: "revoke",
+        identifier: "OFFICE",
+        revision: 2,
+        grantId,
+        reason: "Reassigned duties",
+      }),
+    ).toBe(true);
+    expect(store.read(office.token)).toBeNull();
+    expect((await login("office")).session.grants.map((g) => g.scope)).toEqual([
+      undefined,
+      "documents:manage",
+    ]);
+  });
   it("requires MFA and blocks reuse even after sign-out", async () => {
     const { store, login } = fixture();
     expect(await store.login("admin", password)).toBe("mfa");

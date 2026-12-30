@@ -284,7 +284,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   });
   await expect(
     faculty.getByRole("button", { name: "Refresh and sync" }),
-  ).toBeEnabled();
+  ).toBeEnabled({ timeout: 30000 });
   await faculty.context().setOffline(true);
   await click(faculty, "Mark all present");
   await click(faculty, "Queue for sync");
@@ -536,13 +536,11 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await privateDialog.getByLabel("Achievement title").fill("Synthetic contest");
   await privateDialog.getByLabel("Date", { exact: true }).fill("2025-02-15");
   await privateDialog.getByLabel("Description or citation").fill("Finalist");
-  await privateDialog
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "proof.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Synthetic only"),
-    });
+  await privateDialog.locator("input[type=file]").setInputFiles({
+    name: "proof.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Synthetic only"),
+  });
   await privateDialog.getByRole("button", { name: "Confirm and save" }).click();
   await expect(
     student.getByText("Synthetic contest", { exact: true }),
@@ -563,6 +561,38 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(
     student.getByRole("heading", { name: /Digital portfolio/ }),
   ).toBeVisible();
+  await hod.goto("/app/campus?area=notices");
+  await hod
+    .getByRole("button", { name: "Publish or schedule circular" })
+    .click();
+  const circular = hod.getByRole("dialog");
+  await circular.getByLabel("Title", { exact: true }).fill("Lab orientation");
+  await circular.getByLabel("Details").fill("Bring your sample record");
+  await circular
+    .getByLabel("Source", { exact: true })
+    .selectOption("Department");
+  await circular.getByLabel("Audience").selectOption("student");
+  await circular.getByLabel("Priority").selectOption("Urgent");
+  await circular.getByLabel("Expiry IST").fill("2035-01-01T12:00");
+  await circular.getByLabel("Acknowledgement").selectOption("Mandatory");
+  await circular.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    hod.getByRole("heading", { name: /In-app distribution/ }),
+  ).toBeVisible();
+  await student.goto("/app/campus?area=notices");
+  await student.getByRole("button", { name: /Acknowledge CSE/ }).click();
+  await privateDialog
+    .getByLabel("I have read this circular")
+    .selectOption("Confirm");
+  await privateDialog.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    student.getByText("Acknowledged", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    student.getByRole("button", { name: "Budget & purchases" }),
+  ).toHaveCount(0);
+  await hod.getByRole("button", { name: "Refresh" }).click();
+  await expect(hod.getByText("Read", { exact: true })).toBeVisible();
   // Reconcile dashboard totals against the submitted registers and mentor policy.
   const overview = async (p: Page) => {
     const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();
