@@ -85,6 +85,7 @@ export type Directory = {
   audit: Audit[];
 };
 export type State = {
+  reporting?: import("../reports/service").Archive;
   campus?: import("../campus/core").Archive;
   accounts: Account[];
   audit: Audit[];

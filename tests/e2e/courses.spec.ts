@@ -602,6 +602,34 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(student.getByRole("heading", { name: "Outcomes & attainment", exact: true })).toBeVisible();
   await expect(student.getByRole("button", { name: "Define program and method" })).toHaveCount(0);
 
+  // Exercise the report centre through both the mobile and desktop layouts.
+  await student.goto("/app/reports");
+  await expect(student.getByRole("heading", {name: "Reports and automation"})).toBeVisible();
+  await expect(student.getByRole("button", {name: /Yearly budget/})).toHaveCount(0);
+  expect(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await hod.goto("/app/reports");
+  await hod.getByRole("button", {name: "Build report"}).click();
+  await hod.getByLabel("Report title").fill("Department overview");
+  await hod.getByRole("button", {name: "Save version"}).click();
+  await expect(hod.getByText("Template version saved")).toBeVisible();
+  await hod.getByRole("button", {name: "Schedules", exact: true}).click();
+  await hod.getByRole("button", {name: "Create schedule"}).click();
+  await expect(hod.getByText("Completed", {exact:true})).toBeVisible();
+  await hod.getByRole("button", {name: "History", exact:true}).click();
+  await hod.getByLabel("File format").selectOption("docx");
+  const [word] = await Promise.all([
+    hod.waitForEvent("download"),
+    hod.getByRole("button", {name:"Regenerate"}).click(),
+  ]);
+  expect(word.suggestedFilename()).toMatch(/\.docx$/);
+  await hod.getByText("Bulk generation from saved templates").click();
+  await hod.getByRole("checkbox", {name:/Department overview/}).check();
+  const [bundle] = await Promise.all([
+    hod.waitForEvent("download"),
+    hod.getByRole("button", {name:/Generate batch/}).click(),
+  ]);
+  expect(bundle.suggestedFilename()).toBe("SIET-report-batch.zip");
+
   // Reconcile dashboard totals against the submitted registers and mentor policy.
   const overview = async (p: Page) => {
     const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();

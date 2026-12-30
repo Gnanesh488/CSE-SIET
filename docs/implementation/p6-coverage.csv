@@ -1,0 +1,84 @@
+Requirement ID,Approved requirement,Development status,Review location,Boundary or review note
+12-RPT-001,Central report centre,Preview workflow,src/server/reports/sources.ts,Scoped to the current account and active role.
+12-RPT-002,Institutional templates,Sample configuration,src/server/reports/sources.ts,"Use local source templates, SIET sample wordmark and signatory fields. Confirm official branding and formats."
+12-RPT-003,Custom builder,Preview workflow,src/server/reports/sources.ts,Scoped to the current account and active role.
+12-RPT-004,Selectable columns,Preview workflow,src/server/reports/sources.ts,Scoped to the current account and active role.
+12-RPT-005,Academic year/semester filters,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-006,Department/section filters,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-007,Subject/faculty filters,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-008,Individual student reports,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-009,Batch consolidated reports,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-010,Date ranges,Preview workflow,src/server/reports/sources.ts,Filters depend on visible fields. Department scope is fixed. Date filters require dated rows.
+12-RPT-011,Totals/statistics,Preview workflow,src/server/reports/sources.ts,Numeric summaries report sample counts. Percentage means are unweighted.
+12-RPT-012,Charts,Preview workflow,src/server/reports/sources.ts,Interactive grouping and filtering in the builder. Up to eight groups.
+12-RPT-013,Logo and letterhead,Sample configuration,src/server/reports/files.ts,"Use local source templates, SIET sample wordmark and signatory fields. Confirm official branding and formats."
+12-RPT-014,Header and footer config,Preview workflow,src/server/reports/files.ts,Scoped to the current account and active role.
+12-RPT-015,Authorized signatures,Sample configuration,src/server/reports/files.ts,"Use local source templates, SIET sample wordmark and signatory fields. Confirm official branding and formats."
+12-RPT-016,Preview,Preview workflow,src/server/reports/sources.ts,Scoped to the current account and active role.
+12-RPT-017,PDF,Preview workflow,src/server/reports/files.ts,Built-in PDF font has limited script support. Use browser print or Word for other text.
+12-RPT-018,Excel,Preview workflow,src/server/reports/files.ts,Scoped to the current account and active role.
+12-RPT-019,CSV,Preview workflow,src/server/reports/files.ts,Data only with spreadsheet formula protection.
+12-RPT-020,Word,Preview workflow,src/server/reports/files.ts,Scoped to the current account and active role.
+12-RPT-021,Bulk generation,Preview workflow,src/server/reports/files.ts,Up to ten saved versions with visible rows. ZIP includes an index.
+12-RPT-022,Scheduled generation,Preview workflow,src/server/reports/service.ts,Local server checks each minute. Scheduled snapshots are rendered on download.
+12-RPT-023,Generation history,Preview workflow,src/server/reports/service.ts,Scoped to the current account and active role.
+12-RPT-024,Historical regeneration,Preview workflow,src/server/reports/service.ts,Non-HOD historical rows must remain visible. Regeneration cannot restore revoked access.
+12-RPT-025,Permissions,Preview workflow,src/server/reports/sources.ts,Scoped to the current account and active role.
+12-RPT-026,Template versions,Preview workflow,src/server/reports/service.ts,Scoped to the current account and active role.
+12-RPT-027,Source traceability,Preview workflow,src/server/reports/sources.ts,"Source, selection, timestamp, projected data and version reference. No official signature."
+12-RPT-028,On-demand and scheduled reports,Preview workflow,src/server/reports/service.ts,Local server checks each minute. Scheduled snapshots are rendered on download.
+12-AUTO-A-001,Attendance percentage,Preview workflow,src/server/attendance/service.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-002,Shortage identification,Preview workflow,src/server/attendance/service.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-003,IA calculation,Preview workflow,src/server/assessments/service.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-004,SGPA/CGPA,Preview workflow,src/server/campus/exams.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-005,Syllabus progress,Preview workflow,src/server/campus/learning.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-006,Workload calculation,Preview workflow,src/server/campus/staff.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-007,Eligibility verification,Preview workflow,src/server/campus/exams.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-008,Backlog detection,Preview workflow,src/server/campus/exams.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-A-009,Promotion eligibility,Advisory,src/server/reports/sources.ts,"Published attempts, recorded credits and backlog limits. Verify missing enrollments and first-year history."
+12-AUTO-A-010,CO-PO attainment,Preview workflow,src/server/campus/attainment.ts,Uses synthetic records. Reconcile with SIET-approved rules before official use.
+12-AUTO-B-001,Approval routing,Preview workflow,src/server/campus/service.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-002,Deadline reminders,Preview workflow,src/server/campus/alerts.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-003,Overdue escalation,In-app escalation,src/server/campus/alerts.ts,Overdue tasks appear to HOD and responsible staff. External messaging is inactive.
+12-AUTO-B-004,Recurring tasks,Preview workflow,src/server/campus/operations.ts,Weekly or monthly tasks are created for a finite number of occurrences.
+12-AUTO-B-005,Document detail population,Preview workflow,src/server/campus/documents.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-006,Eligible certificates,Preview workflow,src/server/campus/documents.ts,Only configured sample categories. No official issuance.
+12-AUTO-B-007,Low-stock alerts,Preview workflow,src/server/campus/alerts.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-008,Warranty alerts,Preview workflow,src/server/campus/alerts.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-009,Missing records,Preview workflow,src/server/integration/overview.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-B-010,Duplicate records,Preview workflow,src/server/records/register.ts,Uses existing departmental workflows and role-limited reminders.
+12-AUTO-C-001,Daily parent absentee notices,Test delivery,src/server/campus/parents.ts,Verified synthetic contacts and consent only. No live provider delivery.
+12-AUTO-C-002,Shortage notices,Test delivery,src/server/campus/parents.ts,Verified synthetic contacts and consent only. No live provider delivery.
+12-AUTO-C-003,Published IA notices,Test delivery,src/server/campus/parents.ts,Verified synthetic contacts and consent only. No live provider delivery.
+12-AUTO-C-004,Assignment reminders,Preview workflow,src/server/campus/alerts.ts,Role-scoped reminders in the app. Optional browser alerts while the report centre is open.
+12-AUTO-C-005,Exam reminders,Preview workflow,src/server/campus/alerts.ts,Role-scoped reminders in the app. Optional browser alerts while the report centre is open.
+12-AUTO-C-006,Timetable changes,Foreground refresh,src/server/reports/service.ts,Today’s schedule is refreshed in the active page. No background push.
+12-AUTO-C-007,Approval reminders,Preview workflow,src/server/campus/alerts.ts,Role-scoped reminders in the app. Optional browser alerts while the report centre is open.
+12-AUTO-C-008,Mentorship follow-ups,Preview workflow,src/server/campus/alerts.ts,Role-scoped reminders in the app. Optional browser alerts while the report centre is open.
+12-AUTO-C-009,Event reminders,Preview workflow,src/server/campus/alerts.ts,Role-scoped reminders in the app. Optional browser alerts while the report centre is open.
+12-AUTO-C-010,Scheduled progress summaries,Preview workflow,src/server/reports/service.ts,Schedule the academic progress summary for the authorized inbox.
+12-AUTO-D-001,Daily attendance reports,Preview workflow,src/server/reports/service.ts,Select the source and frequency. For a precise semester or financial deadline choose a one-time date.
+12-AUTO-D-002,Weekly summary,Preview workflow,src/server/reports/service.ts,Select the source and frequency. For a precise semester or financial deadline choose a one-time date.
+12-AUTO-D-003,Monthly performance report,Preview workflow,src/server/reports/service.ts,Select the source and frequency. For a precise semester or financial deadline choose a one-time date.
+12-AUTO-D-004,Semester-end reports,Preview workflow,src/server/reports/service.ts,Select the source and frequency. For a precise semester or financial deadline choose a one-time date.
+12-AUTO-D-005,Annual department report,Preview workflow,src/server/reports/service.ts,Select the source and frequency. For a precise semester or financial deadline choose a one-time date.
+12-AUTO-D-006,Course file compilation,Preview workflow,src/server/campus/audits.ts,Course summaries and checklist from recorded source data.
+12-AUTO-D-007,Accreditation evidence collection,Preview workflow,src/server/campus/accreditation.ts,Source summaries with manual selection and HOD validation.
+12-AUTO-D-008,Scheduled authorized distribution,In-app distribution,src/server/reports/service.ts,Recipient grant checked again at generation. No emailed attachments.
+12-AUTO-D-009,Failure alerts,Preview workflow,src/server/reports/service.ts,Snapshot creation failures are retried twice. Download errors appear inline.
+12-AUTO-D-010,Incomplete data warnings,Preview workflow,src/server/reports/sources.ts,Checks recognized missing and provisional indicators. Source reconciliation is still required.
+12-AUTO-D-011,Configurable approval hierarchies,Scoped configuration,src/server/reports/service.ts,Configurable HOD and coordinator distribution review. Module-specific approval policies remain in place.
+12-AUTO-D-012,Mandatory notifications plus optional preferences,Preview workflow,src/server/reports/service.ts,Required dashboard actions persist. Optional calendar and foreground alerts are configurable.
+12-AUTO-D-013,Authorized calculation corrections with reason and audit,Preview workflow,src/server/campus/outcomes.ts,"Correct underlying attendance, marks or outcome records with authorization and history. Generate a new snapshot."
+13-INT-001,Email notification service,Test delivery,src/server/campus/parents.ts,Provider activation pending.
+13-INT-002,SMS gateway,Test delivery,src/server/campus/parents.ts,Gateway credentials pending.
+13-INT-003,WhatsApp Business API,Test delivery,src/server/campus/parents.ts,Business account and templates pending.
+13-INT-004,Web push,Foreground only,src/server/reports/service.ts,Open page and permission required. No push subscription.
+13-INT-005,Authorized Google Drive integration for end users,Link handoff,src/server/campus/learning.ts,Authorized HTTPS links only. No Drive synchronization.
+13-INT-006,Google Calendar,Calendar file,src/server/reports/files.ts,Import the ICS file manually. No OAuth synchronization.
+13-INT-007,Excel import/export,Preview workflow,src/server/reports/files.ts,Excel export and existing module imports.
+13-INT-008,QR certificate verification,Sample verification,src/server/campus/documents.ts,Local synthetic certificates only.
+13-INT-009,Assignment similarity service,Local analysis,src/server/campus/learning.ts,Local text comparison with human review. No external service.
+13-INT-010,GitHub project links,Link handoff,src/server/campus/projects.ts,Repository links in project records.
+13-INT-011,Institutional email,Test delivery,src/server/campus/parents.ts,Institutional sender and domain pending.
+13-INT-012,VTU authorized API if available,Manual import,src/server/campus/exams.ts,Manual verified results and Excel. No live VTU endpoint.

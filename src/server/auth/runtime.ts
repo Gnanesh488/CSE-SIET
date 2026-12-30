@@ -74,7 +74,17 @@ export function getStore(): SyntheticStore | null {
         state.attendance,
         state.assessments,
         state.campus,
+        state.reporting,
       );
+      if (!provider) {
+        const instance = shared.sietSyntheticStore;
+        const timer = setInterval(() => {
+          if (shared.sietSyntheticStore !== instance) return clearInterval(timer);
+          try { instance.runDueReports(); }
+          catch { console.error("Could not persist scheduled reports. Retrying on the next tick."); }
+        }, 60000);
+        timer.unref();
+      }
     }
     return shared.sietSyntheticStore;
   } catch {

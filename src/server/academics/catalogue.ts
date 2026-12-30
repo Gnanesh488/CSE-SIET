@@ -51,7 +51,7 @@ export function showCatalogue(
     entries,
   });
 }
-function assignment(entries: Edition[], d: Fields, day: string) {
+export function assignment(entries: Edition[], d: Fields, day: string) {
   const batch = approved(entries, "batch", d.batch, day);
   if (!batch) return;
   const scheme = entries.find(

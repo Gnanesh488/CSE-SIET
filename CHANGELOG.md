@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.14 — 2026-12-30
+
+- Added a role-scoped dashboard, report builder, promotion review, saved template versions, historical snapshots and bulk generation.
+- Added PDF, Word, CSV and Excel output, calendar export and opt-in foreground notifications.
+- Added local scheduled delivery, distribution review, retries, audit events and migration 014. Review the [release limitations](docs/implementation/p6-reporting.md) before evaluation.
+
 ## 2.0.0-dev.13 — 2026-12-30
 
 - Added scheme-specific outcomes, course mappings, published IA and SEE sources, configurable survey analysis, versioned attainment and follow-up actions.

@@ -119,6 +119,10 @@ export default function Workspace({
             Manage your active role and department context.
           </p>
           <nav className="hub-nav" aria-label="Academic modules">
+            {!external && (
+              <Link className="secondary" style={{ width: "fit-content", marginTop: 16 }}
+                prefetch={false} href="/app/reports">Reports and automation</Link>
+            )}
             {" "}
             {!external && academicAccess(session.active) && (
               <Link

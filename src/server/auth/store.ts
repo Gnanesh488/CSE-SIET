@@ -1,3 +1,5 @@
+import { dates as reportCalendar } from "../reports/sources";
+import { change as reportingChange, due, tick, workspace } from "../reports/service";
 import { track } from "../campus/grievances";
 import { build, update } from "../campus/service";
 import { allowed, type Area, type Upload } from "@/shared/campus";
@@ -136,6 +138,7 @@ export class SyntheticStore {
     attendanceData?: State["attendance"],
     gradebook?: State["assessments"],
     campus?: State["campus"],
+    reporting?: State["reporting"],
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -147,6 +150,7 @@ export class SyntheticStore {
       attendance: attendanceData,
       assessments: gradebook,
       campus,
+      reporting,
     };
   }
   get external() {
@@ -341,6 +345,53 @@ export class SyntheticStore {
     );
     this.commit(next);
     return screen;
+  }
+  runDueReports() {
+    const now = this.clock();
+    if (this.provider || !due(this.state, now).length) return;
+    const next = structuredClone(this.state);
+    tick(next, now);
+    this.commit(next);
+  }
+  reportDates(token: string | undefined, csrf: string) {
+    const a = this.find(token);
+    requireThat(!this.provider && a && a.session.csrf === csrf);
+    return reportCalendar(this.state, a, this.clock());
+  }
+  reportCentre(token: string | undefined, csrf: string, spec?: unknown) {
+    const a = this.find(token);
+    requireThat(!this.provider && a && a.session.csrf === csrf);
+    this.runDueReports();
+    return workspace(this.state, a, this.clock(), spec);
+  }
+  reportBatch(token: string | undefined, csrf: string, body: Record<string, unknown>) {
+    const a = this.find(token);
+    requireThat(!this.provider && a && a.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    const n = this.clock();
+    const page = workspace(next,a,n);
+    const ids = body.ids;
+    requireThat(Array.isArray(ids) && ids.length >= 1 && ids.length <= 10 && new Set(ids).size === ids.length);
+    const reports = ids.map(id => {
+      const template = page.home.templates.find(t => t.id === id);
+      requireThat(template);
+      const view = workspace(next,a,n,template.spec).preview;
+      const r = reportingChange(next,a,n,{action:"generate",format:body.format,spec:view.spec,reference:view.report.reference});
+      requireThat(r);
+      return r;
+    });
+    requireThat(Buffer.byteLength(JSON.stringify(next)) < 200 * 1024 * 1024, "Storage limit reached.");
+    this.commit(next);
+    return reports;
+  }
+  reportAction(token: string | undefined, csrf: string, body: Record<string, unknown>) {
+    const a = this.find(token);
+    requireThat(!this.provider && a && a.session.csrf === csrf);
+    const next = structuredClone(this.state);
+    const output = reportingChange(next, a, this.clock(), body);
+    requireThat(Buffer.byteLength(JSON.stringify(next)) < 200 * 1024 * 1024, "Storage limit reached.");
+    this.commit(next);
+    return output;
   }
   overview(token: string | undefined, csrf: string) {
     const actor = this.find(token);

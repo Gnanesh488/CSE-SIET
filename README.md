@@ -2,7 +2,11 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.13 · P5 outcomes and accreditation preview**
+**2.0.0-dev.14 · P6 reporting and automation preview**
+
+Open **Workspace → Reports and automation** to personalize the dashboard, build reports, save versions and schedule in-app delivery. Review the [P6 walkthrough](docs/implementation/p6-reporting.md) and [83-requirement register](docs/implementation/p6-coverage.csv). Use synthetic data only. Live providers and institutional deployment remain pending.
+
+### P5 outcomes and accreditation
 
 Open **Workspace → Accreditation and outcomes** to review outcome mappings, lock attainment, collect NBA and NAAC evidence, verify faculty contributions and manage academic audits. Students use **Outcomes and surveys**. See the [P5 walkthrough and worked calculation](docs/implementation/p5-accreditation.md) and [130-requirement review](docs/implementation/p5-coverage.csv). Use synthetic data only. Official formulas, evidence and report templates require institutional validation.
 

@@ -1216,3 +1216,9 @@ import { administration } from "./administration";
 administration(() => scheduled().state, actor, now);
 import { quality } from "./quality";
 quality(() => scheduled().state, actor, now);
+import { reporting } from "./reporting";
+reporting(() => {
+  const f = registerFixture();
+  f.apply(f.op());
+  return f.state;
+}, actor, periodTime);
