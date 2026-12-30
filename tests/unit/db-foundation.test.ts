@@ -1,5 +1,6 @@
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { PGlite } from "@electric-sql/pglite";
+import { parse } from "csv-parse/sync";
 import { readFileSync } from "node:fs";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 let db: PGlite;
@@ -92,6 +93,25 @@ describe("initial identity migration (isolated PGlite)", () => {
   }, 120000);
   afterAll(async () => {
     await db?.close();
+  });
+  it("maps every private column through migration 016 exactly once", async () => {
+    const files = ["202612300015_preview_storage.sql","202612300016_linked_storage.sql"];
+    await db.exec("BEGIN");
+    try {
+      for (const file of files) {
+        const script = readFileSync("supabase/migrations/" + file,"utf8");
+        await db.exec(script.replace(/^BEGIN;$/m,"").replace(/^COMMIT;$/m,""));
+      }
+      const columns = await db.query<{signature:string}>(`
+        SELECT concat_ws('/',table_name,column_name,data_type,is_nullable) AS signature
+        FROM information_schema.columns WHERE table_schema='app_private'`);
+      const mapping: string[][] = parse(readFileSync("docs/implementation/database-mapping.csv"),{from_line:2});
+      expect(mapping.every(row => row.length === 8 && row.every(Boolean))).toBe(true);
+      expect(mapping.map(row => row.slice(1,5).join("/")).sort())
+        .toEqual(columns.rows.map(c => c.signature).sort());
+    } finally {
+      await db.exec("ROLLBACK");
+    }
   });
   it("enables and forces RLS on every initial table", async () => {
     const r = await db.query<{

@@ -153,6 +153,17 @@ export class SyntheticStore {
       reporting,
     };
   }
+  // Keep sessions only across a single known background tick with unchanged
+  // credentials and grants. A skipped revision requires a fresh login.
+  adoptWorkerRevision(state: State, previous: number) {
+    const entry = state.audit.at(-1);
+    if (entry?.action !== "reports.worker" || entry.actor !== "system" ||
+        entry.subject !== String(previous) || state.audit.length <= this.state.audit.length ||
+        JSON.stringify(state.accounts) !== JSON.stringify(this.state.accounts)) return false;
+    this.state = state;
+    return true;
+  }
+
   // Stage writes on a private copy. Readers see the last acknowledged revision
   // while the database is committing. Session tokens never leave this process.
   async staged<T>(

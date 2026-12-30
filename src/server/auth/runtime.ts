@@ -27,6 +27,7 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
     if (!shared.sietDatabase) {
       const connect = connection(database(process.env));
       shared.sietDatabase = connect;
+      if (process.env.SIET_REPORT_WORKER === "external") return connect();
       const timer = setInterval(async () => {
         try { await (await connect()).runDueReports(); }
         catch { console.error("Scheduled reports unavailable. Retrying on the next tick."); }

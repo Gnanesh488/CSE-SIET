@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.17 — 2026-12-30
+
+- Mapped 496 columns across 54 tables and added a schema comparison test.
+- Added migration 016, reversible linked records and a verified upgrade path for legacy preview data.
+- Added private Supabase storage for encrypted profile photos and attachments with verification before commit.
+- Added one-shot and continuous workers for report schedules and simulated notices. See the [operator guide](docs/implementation/data-files-jobs.md).
+
 ## 2.0.0-dev.16 — 2026-12-30
 
 - Added an optional encrypted PostgreSQL preview store, migration 015, revision checks, transactional test deliveries and explicit seed and export tools.

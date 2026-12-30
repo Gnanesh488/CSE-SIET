@@ -1,3 +1,4 @@
+import { splitState, joinState } from "@/server/auth/entities";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "@/server/records/register";
 import type { Role } from "@/server/auth/domain";
@@ -150,6 +151,24 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
     };
   }
   describe("Cross-phase audit", () => {
+    it("round trips real cross-phase fixtures through linked records without changing reports", () => {
+      const key = randomBytes(32);
+      const f = results();
+      const offer = f.state.courses!.offers[0];
+      const before = f.report("exams/Batch performance").rows;
+      const meeting = register();
+      meeting.apply(meeting.op());
+      for (const state of [f.state, meeting.state, event().state]) {
+        const rows = splitState(state,key);
+        expect(joinState(rows)).toEqual(JSON.parse(JSON.stringify(state)));
+        const damaged = { ...rows };
+        delete damaged[Object.keys(rows)[0]];
+        expect(() => joinState(damaged)).toThrow();
+      }
+      const rows = splitState(f.state,key);
+      expect(Object.keys(rows).filter(r => r.startsWith("enrollment:")).length).toBeGreaterThanOrEqual(offer.seats.length);
+      expect(preview(joinState(rows),hod,n,blank("exams/Batch performance")).report.rows).toEqual(before);
+    });
     it("X01 follows a register into mentor progress, guardian notices and scoped reporting", () => {
       const f = register(),
         {

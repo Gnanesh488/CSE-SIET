@@ -1,0 +1,497 @@
+Migration,Table,Column,SQL type,Nullable,Source group,Disposition,Source or required input
+202612280001,accounts,id,uuid,NO,accounts[],Resolve reference,stable source identity to UUID
+202612280001,accounts,institution_id,uuid,NO,accounts[],Needs evidence,institution UUID
+202612280001,accounts,person_id,uuid,NO,accounts[],Resolve reference,person via register.people.owner
+202612280001,accounts,created_at,timestamp with time zone,NO,accounts[],Managed,database timestamp
+202612280001,accounts,auth_subject,uuid,NO,accounts[],Needs evidence,verified provider subject
+202612280001,accounts,status,text,NO,accounts[],Transform,disabled to account status
+202612280001,accounts,first_login_required,boolean,NO,accounts[],Source,temporary
+202612280001,accounts,verified_recovery_contact,text,YES,accounts[],Needs evidence,verified recovery contact
+202612280001,accounts,credential_epoch,integer,NO,accounts[],Needs evidence,credential history
+202612280001,accounts,row_version,bigint,NO,accounts[],Managed,database version
+202612280001,department_memberships,id,uuid,NO,register.people[],Resolve reference,stable source identity to UUID
+202612280001,department_memberships,institution_id,uuid,NO,register.people[],Needs evidence,institution UUID
+202612280001,department_memberships,department_id,uuid,NO,register.people[],Needs evidence,department UUID
+202612280001,department_memberships,person_id,uuid,NO,register.people[],Resolve reference,person
+202612280001,department_memberships,created_at,timestamp with time zone,NO,register.people[],Managed,database timestamp
+202612280001,department_memberships,membership_type,text,NO,register.people[],Source,kind
+202612280001,department_memberships,valid_from,timestamp with time zone,NO,register.people[],Needs evidence,membership start
+202612280001,department_memberships,valid_until,timestamp with time zone,YES,register.people[],Needs evidence,membership end
+202612280001,department_memberships,status,text,NO,register.people[],Transform,data.status and archived
+202612280001,department_memberships,row_version,bigint,NO,register.people[],Managed,database version
+202612280001,departments,id,uuid,NO,accounts[].grants[].department,Resolve reference,stable source identity to UUID
+202612280001,departments,institution_id,uuid,NO,accounts[].grants[].department,Needs evidence,institution UUID
+202612280001,departments,created_at,timestamp with time zone,NO,accounts[].grants[].department,Managed,database timestamp
+202612280001,departments,code,text,NO,accounts[].grants[].department,Needs evidence,approved department code
+202612280001,departments,name,text,NO,accounts[].grants[].department,Needs evidence,approved department name
+202612280001,departments,status,text,NO,accounts[].grants[].department,Needs evidence,department lifecycle
+202612280001,departments,row_version,bigint,NO,accounts[].grants[].department,Managed,database version
+202612280001,identity_identifiers,id,uuid,NO,accounts[] and register.people[],Resolve reference,stable source identity to UUID
+202612280001,identity_identifiers,institution_id,uuid,NO,accounts[] and register.people[],Needs evidence,institution UUID
+202612280001,identity_identifiers,person_id,uuid,NO,accounts[] and register.people[],Resolve reference,person
+202612280001,identity_identifiers,created_at,timestamp with time zone,NO,accounts[] and register.people[],Managed,database timestamp
+202612280001,identity_identifiers,kind,text,NO,accounts[] and register.people[],Transform,student or faculty or login
+202612280001,identity_identifiers,normalized_value,text,NO,accounts[] and register.people[],Transform,identifier or data.identifier
+202612280001,identity_identifiers,valid_from,timestamp with time zone,NO,accounts[] and register.people[],Needs evidence,validity start
+202612280001,identity_identifiers,valid_until,timestamp with time zone,YES,accounts[] and register.people[],Needs evidence,validity end
+202612280001,identity_identifiers,verified_at,timestamp with time zone,YES,accounts[] and register.people[],Needs evidence,verification time
+202612280001,identity_identifiers,row_version,bigint,NO,accounts[] and register.people[],Managed,database version
+202612280001,institutions,id,uuid,NO,SIET institution policy,Resolve reference,stable source identity to UUID
+202612280001,institutions,created_at,timestamp with time zone,NO,SIET institution policy,Managed,database timestamp
+202612280001,institutions,code,text,NO,SIET institution policy,Needs evidence,institution code
+202612280001,institutions,name,text,NO,SIET institution policy,Needs evidence,institution name
+202612280001,institutions,timezone,text,NO,SIET institution policy,Needs evidence,approved timezone
+202612280001,institutions,status,text,NO,SIET institution policy,Needs evidence,institution status
+202612280001,institutions,row_version,bigint,NO,SIET institution policy,Managed,database version
+202612280001,people,id,uuid,NO,register.people[] and accounts[],Resolve reference,stable source identity to UUID
+202612280001,people,institution_id,uuid,NO,register.people[] and accounts[],Needs evidence,institution UUID
+202612280001,people,created_at,timestamp with time zone,NO,register.people[] and accounts[],Managed,database timestamp
+202612280001,people,full_name,text,NO,register.people[] and accounts[],Transform,data.name or account name
+202612280001,people,status,text,NO,register.people[] and accounts[],Transform,archived and data.status
+202612280001,people,row_version,bigint,NO,register.people[] and accounts[],Managed,database version
+202612280002,audit_events,id,uuid,NO,audit[],Resolve reference,stable source identity to UUID
+202612280002,audit_events,event_id,uuid,NO,audit[],Resolve reference,stable audit event identifier
+202612280002,audit_events,created_at,timestamp with time zone,NO,audit[],Managed,database timestamp
+202612280002,audit_events,institution_id,uuid,NO,audit[],Needs evidence,institution UUID
+202612280002,audit_events,actor_id,uuid,YES,audit[],Resolve reference,actor
+202612280002,audit_events,department_id,uuid,YES,audit[],Needs evidence,department UUID
+202612280002,audit_events,action_code,text,NO,audit[],Source,action
+202612280002,audit_events,resource_type,text,NO,audit[],Needs evidence,resource classification
+202612280002,audit_events,resource_key,uuid,YES,audit[],Source,subject
+202612280002,audit_events,occurred_at,timestamp with time zone,NO,audit[],Transform,at
+202612280002,audit_events,safe_metadata,jsonb,NO,audit[],Transform,allowlisted metadata only
+202612280002,audit_events,integrity_hash,text,YES,audit[],Needs evidence,approved integrity service
+202612280002,grant_scope_bindings,id,uuid,NO,accounts[].grants[],Resolve reference,stable source identity to UUID
+202612280002,grant_scope_bindings,created_at,timestamp with time zone,NO,accounts[].grants[],Managed,database timestamp
+202612280002,grant_scope_bindings,institution_id,uuid,NO,accounts[].grants[],Needs evidence,institution UUID
+202612280002,grant_scope_bindings,department_id,uuid,NO,accounts[].grants[],Needs evidence,department UUID
+202612280002,grant_scope_bindings,grant_id,uuid,NO,accounts[].grants[],Resolve reference,grant
+202612280002,grant_scope_bindings,role_id,uuid,NO,accounts[].grants[],Resolve reference,role
+202612280002,grant_scope_bindings,permission_id,uuid,NO,accounts[].grants[],Needs evidence,permission matrix binding
+202612280002,grant_scope_bindings,scope_kind,text,NO,accounts[].grants[],Needs evidence,approved scope type
+202612280002,grant_scope_bindings,scope_key,text,NO,accounts[].grants[],Source,scope
+202612280002,grant_scope_bindings,valid_until,timestamp with time zone,YES,accounts[].grants[],Transform,expires
+202612280002,grant_scope_bindings,purpose,text,NO,accounts[].grants[],Needs evidence,delegation purpose
+202612280002,grant_scope_bindings,row_version,bigint,NO,accounts[].grants[],Managed,database version
+202612280002,institution_grants,id,uuid,NO,accounts[].grants[] without department,Resolve reference,stable source identity to UUID
+202612280002,institution_grants,created_at,timestamp with time zone,NO,accounts[].grants[] without department,Managed,database timestamp
+202612280002,institution_grants,institution_id,uuid,NO,accounts[].grants[] without department,Needs evidence,institution UUID
+202612280002,institution_grants,account_id,uuid,NO,accounts[].grants[] without department,Resolve reference,account
+202612280002,institution_grants,role_id,uuid,NO,accounts[].grants[] without department,Resolve reference,role
+202612280002,institution_grants,role_code,text,NO,accounts[].grants[] without department,Source,role
+202612280002,institution_grants,granted_by,uuid,NO,accounts[].grants[] without department,Needs evidence,grantor account
+202612280002,institution_grants,valid_from,timestamp with time zone,NO,accounts[].grants[] without department,Needs evidence,grant date
+202612280002,institution_grants,valid_until,timestamp with time zone,YES,accounts[].grants[] without department,Transform,expires
+202612280002,institution_grants,revoked_at,timestamp with time zone,YES,accounts[].grants[] without department,Transform,revoked
+202612280002,institution_grants,purpose,text,NO,accounts[].grants[] without department,Needs evidence,grant purpose
+202612280002,institution_grants,row_version,bigint,NO,accounts[].grants[] without department,Managed,database version
+202612280002,permissions,id,uuid,NO,approved authorization catalogue,Resolve reference,stable source identity to UUID
+202612280002,permissions,created_at,timestamp with time zone,NO,approved authorization catalogue,Managed,database timestamp
+202612280002,permissions,code,text,NO,approved authorization catalogue,Needs evidence,permission code
+202612280002,permissions,resource_type,text,NO,approved authorization catalogue,Needs evidence,resource
+202612280002,permissions,action,text,NO,approved authorization catalogue,Needs evidence,action
+202612280002,permissions,sensitivity,text,NO,approved authorization catalogue,Needs evidence,data classification
+202612280002,permissions,row_version,bigint,NO,approved authorization catalogue,Managed,database version
+202612280002,role_grants,id,uuid,NO,accounts[].grants[] with department,Resolve reference,stable source identity to UUID
+202612280002,role_grants,created_at,timestamp with time zone,NO,accounts[].grants[] with department,Managed,database timestamp
+202612280002,role_grants,institution_id,uuid,NO,accounts[].grants[] with department,Needs evidence,institution UUID
+202612280002,role_grants,department_id,uuid,NO,accounts[].grants[] with department,Needs evidence,department UUID
+202612280002,role_grants,account_id,uuid,NO,accounts[].grants[] with department,Resolve reference,account
+202612280002,role_grants,role_id,uuid,NO,accounts[].grants[] with department,Resolve reference,role
+202612280002,role_grants,role_code,text,NO,accounts[].grants[] with department,Source,role
+202612280002,role_grants,scope_key,text,NO,accounts[].grants[] with department,Source,scope
+202612280002,role_grants,granted_by,uuid,NO,accounts[].grants[] with department,Needs evidence,grantor account
+202612280002,role_grants,valid_from,timestamp with time zone,NO,accounts[].grants[] with department,Needs evidence,grant date
+202612280002,role_grants,valid_until,timestamp with time zone,YES,accounts[].grants[] with department,Transform,expires
+202612280002,role_grants,revoked_at,timestamp with time zone,YES,accounts[].grants[] with department,Transform,revoked
+202612280002,role_grants,purpose,text,NO,accounts[].grants[] with department,Needs evidence,grant purpose
+202612280002,role_grants,row_version,bigint,NO,accounts[].grants[] with department,Managed,database version
+202612280002,role_permissions,id,uuid,NO,approved authorization catalogue,Resolve reference,stable source identity to UUID
+202612280002,role_permissions,created_at,timestamp with time zone,NO,approved authorization catalogue,Managed,database timestamp
+202612280002,role_permissions,institution_id,uuid,NO,approved authorization catalogue,Needs evidence,institution UUID
+202612280002,role_permissions,role_id,uuid,NO,approved authorization catalogue,Resolve reference,role
+202612280002,role_permissions,permission_id,uuid,NO,approved authorization catalogue,Resolve reference,permission
+202612280002,role_permissions,scope_kind,text,NO,approved authorization catalogue,Needs evidence,scope kind
+202612280002,role_permissions,delegable,boolean,NO,approved authorization catalogue,Needs evidence,delegation rules
+202612280002,role_permissions,row_version,bigint,NO,approved authorization catalogue,Managed,database version
+202612280002,roles,id,uuid,NO,approved authorization catalogue,Resolve reference,stable source identity to UUID
+202612280002,roles,institution_id,uuid,NO,approved authorization catalogue,Needs evidence,institution UUID
+202612280002,roles,created_at,timestamp with time zone,NO,approved authorization catalogue,Managed,database timestamp
+202612280002,roles,code,text,NO,approved authorization catalogue,Needs evidence,role code
+202612280002,roles,name,text,NO,approved authorization catalogue,Needs evidence,display name
+202612280002,roles,is_privileged,boolean,NO,approved authorization catalogue,Needs evidence,privilege policy
+202612280002,roles,status,text,NO,approved authorization catalogue,Needs evidence,role status
+202612280002,roles,row_version,bigint,NO,approved authorization catalogue,Managed,database version
+202612280003,faculty,id,uuid,NO,register.people[] faculty,Resolve reference,stable source identity to UUID
+202612280003,faculty,created_at,timestamp with time zone,NO,register.people[] faculty,Managed,database timestamp
+202612280003,faculty,institution_id,uuid,NO,register.people[] faculty,Needs evidence,institution UUID
+202612280003,faculty,person_id,uuid,NO,register.people[] faculty,Resolve reference,person
+202612280003,faculty,designation,text,NO,register.people[] faculty,Source,data.designation
+202612280003,faculty,employment_type,text,YES,register.people[] faculty,Transform,data.employment
+202612280003,faculty,joining_date,date,NO,register.people[] faculty,Transform,data.joined
+202612280003,faculty,employment_status,text,NO,register.people[] faculty,Transform,data.status
+202612280003,faculty,specialization,text,YES,register.people[] faculty,Source,data.specialization
+202612280003,faculty,teaching_experience_months,integer,YES,register.people[] faculty,Transform,data.experience years to months
+202612280003,faculty,row_version,bigint,NO,register.people[] faculty,Managed,database version
+202612280003,import_batches,id,uuid,NO,register.batches[],Resolve reference,stable source identity to UUID
+202612280003,import_batches,created_at,timestamp with time zone,NO,register.batches[],Managed,database timestamp
+202612280003,import_batches,institution_id,uuid,NO,register.batches[],Needs evidence,institution UUID
+202612280003,import_batches,department_id,uuid,NO,register.batches[],Needs evidence,department UUID
+202612280003,import_batches,requested_by,uuid,NO,register.batches[],Resolve reference,by
+202612280003,import_batches,idempotency_key,uuid,NO,register.batches[],Needs evidence,original import key
+202612280003,import_batches,module,text,NO,register.batches[],Source,kind
+202612280003,import_batches,state,text,NO,register.batches[],Transform,rolledBack to state
+202612280003,import_batches,validation_summary,jsonb,NO,register.batches[],Transform,count with validation evidence
+202612280003,import_batches,applied_at,timestamp with time zone,YES,register.batches[],Transform,at
+202612280003,import_batches,rolled_back_at,timestamp with time zone,YES,register.batches[],Transform,rolledBack
+202612280003,import_batches,row_version,bigint,NO,register.batches[],Managed,database version
+202612280003,person_private_profiles,id,uuid,NO,register.people[].contact,Resolve reference,stable source identity to UUID
+202612280003,person_private_profiles,created_at,timestamp with time zone,NO,register.people[].contact,Managed,database timestamp
+202612280003,person_private_profiles,institution_id,uuid,NO,register.people[].contact,Needs evidence,institution UUID
+202612280003,person_private_profiles,person_id,uuid,NO,register.people[].contact,Resolve reference,person
+202612280003,person_private_profiles,birth_date,date,YES,register.people[].contact,Transform,dob
+202612280003,person_private_profiles,gender,text,YES,register.people[].contact,Source,gender
+202612280003,person_private_profiles,blood_group,text,YES,register.people[].contact,Source,blood
+202612280003,person_private_profiles,address,text,YES,register.people[].contact,Source,address
+202612280003,person_private_profiles,personal_email,text,YES,register.people[].contact,Source,email
+202612280003,person_private_profiles,mobile,text,YES,register.people[].contact,Source,mobile
+202612280003,person_private_profiles,institutional_email,text,YES,register.people[].contact,Source,institutional
+202612280003,person_private_profiles,guardian_name,text,YES,register.people[].contact,Source,guardian
+202612280003,person_private_profiles,guardian_phone,text,YES,register.people[].contact,Source,guardianPhone
+202612280003,person_private_profiles,row_version,bigint,NO,register.people[].contact,Managed,database version
+202612280003,profile_change_requests,id,uuid,NO,register.people[].pending,Resolve reference,stable source identity to UUID
+202612280003,profile_change_requests,created_at,timestamp with time zone,NO,register.people[].pending,Managed,database timestamp
+202612280003,profile_change_requests,institution_id,uuid,NO,register.people[].pending,Needs evidence,institution UUID
+202612280003,profile_change_requests,department_id,uuid,NO,register.people[].pending,Needs evidence,department UUID
+202612280003,profile_change_requests,person_id,uuid,NO,register.people[].pending,Resolve reference,person
+202612280003,profile_change_requests,requested_by,uuid,NO,register.people[].pending,Resolve reference,by
+202612280003,profile_change_requests,reviewed_by,uuid,YES,register.people[].pending,Needs evidence,reviewer history
+202612280003,profile_change_requests,reviewed_at,timestamp with time zone,YES,register.people[].pending,Needs evidence,review time
+202612280003,profile_change_requests,reason,text,NO,register.people[].pending,Source,reason
+202612280003,profile_change_requests,field_changes,jsonb,NO,register.people[].pending,Source,data
+202612280003,profile_change_requests,state,text,NO,register.people[].pending,Transform,pending
+202612280003,profile_change_requests,base_version,bigint,NO,register.people[].pending,Source,revision
+202612280003,profile_change_requests,row_version,bigint,NO,register.people[].pending,Managed,database version
+202612280003,record_revisions,id,uuid,NO,register.people[].history[],Resolve reference,stable source identity to UUID
+202612280003,record_revisions,created_at,timestamp with time zone,NO,register.people[].history[],Managed,database timestamp
+202612280003,record_revisions,institution_id,uuid,NO,register.people[].history[],Needs evidence,institution UUID
+202612280003,record_revisions,department_id,uuid,NO,register.people[].history[],Needs evidence,department UUID
+202612280003,record_revisions,person_id,uuid,NO,register.people[].history[],Resolve reference,person
+202612280003,record_revisions,version,bigint,NO,register.people[].history[],Transform,history ordinal
+202612280003,record_revisions,actor_id,uuid,NO,register.people[].history[],Resolve reference,by
+202612280003,record_revisions,action,text,NO,register.people[].history[],Source,action
+202612280003,record_revisions,snapshot,jsonb,NO,register.people[].history[],Source,data
+202612280003,students,id,uuid,NO,register.people[] student,Resolve reference,stable source identity to UUID
+202612280003,students,created_at,timestamp with time zone,NO,register.people[] student,Managed,database timestamp
+202612280003,students,institution_id,uuid,NO,register.people[] student,Needs evidence,institution UUID
+202612280003,students,person_id,uuid,NO,register.people[] student,Resolve reference,person
+202612280003,students,admission_type,text,NO,register.people[] student,Transform,data.entry
+202612280003,students,admission_date,date,YES,register.people[] student,Needs evidence,official admission date
+202612280003,students,verified_at,timestamp with time zone,YES,register.people[] student,Needs evidence,verification time
+202612280003,students,status,text,NO,register.people[] student,Transform,data.status
+202612280003,students,row_version,bigint,NO,register.people[] student,Managed,database version
+202612280004,academic_decisions,proposal_id,uuid,NO,academics.entries[].decision,Resolve reference,parent edition
+202612280004,academic_decisions,institution_id,uuid,NO,academics.entries[].decision,Needs evidence,institution UUID
+202612280004,academic_decisions,department_id,uuid,NO,academics.entries[].decision,Needs evidence,department UUID
+202612280004,academic_decisions,kind,text,NO,academics.entries[].decision,Transform,parent.kind
+202612280004,academic_decisions,proposed_by,uuid,NO,academics.entries[].decision,Resolve reference,parent author
+202612280004,academic_decisions,reviewed_by,uuid,NO,academics.entries[].decision,Resolve reference,by
+202612280004,academic_decisions,reviewed_at,timestamp with time zone,NO,academics.entries[].decision,Transform,at
+202612280004,academic_decisions,approved,boolean,NO,academics.entries[].decision,Transform,parent.status
+202612280004,academic_decisions,reason,text,NO,academics.entries[].decision,Source,reason
+202612280004,academic_proposals,id,uuid,NO,academics.entries[],Resolve reference,stable source identity to UUID
+202612280004,academic_proposals,institution_id,uuid,NO,academics.entries[],Needs evidence,institution UUID
+202612280004,academic_proposals,department_id,uuid,NO,academics.entries[],Needs evidence,department UUID
+202612280004,academic_proposals,source_department_id,uuid,NO,academics.entries[],Needs evidence,handover source department
+202612280004,academic_proposals,kind,text,NO,academics.entries[],Source,kind
+202612280004,academic_proposals,code,text,NO,academics.entries[],Source,code
+202612280004,academic_proposals,version,integer,NO,academics.entries[],Source,version
+202612280004,academic_proposals,proposed_by,uuid,NO,academics.entries[],Resolve reference,author or by
+202612280004,academic_proposals,submitted_at,timestamp with time zone,NO,academics.entries[],Transform,at
+202612280004,academic_proposals,payload,jsonb,NO,academics.entries[],Source,data
+202612280004,academic_year_versions,proposal_id,uuid,NO,academics.entries[] approved year,Resolve reference,edition
+202612280004,academic_year_versions,institution_id,uuid,NO,academics.entries[] approved year,Needs evidence,institution UUID
+202612280004,academic_year_versions,department_id,uuid,NO,academics.entries[] approved year,Needs evidence,department UUID
+202612280004,academic_year_versions,kind,text,NO,academics.entries[] approved year,Source,kind
+202612280004,academic_year_versions,approved,boolean,NO,academics.entries[] approved year,Transform,status
+202612280004,academic_year_versions,starts_on,date,NO,academics.entries[] approved year,Transform,data.start
+202612280004,academic_year_versions,ends_on,date,NO,academics.entries[] approved year,Transform,data.end
+202612280004,academic_year_versions,odd_start,date,NO,academics.entries[] approved year,Transform,data.oddStart
+202612280004,academic_year_versions,odd_end,date,NO,academics.entries[] approved year,Transform,data.oddEnd
+202612280004,academic_year_versions,even_start,date,NO,academics.entries[] approved year,Transform,data.evenStart
+202612280004,academic_year_versions,even_end,date,NO,academics.entries[] approved year,Transform,data.evenEnd
+202612280004,batch_scheme_versions,proposal_id,uuid,NO,academics.entries[] approved batch,Resolve reference,edition
+202612280004,batch_scheme_versions,institution_id,uuid,NO,academics.entries[] approved batch,Needs evidence,institution UUID
+202612280004,batch_scheme_versions,department_id,uuid,NO,academics.entries[] approved batch,Needs evidence,department UUID
+202612280004,batch_scheme_versions,kind,text,NO,academics.entries[] approved batch,Source,kind
+202612280004,batch_scheme_versions,scheme_kind,text,NO,academics.entries[] approved batch,Transform,scheme
+202612280004,batch_scheme_versions,approved,boolean,NO,academics.entries[] approved batch,Transform,status
+202612280004,batch_scheme_versions,scheme_proposal_id,uuid,NO,academics.entries[] approved batch,Resolve reference,data.scheme
+202612280004,batch_scheme_versions,effective_on,date,NO,academics.entries[] approved batch,Transform,data.effective
+202612280004,batch_scheme_versions,admission_year,integer,NO,academics.entries[] approved batch,Transform,data.year
+202612280004,batch_scheme_versions,sections,ARRAY,NO,academics.entries[] approved batch,Transform,data.sections
+202612280005,course_catalogue,id,uuid,NO,courses.subjects[],Resolve reference,stable source identity to UUID
+202612280005,course_catalogue,institution_id,uuid,NO,courses.subjects[],Needs evidence,institution UUID
+202612280005,course_catalogue,department_id,uuid,NO,courses.subjects[],Needs evidence,department UUID
+202612280005,course_catalogue,review_id,uuid,NO,courses.subjects[],Resolve reference,approved subject request
+202612280005,course_catalogue,approved,boolean,NO,courses.subjects[],Transform,request decision
+202612280005,course_catalogue,scheme_id,uuid,NO,courses.subjects[],Resolve reference,scheme
+202612280005,course_catalogue,scheme_kind,text,NO,courses.subjects[],Transform,scheme
+202612280005,course_catalogue,code,text,NO,courses.subjects[],Source,data.code
+202612280005,course_catalogue,title,text,NO,courses.subjects[],Source,data.name
+202612280005,course_catalogue,semester,smallint,NO,courses.subjects[],Transform,data.semester
+202612280005,course_catalogue,credits,numeric,NO,courses.subjects[],Transform,data.credits
+202612280005,course_catalogue,specification,jsonb,NO,courses.subjects[],Source,data
+202612280005,course_catalogue,archived_at,timestamp with time zone,YES,courses.subjects[],Resolve reference,archive request decision time
+202612280005,course_enrolments,institution_id,uuid,NO,courses.offers[].seats[],Needs evidence,institution UUID
+202612280005,course_enrolments,department_id,uuid,NO,courses.offers[].seats[],Needs evidence,department UUID
+202612280005,course_enrolments,offering_id,uuid,NO,courses.offers[].seats[],Resolve reference,offering
+202612280005,course_enrolments,student_id,uuid,NO,courses.offers[].seats[],Resolve reference,student
+202612280005,course_enrolments,review_id,uuid,NO,courses.offers[].seats[],Resolve reference,approved enrollment or allocation request
+202612280005,course_enrolments,approved,boolean,NO,courses.offers[].seats[],Transform,request decision
+202612280005,course_enrolments,backlog,boolean,NO,courses.offers[].seats[],Source,backlog
+202612280005,course_enrolments,lab,text,NO,courses.offers[].seats[],Source,lab
+202612280005,course_offerings,id,uuid,NO,courses.offers[],Resolve reference,stable source identity to UUID
+202612280005,course_offerings,institution_id,uuid,NO,courses.offers[],Needs evidence,institution UUID
+202612280005,course_offerings,department_id,uuid,NO,courses.offers[],Needs evidence,department UUID
+202612280005,course_offerings,review_id,uuid,NO,courses.offers[],Resolve reference,allocation request
+202612280005,course_offerings,approved,boolean,NO,courses.offers[],Transform,request decision
+202612280005,course_offerings,course_id,uuid,NO,courses.offers[],Resolve reference,subject
+202612280005,course_offerings,scheme_id,uuid,NO,courses.offers[],Resolve reference,subject.scheme
+202612280005,course_offerings,year_id,uuid,NO,courses.offers[],Resolve reference,year
+202612280005,course_offerings,batch_id,uuid,NO,courses.offers[],Resolve reference,batch
+202612280005,course_offerings,section,text,NO,courses.offers[],Source,section
+202612280005,course_offerings,starts_on,date,NO,courses.offers[],Transform,start
+202612280005,course_offerings,ends_on,date,NO,courses.offers[],Transform,end
+202612280005,course_offerings,closed_at,timestamp with time zone,YES,courses.offers[],Resolve reference,close request decision time
+202612280005,course_reviews,id,uuid,NO,courses.requests[],Resolve reference,stable source identity to UUID
+202612280005,course_reviews,institution_id,uuid,NO,courses.requests[],Needs evidence,institution UUID
+202612280005,course_reviews,department_id,uuid,NO,courses.requests[],Needs evidence,department UUID
+202612280005,course_reviews,requested_by,uuid,NO,courses.requests[],Resolve reference,by
+202612280005,course_reviews,reviewed_by,uuid,NO,courses.requests[],Resolve reference,decision.by
+202612280005,course_reviews,approved,boolean,NO,courses.requests[],Source,decision.approved
+202612280005,course_reviews,decided_at,timestamp with time zone,NO,courses.requests[],Transform,decision.at
+202612280005,course_reviews,reason,text,NO,courses.requests[],Source,decision.reason
+202612280005,course_reviews,snapshot,jsonb,NO,courses.requests[],Source,payload
+202612280005,duty_substitutions,institution_id,uuid,NO,courses.covers[],Needs evidence,institution UUID
+202612280005,duty_substitutions,department_id,uuid,NO,courses.covers[],Needs evidence,department UUID
+202612280005,duty_substitutions,duty_id,uuid,NO,courses.covers[],Resolve reference,offer and index
+202612280005,duty_substitutions,faculty_id,uuid,NO,courses.covers[],Resolve reference,faculty
+202612280005,duty_substitutions,review_id,uuid,NO,courses.covers[],Resolve reference,substitution request
+202612280005,duty_substitutions,approved,boolean,NO,courses.covers[],Transform,request decision
+202612280005,duty_substitutions,starts_on,date,NO,courses.covers[],Transform,start
+202612280005,duty_substitutions,ends_on,date,NO,courses.covers[],Transform,end
+202612280005,teaching_duties,id,uuid,NO,courses.offers[].duties[],Resolve reference,stable source identity to UUID
+202612280005,teaching_duties,institution_id,uuid,NO,courses.offers[].duties[],Needs evidence,institution UUID
+202612280005,teaching_duties,department_id,uuid,NO,courses.offers[].duties[],Needs evidence,department UUID
+202612280005,teaching_duties,review_id,uuid,NO,courses.offers[].duties[],Resolve reference,allocation request
+202612280005,teaching_duties,approved,boolean,NO,courses.offers[].duties[],Transform,request decision
+202612280005,teaching_duties,offering_id,uuid,NO,courses.offers[].duties[],Resolve reference,offering
+202612280005,teaching_duties,faculty_id,uuid,NO,courses.offers[].duties[],Resolve reference,faculty
+202612280005,teaching_duties,part,text,NO,courses.offers[].duties[],Source,part
+202612280005,teaching_duties,lab,text,NO,courses.offers[].duties[],Source,lab
+202612280005,teaching_duties,hours,numeric,NO,courses.offers[].duties[],Source,hours
+202612280006,timetable_rooms,institution_id,uuid,NO,calendar.weeks[week][].plan.rooms,Needs evidence,institution UUID
+202612280006,timetable_rooms,department_id,uuid,NO,calendar.weeks[week][].plan.rooms,Needs evidence,department UUID
+202612280006,timetable_rooms,version_id,uuid,NO,calendar.weeks[week][].plan.rooms,Resolve reference,version
+202612280006,timetable_rooms,week_start,date,NO,calendar.weeks[week][].plan.rooms,Transform,week key
+202612280006,timetable_rooms,code,text,NO,calendar.weeks[week][].plan.rooms,Transform,parse room code
+202612280006,timetable_rooms,category,text,NO,calendar.weeks[week][].plan.rooms,Transform,parse category
+202612280006,timetable_rooms,capacity,integer,NO,calendar.weeks[week][].plan.rooms,Transform,parse capacity
+202612280006,timetable_sessions,id,uuid,NO,calendar.weeks[week][].snapshot[],Resolve reference,stable source identity to UUID
+202612280006,timetable_sessions,institution_id,uuid,NO,calendar.weeks[week][].snapshot[],Needs evidence,institution UUID
+202612280006,timetable_sessions,department_id,uuid,NO,calendar.weeks[week][].snapshot[],Needs evidence,department UUID
+202612280006,timetable_sessions,version_id,uuid,NO,calendar.weeks[week][].snapshot[],Resolve reference,version
+202612280006,timetable_sessions,week_start,date,NO,calendar.weeks[week][].snapshot[],Transform,week key
+202612280006,timetable_sessions,duty_id,uuid,NO,calendar.weeks[week][].snapshot[],Resolve reference,duty
+202612280006,timetable_sessions,faculty_id,uuid,NO,calendar.weeks[week][].snapshot[],Resolve reference,teacher
+202612280006,timetable_sessions,room_code,text,NO,calendar.weeks[week][].snapshot[],Source,room
+202612280006,timetable_sessions,session_date,date,NO,calendar.weeks[week][].snapshot[],Transform,date
+202612280006,timetable_sessions,starts_at,time without time zone,NO,calendar.weeks[week][].snapshot[],Transform,start
+202612280006,timetable_sessions,ends_at,time without time zone,NO,calendar.weeks[week][].snapshot[],Transform,end
+202612280006,timetable_sessions,kind,text,NO,calendar.weeks[week][].snapshot[],Source,kind
+202612280006,timetable_sessions,change_reason,text,YES,calendar.weeks[week][].snapshot[],Resolve reference,matching plan row reason
+202612280006,timetable_versions,id,uuid,NO,calendar.weeks[week][],Resolve reference,stable source identity to UUID
+202612280006,timetable_versions,institution_id,uuid,NO,calendar.weeks[week][],Needs evidence,institution UUID
+202612280006,timetable_versions,department_id,uuid,NO,calendar.weeks[week][],Needs evidence,department UUID
+202612280006,timetable_versions,week_start,date,NO,calendar.weeks[week][],Transform,week key
+202612280006,timetable_versions,revision,integer,NO,calendar.weeks[week][],Transform,ordered revision
+202612280006,timetable_versions,stage,text,NO,calendar.weeks[week][],Source,status
+202612280006,timetable_versions,prepared_by,uuid,NO,calendar.weeks[week][],Resolve reference,author
+202612280006,timetable_versions,reviewed_by,uuid,YES,calendar.weeks[week][],Resolve reference,decision.by
+202612280006,timetable_versions,decision_reason,text,YES,calendar.weeks[week][],Source,decision.reason
+202612280006,timetable_versions,created_at,timestamp with time zone,NO,calendar.weeks[week][],Transform,at
+202612280006,timetable_versions,settings,jsonb,NO,calendar.weeks[week][],Source,plan
+202612280007,attendance_decisions,institution_id,uuid,NO,attendance.tickets[] decided,Needs evidence,institution UUID
+202612280007,attendance_decisions,department_id,uuid,NO,attendance.tickets[] decided,Needs evidence,department UUID
+202612280007,attendance_decisions,request_id,uuid,NO,attendance.tickets[] decided,Resolve reference,ticket
+202612280007,attendance_decisions,requester,uuid,NO,attendance.tickets[] decided,Resolve reference,by
+202612280007,attendance_decisions,reviewer,uuid,NO,attendance.tickets[] decided,Resolve reference,reviewer
+202612280007,attendance_decisions,outcome,text,NO,attendance.tickets[] decided,Source,status
+202612280007,attendance_decisions,reason,text,NO,attendance.tickets[] decided,Source,decision
+202612280007,attendance_decisions,decided_at,timestamp with time zone,NO,attendance.tickets[] decided,Transform,decided
+202612280007,attendance_records,institution_id,uuid,NO,attendance.records[session].history[],Needs evidence,institution UUID
+202612280007,attendance_records,department_id,uuid,NO,attendance.records[session].history[],Needs evidence,department UUID
+202612280007,attendance_records,session_id,uuid,NO,attendance.records[session].history[],Resolve reference,meeting
+202612280007,attendance_records,revision,integer,NO,attendance.records[session].history[],Transform,revision ordinal
+202612280007,attendance_records,student_id,uuid,NO,attendance.records[session].history[],Resolve reference,marks key
+202612280007,attendance_records,period_no,smallint,NO,attendance.records[session].history[],Transform,period ordinal
+202612280007,attendance_records,actual,text,NO,attendance.records[session].history[],Transform,marks char per student period
+202612280007,attendance_records,adjusted,text,YES,attendance.records[session].history[],Transform,adjusted credit difference only
+202612280007,attendance_records,adjustment_basis,text,YES,attendance.records[session].history[],Transform,reason when credited
+202612280007,attendance_requests,id,uuid,NO,attendance.tickets[],Resolve reference,stable source identity to UUID
+202612280007,attendance_requests,institution_id,uuid,NO,attendance.tickets[],Needs evidence,institution UUID
+202612280007,attendance_requests,department_id,uuid,NO,attendance.tickets[],Needs evidence,department UUID
+202612280007,attendance_requests,session_id,uuid,NO,attendance.tickets[],Resolve reference,session
+202612280007,attendance_requests,base_revision,integer,NO,attendance.tickets[],Needs evidence,base hash to original revision
+202612280007,attendance_requests,is_adjustment,boolean,NO,attendance.tickets[],Source,adjustment
+202612280007,attendance_requests,requester,uuid,NO,attendance.tickets[],Resolve reference,by
+202612280007,attendance_requests,proposed,jsonb,NO,attendance.tickets[],Source,changes
+202612280007,attendance_requests,reason,text,NO,attendance.tickets[],Source,reason
+202612280007,attendance_requests,created_at,timestamp with time zone,NO,attendance.tickets[],Transform,at
+202612280007,attendance_revisions,institution_id,uuid,NO,attendance.records[session].history[],Needs evidence,institution UUID
+202612280007,attendance_revisions,department_id,uuid,NO,attendance.records[session].history[],Needs evidence,department UUID
+202612280007,attendance_revisions,session_id,uuid,NO,attendance.records[session].history[],Resolve reference,meeting
+202612280007,attendance_revisions,revision,integer,NO,attendance.records[session].history[],Transform,revision ordinal
+202612280007,attendance_revisions,actor_id,uuid,NO,attendance.records[session].history[],Resolve reference,by
+202612280007,attendance_revisions,operation_id,uuid,NO,attendance.records[session].history[],Needs evidence,original operation UUID
+202612280007,attendance_revisions,request_digest,text,NO,attendance.records[session].history[],Needs evidence,receipt to revision link
+202612280007,attendance_revisions,submitted_at,timestamp with time zone,NO,attendance.records[session].history[],Transform,at
+202612280007,attendance_revisions,reason,text,NO,attendance.records[session].history[],Source,reason
+202612290008,ia_components,id,uuid,NO,assessments[offer].components[],Resolve reference,stable source identity to UUID
+202612290008,ia_components,institution_id,uuid,NO,assessments[offer].components[],Needs evidence,institution UUID
+202612290008,ia_components,department_id,uuid,NO,assessments[offer].components[],Needs evidence,department UUID
+202612290008,ia_components,offering_id,uuid,NO,assessments[offer].components[],Resolve reference,offer
+202612290008,ia_components,position_no,smallint,NO,assessments[offer].components[],Transform,index to position
+202612290008,ia_components,name,text,NO,assessments[offer].components[],Source,name
+202612290008,ia_components,kind,text,NO,assessments[offer].components[],Source,kind
+202612290008,ia_components,part,text,NO,assessments[offer].components[],Source,part
+202612290008,ia_components,maximum,numeric,NO,assessments[offer].components[],Transform,max
+202612290008,ia_components,due_on,date,NO,assessments[offer].components[],Transform,due
+202612290008,ia_components,rule_snapshot,jsonb,NO,assessments[offer].components[],Resolve reference,approved scheme and subject rules
+202612290008,ia_mark_revisions,institution_id,uuid,NO,assessments[offer].components[].rows[student].history[],Needs evidence,institution UUID
+202612290008,ia_mark_revisions,department_id,uuid,NO,assessments[offer].components[].rows[student].history[],Needs evidence,department UUID
+202612290008,ia_mark_revisions,offering_id,uuid,NO,assessments[offer].components[].rows[student].history[],Resolve reference,offer
+202612290008,ia_mark_revisions,component_id,uuid,NO,assessments[offer].components[].rows[student].history[],Resolve reference,component
+202612290008,ia_mark_revisions,student_id,uuid,NO,assessments[offer].components[].rows[student].history[],Resolve reference,student
+202612290008,ia_mark_revisions,revision,integer,NO,assessments[offer].components[].rows[student].history[],Transform,history ordinal
+202612290008,ia_mark_revisions,actor_id,uuid,NO,assessments[offer].components[].rows[student].history[],Resolve reference,by
+202612290008,ia_mark_revisions,at_time,timestamp with time zone,NO,assessments[offer].components[].rows[student].history[],Transform,at
+202612290008,ia_mark_revisions,stage,text,NO,assessments[offer].components[].rows[student].history[],Needs evidence,stage at time of change
+202612290008,ia_mark_revisions,attempt,text,NO,assessments[offer].components[].rows[student].history[],Source,attempt
+202612290008,ia_mark_revisions,maximum,numeric,NO,assessments[offer].components[].rows[student].history[],Transform,parent.max
+202612290008,ia_mark_revisions,score,numeric,YES,assessments[offer].components[].rows[student].history[],Transform,numeric value
+202612290008,ia_mark_revisions,status,text,NO,assessments[offer].components[].rows[student].history[],Transform,non-numeric value
+202612290008,ia_mark_revisions,reason,text,NO,assessments[offer].components[].rows[student].history[],Source,reason
+202612290008,ia_review_events,id,uuid,NO,assessments[offer].components[].events[],Resolve reference,stable source identity to UUID
+202612290008,ia_review_events,institution_id,uuid,NO,assessments[offer].components[].events[],Needs evidence,institution UUID
+202612290008,ia_review_events,department_id,uuid,NO,assessments[offer].components[].events[],Needs evidence,department UUID
+202612290008,ia_review_events,offering_id,uuid,NO,assessments[offer].components[].events[],Resolve reference,offer
+202612290008,ia_review_events,component_id,uuid,NO,assessments[offer].components[].events[],Resolve reference,component
+202612290008,ia_review_events,actor_id,uuid,NO,assessments[offer].components[].events[],Resolve reference,by
+202612290008,ia_review_events,at_time,timestamp with time zone,NO,assessments[offer].components[].events[],Transform,at
+202612290008,ia_review_events,action,text,NO,assessments[offer].components[].events[],Source,action
+202612290008,ia_review_events,reason,text,NO,assessments[offer].components[].events[],Source,reason
+202612290008,ia_review_events,details,jsonb,NO,assessments[offer].components[].events[],Transform,review details
+202612290009,mentor_assignment_events,institution_id,uuid,NO,register.mentoring[],Needs evidence,institution UUID
+202612290009,mentor_assignment_events,department_id,uuid,NO,register.mentoring[],Needs evidence,department UUID
+202612290009,mentor_assignment_events,student_id,uuid,NO,register.mentoring[],Resolve reference,student
+202612290009,mentor_assignment_events,student_revision,bigint,NO,register.mentoring[],Needs evidence,student revision at assignment
+202612290009,mentor_assignment_events,mentor_grant,uuid,YES,register.mentoring[],Resolve reference,grant
+202612290009,mentor_assignment_events,mentor_role,text,NO,register.mentoring[],Transform,mentor
+202612290009,mentor_assignment_events,authorized_by,uuid,NO,register.mentoring[],Resolve reference,by
+202612290009,mentor_assignment_events,at_time,timestamp with time zone,NO,register.mentoring[],Transform,at
+202612290009,mentor_assignment_events,reason,text,NO,register.mentoring[],Source,reason
+202612290010,academic_service_events,institution_id,uuid,NO,campus.events[] P2,Needs evidence,institution UUID
+202612290010,academic_service_events,department_id,uuid,NO,campus.events[] P2,Needs evidence,department UUID
+202612290010,academic_service_events,id,uuid,NO,campus.events[] P2,Resolve reference,stable source identity to UUID
+202612290010,academic_service_events,service,text,NO,campus.events[] P2,Needs evidence,confirm service for kind
+202612290010,academic_service_events,event_kind,text,NO,campus.events[] P2,Source,kind
+202612290010,academic_service_events,entity_ref,text,NO,campus.events[] P2,Source,ref
+202612290010,academic_service_events,actor_id,uuid,YES,campus.events[] P2,Resolve reference,by or approved system event
+202612290010,academic_service_events,created_at,timestamp with time zone,NO,campus.events[] P2,Transform,at
+202612290010,academic_service_events,payload,jsonb,NO,campus.events[] P2,Transform,v and file references
+202612290010,academic_service_receipts,institution_id,uuid,NO,campus.receipts[hash],Needs evidence,institution UUID
+202612290010,academic_service_receipts,department_id,uuid,NO,campus.receipts[hash],Needs evidence,department UUID
+202612290010,academic_service_receipts,actor_id,uuid,NO,campus.receipts[hash],Needs evidence,actor to receipt mapping
+202612290010,academic_service_receipts,operation_id,uuid,NO,campus.receipts[hash],Needs evidence,original operation UUID
+202612290010,academic_service_receipts,event_id,uuid,NO,campus.receipts[hash],Needs evidence,event to receipt mapping
+202612290010,academic_service_receipts,payload_digest,text,NO,campus.receipts[hash],Transform,digest value
+202612300011,counselling_notes,institution_id,uuid,NO,campus.events[] counsel,Needs evidence,institution UUID
+202612300011,counselling_notes,department_id,uuid,NO,campus.events[] counsel,Needs evidence,department UUID
+202612300011,counselling_notes,id,uuid,NO,campus.events[] counsel,Resolve reference,stable source identity to UUID
+202612300011,counselling_notes,student_id,uuid,NO,campus.events[] counsel,Resolve reference,ref
+202612300011,counselling_notes,student_revision,bigint,NO,campus.events[] counsel,Needs evidence,student revision at counselling
+202612300011,counselling_notes,mentor_grant,uuid,NO,campus.events[] counsel,Resolve reference,v.grant
+202612300011,counselling_notes,mentor_role,text,NO,campus.events[] counsel,Transform,mentor
+202612300011,counselling_notes,note,text,NO,campus.events[] counsel,Source,v.note
+202612300011,counselling_notes,recorded_at,timestamp with time zone,NO,campus.events[] counsel,Transform,at
+202612300011,student_service_events,institution_id,uuid,NO,campus.events[] P3 excluding counsel,Needs evidence,institution UUID
+202612300011,student_service_events,department_id,uuid,NO,campus.events[] P3 excluding counsel,Needs evidence,department UUID
+202612300011,student_service_events,id,uuid,NO,campus.events[] P3 excluding counsel,Resolve reference,stable source identity to UUID
+202612300011,student_service_events,service,text,NO,campus.events[] P3 excluding counsel,Needs evidence,confirm service for kind
+202612300011,student_service_events,event_kind,text,NO,campus.events[] P3 excluding counsel,Source,kind
+202612300011,student_service_events,entity_ref,text,NO,campus.events[] P3 excluding counsel,Source,ref
+202612300011,student_service_events,actor_id,uuid,YES,campus.events[] P3 excluding counsel,Resolve reference,by unless anonymous
+202612300011,student_service_events,anonymous,boolean,NO,campus.events[] P3 excluding counsel,Needs evidence,anonymity review
+202612300011,student_service_events,occurred_at,timestamp with time zone,NO,campus.events[] P3 excluding counsel,Transform,at
+202612300011,student_service_events,payload,jsonb,NO,campus.events[] P3 excluding counsel,Transform,redacted v and file references
+202612300012,administration_events,institution_id,uuid,NO,campus.events[] P4,Needs evidence,institution UUID
+202612300012,administration_events,department_id,uuid,NO,campus.events[] P4,Needs evidence,department UUID
+202612300012,administration_events,id,uuid,NO,campus.events[] P4,Resolve reference,stable source identity to UUID
+202612300012,administration_events,actor_id,uuid,NO,campus.events[] P4,Resolve reference,by
+202612300012,administration_events,service,text,NO,campus.events[] P4,Needs evidence,confirm service for kind
+202612300012,administration_events,event_kind,text,NO,campus.events[] P4,Source,kind
+202612300012,administration_events,entity_ref,text,NO,campus.events[] P4,Source,ref
+202612300012,administration_events,occurred_at,timestamp with time zone,NO,campus.events[] P4,Transform,at
+202612300012,administration_events,payload,jsonb,NO,campus.events[] P4,Transform,v and file references
+202612300012,verification_events,institution_id,uuid,NO,campus.events[] issuedLetter and revokeLetter,Needs evidence,institution UUID
+202612300012,verification_events,department_id,uuid,NO,campus.events[] issuedLetter and revokeLetter,Needs evidence,department UUID
+202612300012,verification_events,verification_id,uuid,NO,campus.events[] issuedLetter and revokeLetter,Resolve reference,issuedLetter.v.id
+202612300012,verification_events,source_event,uuid,NO,campus.events[] issuedLetter and revokeLetter,Resolve reference,event
+202612300012,verification_events,stage,text,NO,campus.events[] issuedLetter and revokeLetter,Transform,kind to stage
+202612300012,verification_events,issued_stage,text,YES,campus.events[] issuedLetter and revokeLetter,Transform,issued
+202612300013,quality_events,institution_id,uuid,NO,campus.events[] P5,Needs evidence,institution UUID
+202612300013,quality_events,department_id,uuid,NO,campus.events[] P5,Needs evidence,department UUID
+202612300013,quality_events,id,uuid,NO,campus.events[] P5,Resolve reference,stable source identity to UUID
+202612300013,quality_events,actor_id,uuid,NO,campus.events[] P5,Resolve reference,by
+202612300013,quality_events,service,text,NO,campus.events[] P5,Needs evidence,confirm service for kind
+202612300013,quality_events,event_kind,text,NO,campus.events[] P5,Source,kind
+202612300013,quality_events,entity_ref,text,NO,campus.events[] P5,Source,ref
+202612300013,quality_events,occurred_at,timestamp with time zone,NO,campus.events[] P5,Transform,at
+202612300013,quality_events,payload,jsonb,NO,campus.events[] P5,Transform,v and file references
+202612300013,quality_publications,institution_id,uuid,NO,campus.events[] published attainment,Needs evidence,institution UUID
+202612300013,quality_publications,department_id,uuid,NO,campus.events[] published attainment,Needs evidence,department UUID
+202612300013,quality_publications,source_event,uuid,NO,campus.events[] published attainment,Resolve reference,publication event
+202612300013,quality_publications,offering_id,uuid,NO,campus.events[] published attainment,Resolve reference,offering
+202612300013,quality_publications,revision,integer,NO,campus.events[] published attainment,Transform,publication ordinal
+202612300013,quality_publications,snapshot,jsonb,NO,campus.events[] published attainment,Transform,verified publication data
+202612300014,report_events,institution_id,uuid,NO,reporting and reports audit events,Needs evidence,institution UUID
+202612300014,report_events,department_id,uuid,YES,reporting and reports audit events,Needs evidence,department UUID
+202612300014,report_events,id,uuid,NO,reporting and reports audit events,Resolve reference,stable source identity to UUID
+202612300014,report_events,actor_id,uuid,NO,reporting and reports audit events,Resolve reference,audit actor
+202612300014,report_events,active_grant,uuid,NO,reporting and reports audit events,Needs evidence,verified active grant
+202612300014,report_events,recorded_at,timestamp with time zone,NO,reporting and reports audit events,Transform,at
+202612300014,report_events,kind,text,NO,reporting and reports audit events,Transform,action
+202612300014,report_events,payload,jsonb,NO,reporting and reports audit events,Transform,template or job or run metadata
+202612300014,report_snapshots,institution_id,uuid,NO,reporting.runs[],Needs evidence,institution UUID
+202612300014,report_snapshots,event_id,uuid,NO,reporting.runs[],Resolve reference,generation event
+202612300014,report_snapshots,recipient_id,uuid,NO,reporting.runs[],Needs evidence,resolve owner securely
+202612300014,report_snapshots,recipient_grant,uuid,NO,reporting.runs[],Needs evidence,recipient grant history
+202612300014,report_snapshots,schedule_id,uuid,YES,reporting.runs[],Needs evidence,original schedule ID
+202612300014,report_snapshots,run_day,date,YES,reporting.runs[],Transform,at in IST
+202612300014,report_snapshots,reference,text,NO,reporting.runs[],Source,reference
+202612300014,report_snapshots,snapshot,jsonb,NO,reporting.runs[],Source,report
+202612300015,preview_deliveries,revision,integer,NO,Synthetic delivery envelope,Managed,commit revision
+202612300015,preview_deliveries,sealed,text,NO,Synthetic delivery envelope,Managed,encrypted delivery
+202612300015,preview_head,singleton,boolean,NO,Synthetic workspace,Managed,singleton
+202612300015,preview_head,revision,integer,NO,Synthetic workspace,Managed,transaction counter
+202612300015,preview_head,manifest,text,NO,Synthetic workspace,Managed,sealed manifest
+202612300015,preview_head,linked,boolean,NO,Synthetic workspace,Managed,layout flag
+202612300015,preview_parts,part,text,NO,Legacy encrypted domains,Managed,domain name
+202612300015,preview_parts,sealed,text,NO,Legacy encrypted domains,Managed,encrypted domain
+202612300016,preview_entities,id,text,NO,Linked encrypted preview,Managed,opaque entity key
+202612300016,preview_entities,parent_id,text,YES,Linked encrypted preview,Managed,parent key
+202612300016,preview_entities,kind,text,NO,Linked encrypted preview,Managed,entity type
+202612300016,preview_entities,revision,integer,NO,Linked encrypted preview,Managed,last change
+202612300016,preview_entities,sealed,text,NO,Linked encrypted preview,Managed,encrypted entity

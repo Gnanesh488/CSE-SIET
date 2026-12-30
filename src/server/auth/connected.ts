@@ -11,13 +11,14 @@ const writers = [
   "runDueReports", "reportCentre", "reportBatch", "reportAction",
 ] as const satisfies readonly (keyof SyntheticStore)[];
 type Writer = typeof writers[number];
-export type Connected = Omit<SyntheticStore, Writer | "staged"> & {
+export type Connected = Omit<SyntheticStore, Writer | "staged" | "adoptWorkerRevision"> & {
   [K in Writer]: (...args: Parameters<SyntheticStore[K]>) =>
     Promise<Awaited<ReturnType<SyntheticStore[K]>>>;
 };
 
 export function connection(db: ReturnType<typeof repository>) {
   let live: Connected | undefined;
+  let owner: SyntheticStore | undefined;
   let tail = Promise.resolve();
   function serial<T>(work: () => Promise<T>) {
     const result = tail.then(work);
@@ -25,9 +26,12 @@ export function connection(db: ReturnType<typeof repository>) {
     return result;
   }
   return () => serial(async () => {
+    const previous = db.revision;
     const state = await db.read();
     if (state === undefined && live) return live;
-    // An external commit invalidates existing sessions and in-flight forms.
+    if (live && state && db.revision === previous + 1 && owner?.adoptWorkerRevision(state, previous))
+      return live;
+    // Any other external commit invalidates existing sessions and in-flight forms.
     live = undefined;
     if (!state) throw Error("Initialize the dedicated preview database first.");
     const store = new SyntheticStore(
@@ -51,6 +55,7 @@ export function connection(db: ReturnType<typeof repository>) {
         return typeof value === "function" ? value.bind(target) : value;
       },
     }) as unknown as Connected;
+    owner = store;
     live = wrapped;
     return wrapped;
   });

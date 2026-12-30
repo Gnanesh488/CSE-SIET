@@ -4,7 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.16 · Persistence and offline attendance preview**
+**2.0.0-dev.17 · Linked database records, private files and background reports**
+
+[Setup and recovery guide](docs/implementation/data-files-jobs.md) · [Database mapping for 54 tables](docs/implementation/database-mapping.csv)
+
+The optional Supabase preview supports encrypted record-level updates and private file storage. An independent worker processes scheduled reports and queues synthetic notifications. Local JSON remains the default. Provider verification and normalized production imports remain open.
+
+### Persistence and offline attendance
 
 [Prepare an offline register or configure a dedicated Supabase sandbox](docs/implementation/persistence-offline.md). Local storage remains the default. Faculty can save one upcoming or current unmarked class, reopen the protected register offline and queue attendance for server review.
 

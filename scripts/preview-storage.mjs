@@ -1,7 +1,9 @@
 // Node 24 operator tool. Dedicated synthetic sandbox only.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { database } from "../src/server/auth/persistence.ts";
-import { parseAccounts, validOrigin } from "../src/server/auth/domain.ts";
+import { createJiti } from "jiti";
+const loader = createJiti(import.meta.url);
+const { database } = await loader.import("../src/server/auth/persistence.ts");
+const { parseAccounts, validOrigin } = await loader.import("../src/server/auth/domain.ts");
 
 async function run() {
   const [action, arg] = process.argv.slice(2);
@@ -21,6 +23,14 @@ async function run() {
     const check = await database(process.env).read();
     if (!check || Object.keys(local).some(k => JSON.stringify(local[k]) !== JSON.stringify(check[k])))
       throw Error("Readback did not match. Stop and review the database.");
+  } else if (action === "migrate") {
+    if (!state || arg !== "--synthetic-only" || !db.linkedCapable)
+      throw Error("An initialized synthetic workspace and migration 016 are required.");
+    parseAccounts(state.accounts);
+    await db.save(state, []);
+    const verified = await database(process.env).read();
+    if (!verified || Object.keys(state).some(k => JSON.stringify(verified[k]) !== JSON.stringify(state[k])))
+      throw Error("Migration readback did not match.");
   } else if (action === "export" || action === "delivery") {
     if (!state) throw Error("Database not initialized.");
     const data = action === "export" ? state : await db.delivery(Number(arg));
@@ -35,7 +45,7 @@ async function run() {
   } else if (action !== "status") {
     throw Error("Use status, seed --synthetic-only, export or delivery REVISION.");
   }
-  console.log("Preview revision", db.revision);
+  console.log("Preview revision", db.revision, db.linked ? "linked" : "legacy or empty");
 }
 
 run().catch(() => {

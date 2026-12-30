@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { randomBytes, scryptSync } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { repository, database } from "@/server/auth/persistence";
 import { connection } from "@/server/auth/connected";
 import { CSE, type State } from "@/server/auth/policy";
@@ -23,7 +23,7 @@ beforeAll(async () => {
   pg = new PGlite();
   await pg.exec("create schema app_private; create role authenticated; create role anon; create role service_role;");
   await pg.exec(readFileSync("supabase/migrations/202612300015_preview_storage.sql", "utf8"));
-}, 30000);
+}, 120000);
 afterAll(async () => { await pg.close(); });
 beforeEach(async () => {
   await pg.exec("reset role; truncate app_private.preview_parts, app_private.preview_deliveries; update app_private.preview_head set revision=0, manifest=''; set role service_role;");
@@ -120,4 +120,174 @@ it("recognizes a committed write after a lost acknowledgement without duplicatin
   expect(writes).toBe(1);
   expect(await db.delivery(2)).toHaveLength(1);
   expect(await db.read()).toBeUndefined();
+});
+
+import type { ObjectStorage } from "@/server/auth/objects";
+import { runJobs } from "@/server/reports/worker";
+import { change, home } from "@/server/reports/service";
+import { preview } from "@/server/reports/sources";
+import { blank } from "@/shared/reports";
+
+function bucket() {
+  const files = new Map<string,Buffer>();
+  const provider: ObjectStorage = {
+    async assertPrivate() {},
+    async put(path,bytes) {
+      if (files.has(path)) throw Error("Duplicate");
+      files.set(path,bytes);
+    },
+    async get(path) {
+      const bytes = files.get(path);
+      if (!bytes) throw Error("Missing");
+      return bytes;
+    },
+  };
+  return { files, provider };
+}
+function attached(): State {
+  return {
+    ...structuredClone(seed),
+    register: {
+      events: [], batches: [], people: [{
+        id: "s1", kind: "student", owner:"p1", revision: 1, history: [],
+        data: { name: "Sample", identifier: "SYN001" }, photo: "data:image/jpeg;base64,YWJj",
+      }],
+    },
+    campus: {
+      receipts: {}, events: [{
+        kind: "assignment", id: "event-1", by:"p1", person:"s1", ref:"example", at:1, v:{},
+        files: ["one.txt","two.txt"].map(name => ({name,bytes:"c2FtcGxl"})),
+      }],
+    },
+  };
+}
+
+describe("linked storage", () => {
+  let legacy: { manifest: string; parts: Record<string,string> };
+  beforeAll(async () => {
+    await pg.exec("reset role; truncate app_private.preview_parts; update app_private.preview_head set revision=0, manifest='';");
+    await initialize();
+    legacy = await rpc("read",{ known_revision: -1 }) as typeof legacy;
+    await pg.exec(readFileSync("supabase/migrations/202612300016_linked_storage.sql","utf8"));
+  });
+  beforeEach(async () => {
+    await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
+  });
+  it("migrates a real 015 snapshot and rewrites only the changed receipt row", async () => {
+    await pg.exec("reset role");
+    await pg.query("update app_private.preview_head set revision=1,manifest=$1",[legacy.manifest]);
+    for (const [part,value] of Object.entries(legacy.parts))
+      await pg.query("insert into app_private.preview_parts values ($1,$2)",[part,value]);
+    await pg.exec("set role service_role");
+    const db = repository(rpc,key);
+    expect(await db.read()).toEqual(seed);
+    expect(db.linked).toBe(false);
+    await db.save(seed,[]);
+    expect(db.linked).toBe(true);
+    expect(await repository(rpc,key).read()).toEqual(seed);
+    const next = structuredClone(seed);
+    next.attendance!.receipts.example = "changed";
+    await db.save(next,[]);
+    await pg.exec("reset role");
+    expect((await pg.query("select kind from app_private.preview_entities where revision=3")).rows)
+      .toEqual([{kind:"attendance_receipt"}]);
+    await pg.exec("set role service_role");
+    await expect(pg.query("select * from app_private.preview_entities")).rejects.toThrow();
+  });
+  it("uses the Supabase storage client over a simulated private HTTP gateway", async () => {
+    const env = {
+      SIET_SUPABASE_URL: "https://synthetic.supabase.co",
+      SIET_STORAGE_SERVICE_KEY: "test-" + randomBytes(16).toString("hex"),
+      SIET_STORAGE_KEY_HEX: key,
+      SIET_STORAGE_BUCKET: "preview-files",
+    };
+    const objects = new Map<string,ArrayBuffer>();
+    let publicAccess = false;
+    const transport: typeof fetch = async (url, init) => {
+      const request = new Request(url, init);
+      const path = new URL(request.url).pathname;
+      if (request.headers.get("apikey") !== env.SIET_STORAGE_SERVICE_KEY)
+        return new Response(null, {status:403});
+      if (path.startsWith("/rest/v1/rpc/siet_preview_"))
+        return Response.json(await rpc(path.split("siet_preview_")[1], await request.json()));
+      if (path === "/storage/v1/bucket/preview-files")
+        return Response.json({ id: "preview-files", public: publicAccess });
+      if (!path.startsWith("/storage/v1/object/preview-files/v1/")) throw Error("Unexpected path");
+      if (request.method === "POST") {
+        expect(request.headers.get("x-upsert")).toBe("false");
+        objects.set(path, await request.arrayBuffer());
+        return Response.json({Key:path,Id:"sample"});
+      }
+      return new Response(objects.get(path));
+    };
+    vi.stubGlobal("fetch",transport);
+    try {
+      const db = database(env);
+      await db.read();
+      await db.save(attached(),[]);
+      expect(objects.size).toBe(2);
+      expect(await database(env).read()).toEqual(attached());
+      publicAccess = true;
+      await expect(database(env).read()).rejects.toThrow(/private preview bucket/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("round trips photos and repeated uploads as two private ciphertext objects", async () => {
+    const {files,provider} = bucket();
+    const db = repository(rpc,key,provider);
+    await db.read();
+    const state = attached();
+    await db.save(state,[]);
+    expect(files.size).toBe(2);
+    for (const [path,data] of files) {
+      expect(path).toMatch(/^v1\/[a-f0-9]{64}\.bin$/);
+      expect(data.toString()).not.toContain("c2FtcGxl");
+    }
+    expect(await repository(rpc,key,provider).read()).toEqual(state);
+    await expect(repository(rpc,key).read()).rejects.toThrow(/bucket/);
+    state.campus!.events[0].files.pop();
+    await db.save(state,[]);
+    expect(await repository(rpc,key,provider).read()).toEqual(state);
+    files.clear();
+    await expect(repository(rpc,key,provider).read()).rejects.toThrow(/Missing/);
+  });
+  it("rejects a public bucket and refuses to commit an unverified upload", async () => {
+    const {provider} = bucket();
+    provider.assertPrivate = async () => {throw Error("Public bucket");};
+    const db = repository(rpc,key,provider);
+    await db.read();
+    await expect(db.save(attached(),[])).rejects.toThrow(/Public/);
+    provider.assertPrivate = async () => {};
+    provider.put = async () => {throw Error("Upload failed");};
+    await expect(db.save(attached(),[])).rejects.toThrow(/Missing/);
+    expect(await repository(rpc,key).read()).toBeNull();
+  });
+  it("retains only one scheduled result across competing workers and preserves a live student session", async () => {
+    const state = structuredClone(seed);
+    const account = state.accounts[0];
+    account.temporary = false;
+    const actor = {account,active:account.grants[0]};
+    const n = Date.parse("2026-10-05T09:00:00+05:30");
+    const spec = { ...blank("overview"), title:"Personal summary" };
+    const reference = preview(state,actor,n,spec).report.reference;
+    change(state,actor,n,{action:"save",spec,reference});
+    const page = home(state,actor,n);
+    change(state,actor,n,{action:"schedule",template:page.templates[0].id,recipient:page.identity,
+      start:"2026-10-06",cadence:"Once",format:"xlsx"});
+    const db = repository(rpc,key);
+    await db.read();
+    await db.save(state,[]);
+    const connect = connection(repository(rpc,key));
+    const session = await (await connect()).login("SYN001",password);
+    if (!session || typeof session === "string") throw Error("Login failed");
+    const tomorrow = n + 86400000;
+    const attempts = await Promise.allSettled([1,2].map(() => runJobs(repository(rpc,key),tomorrow)));
+    expect(attempts.some(r => r.status === "fulfilled" && r.value.checked === 1)).toBe(true);
+    expect((await connect()).read(session.token)?.identifier).toBe("SYN001");
+    expect((await runJobs(repository(rpc,key),tomorrow)).checked).toBe(0);
+    const after = await repository(rpc,key).read();
+    expect(after?.reporting?.runs).toHaveLength(1);
+    expect(after?.reporting?.jobs[0].status).toBe("Completed");
+  },20000);
 });

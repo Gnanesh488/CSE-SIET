@@ -16,10 +16,12 @@ The original open-page workflow supports regular drafts and corrections. Cold st
 
 ## Optional Supabase sandbox
 
+For dev.17, read the [linked storage and worker guide](data-files-jobs.md) before configuring a bucket or migrating an existing sandbox.
+
 Use a **dedicated empty test project** controlled by the institution. The service credential is privileged. Keep it in the development server environment and out of source control. This adapter uses the existing synthetic login flow. Do not combine it with Supabase sandbox identity verification.
 
 1. Use Node 24, run `npm ci` and `npm run setup:synthetic` in a clean checkout. Keep the generated credentials private. Stop the app before importing. Inspect the source data to ensure that it contains only synthetic records.
-2. Apply the SQL files in `supabase/migrations` in numeric order, including [015](../../supabase/migrations/202612300015_preview_storage.sql). Use the database owner in the dedicated sandbox. The migration creates private tables and grants execution of the three preview functions only to the server service role and owner.
+2. Apply the SQL files in `supabase/migrations` in numeric order, including [015](../../supabase/migrations/202612300015_preview_storage.sql) and [016](../../supabase/migrations/202612300016_linked_storage.sql). Use the database owner in the dedicated sandbox. The migration creates private tables and grants execution of the three preview functions only to the server service role and owner.
 3. Set the values below in the untracked `.env.local`. Keep the generated loopback origin and development switch unchanged.
 
 | Name | Value |
@@ -48,12 +50,12 @@ node --env-file=.env.local scripts/preview-storage.mjs delivery REVISION
 
 ## Storage guarantees and recovery
 
-Each change writes only changed top-level domains, an authenticated manifest and optional delivery data in one transaction. The server serializes mutations, checks the database revision and publishes a staged change after acknowledgement. If the acknowledgement is lost it checks for the exact committed manifest. A competing revision requires a refresh. Server restarts require a new login. Storage failures never switch to the local file automatically.
+The linked layout writes only changed entity rows, an authenticated manifest and optional delivery data in one transaction. The server serializes mutations, checks the database revision and publishes a staged change after acknowledgement. If the acknowledgement is lost it checks for the exact committed manifest. A competing revision requires a refresh. Server restarts require a new login. Storage failures never switch to the local file automatically.
 
 The standalone JSON backup script reads the local file only. It does not back up the remote database. To return to local preview, stop the app, export the latest remote state, preserve the original private folder, and place the verified export at `data/private/identity-v2.json` in a separate clean local checkout. Configure local mode and reconcile counts, receipts, attachments and totals. The state export excludes the separate delivery log. A complete hosted recovery needs a database backup plus the separately protected encryption key. Rehearse that procedure on an isolated copy.
 
 ### Remaining deployment work
 
-This adapter uses encrypted JSON per domain in PostgreSQL. Files remain embedded in the application state. Migrations 001–014 define the normalized destination. Their full data mapping, object storage, provider identity, distributed sessions, worker scheduling, capacity tests and hosted restore drill are outstanding. The current 100-account synthetic limit still applies. Test the provider request size and timeout with representative approved synthetic volumes before any wider use.
+Migration 016 adds encrypted entity rows and optional private file references. Migrations 001–014 define the normalized destination. Verified normalized imports, live provider identity, distributed sessions, capacity tests and hosted recovery are outstanding. The current 100-account synthetic limit still applies. Test the provider request size and timeout with representative approved synthetic volumes before any wider use.
 
 [Database tests](../../tests/unit/persistence.test.ts) exercise the SQL functions in isolated PGlite, including stale writers, rollback, encrypted readback, restart, role restrictions, failed credentials updates and lost responses. The HTTP gateway and live provider configuration require a separately provisioned sandbox. [Browser coverage](../../tests/e2e/courses.spec.ts) exercises offline opening, unlock, marking, queue encryption and replay.

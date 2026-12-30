@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.16",
+  "version": "2.0.0-dev.17",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -21,12 +21,15 @@
     "backup:synthetic": "node scripts/snapshot.mjs backup",
     "backup:daily": "node scripts/daily-backup.mjs",
     "restore:synthetic": "node scripts/snapshot.mjs restore",
+    "jobs:once": "node --env-file=.env.local scripts/run-jobs.mjs",
+    "jobs:worker": "node --env-file=.env.local scripts/run-jobs.mjs --watch",
     "test:identity": "node scripts/test-identity.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
     "csv-parse": "7.0.3",
     "exceljs": "4.4.0",
+    "jiti": "2.7.0",
     "jszip": "3.10.2",
     "lucide-react": "^0.468.0",
     "next": "16.5.3",

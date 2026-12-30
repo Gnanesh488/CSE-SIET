@@ -1,4 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { splitState, joinState } from "./entities";
+import { objectMapper, privateBucket, type ObjectStorage } from "./objects";
 import type { State, Delivery } from "./policy";
 
 type Rpc = (method: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -22,10 +24,11 @@ export function database(env: Record<string, string | undefined>) {
     if (!response.ok) throw Error("Storage unavailable or revision changed.");
     return response.json();
   };
-  return repository(rpc, env.SIET_STORAGE_KEY_HEX);
+  const bucket = env.SIET_STORAGE_BUCKET;
+  return repository(rpc, env.SIET_STORAGE_KEY_HEX, bucket ? privateBucket(url, token, bucket) : undefined);
 }
 
-export function repository(rpc: Rpc, secret?: string) {
+export function repository(rpc: Rpc, secret?: string, storage?: ObjectStorage) {
   if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) throw Error("Missing storage encryption key.");
   const key = Buffer.from(secret, "hex");
   let revision = -1;
@@ -43,13 +46,19 @@ export function repository(rpc: Rpc, secret?: string) {
     c.setAuthTag(b.subarray(-16));
     return Buffer.concat([c.update(b.subarray(12,-16)), c.final()]).toString("utf8");
   }
+  const files = objectMapper(key, seal, open, storage);
+  let linkedCapable = false, linked = false;
   return {
+    get linked() { return linked; },
+    get linkedCapable() { return linkedCapable; },
     get revision() { return revision; },
     async read(): Promise<State | null | undefined> {
       const r = await rpc("read", { known_revision: revision }) as {
-        revision: number; manifest: string; parts: Record<string,string>;
+        revision: number; linked?: boolean; manifest: string; parts: Record<string,string>;
       };
       if (!Number.isSafeInteger(r?.revision) || r.revision < 0) throw Error("Invalid storage revision.");
+      linkedCapable = typeof r.linked === "boolean";
+      if (storage && !linkedCapable) throw Error("Apply migration 016 before enabling private objects.");
       if (revision === r.revision) return undefined;
       if (r.revision === 0) {
         if (revision !== -1 || r.parts || r.manifest) throw Error("Unexpected storage reset.");
@@ -57,23 +66,30 @@ export function repository(rpc: Rpc, secret?: string) {
         return null;
       }
       const hashes: Manifest = JSON.parse(open("manifest/" + r.revision, r.manifest));
-      const state = Object.fromEntries(Object.entries(hashes).map(([name, hash]) => {
+      const parts = Object.fromEntries(Object.entries(hashes).map(([name, hash]) => {
         const text = open(name, r.parts[name]);
         if (digest(text) !== hash) throw Error("Inconsistent storage snapshot.");
-        return [name, JSON.parse(text)];
-      })) as State;
+        return [name, text];
+      })) as Record<string, string>;
+      if (r.linked) await files(parts, "read");
+      const state = r.linked ? joinState(parts) : Object.fromEntries(
+        Object.entries(parts).map(([k,v]) => [k, JSON.parse(v)]),
+      ) as State;
       if (!Array.isArray(state.audit) || !Array.isArray(state.accounts) || !state.accounts.length)
         throw Error("Incomplete identity snapshot.");
       manifest = hashes;
       revision = r.revision;
+      linked = !!r.linked;
       return state;
     },
     async save(state: State, messages: Delivery[]) {
       if (revision < 0) throw Error("Read before writing.");
       const hashes: Manifest = {}, changes: Record<string,string> = {};
-      for (const [name, value] of Object.entries(state)) {
-        if (value === undefined) continue;
-        const text = JSON.stringify(value);
+      const parts = linkedCapable ? splitState(state, key) : Object.fromEntries(
+        Object.entries(state).filter(([, v]) => v !== undefined).map(([k,v]) => [k, JSON.stringify(v)]),
+      );
+      if (linkedCapable) await files(parts, "write");
+      for (const [name, text] of Object.entries(parts)) {
         hashes[name] = digest(text);
         if (manifest[name] !== hashes[name]) changes[name] = seal(name, text);
       }
@@ -81,7 +97,11 @@ export function repository(rpc: Rpc, secret?: string) {
       const encoded = seal("manifest/" + next, JSON.stringify(hashes));
       try {
         const saved = await rpc("save", {
-          expected_revision: revision, changes, new_manifest: encoded,
+          expected_revision: revision, new_manifest: encoded,
+          changes: linkedCapable ? {
+            upsert: changes,
+            remove: linked ? Object.keys(manifest).filter(k => !Object.hasOwn(hashes,k)).map(k => k.split(":")[2]) : [],
+          } : changes,
           delivery: messages.length ? seal("delivery/" + next, JSON.stringify(messages)) : null,
         });
         if (saved !== next) throw Error("Storage did not acknowledge this revision.");
@@ -95,6 +115,7 @@ export function repository(rpc: Rpc, secret?: string) {
       }
       manifest = hashes;
       revision = next;
+      linked = linkedCapable;
     },
     async delivery(n: number): Promise<Delivery[]> {
       if (!Number.isSafeInteger(n) || n < 1) throw Error("Provide a positive revision.");
