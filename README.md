@@ -2,7 +2,11 @@
 
 Repository target: https://github.com/Gnanesh488/CSE-SIET
 
-**2.0.0-dev.10 · P2 academic services preview**
+**2.0.0-dev.11 · P3 student services preview**
+
+Open **Workspace → Academic services** for mentorship, counselling, grievances, surveys, projects, placements, internships, clubs and achievements. See the [P3 walkthrough](docs/implementation/p3-student-services.md) and [123-requirement review](docs/implementation/p3-coverage.csv) for roles, examples, data protection and release limits. Use synthetic information only.
+
+### P2 academic services
 
 Open **Workspace → Academic services** to review exams and results, faculty workload and substitution, coursework, lesson planning, leave and OD, and consent-based parent communication. Use the [P2 walkthrough](docs/implementation/p2-academic-services.md) and [requirements crosswalk](docs/implementation/p2-coverage.csv). External delivery is simulated. Use synthetic records only.
 

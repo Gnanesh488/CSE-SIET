@@ -28,7 +28,7 @@ const valid = (p: Stored) =>
   !p.archived &&
   p.data.status === "active" &&
   (p.kind === "faculty" || Number(p.data.semester) >= 3);
-function directory(state: State, now: number) {
+export function directory(state: State, now: number) {
   const people = (state.register?.people ?? []).filter(valid);
   const mentors = new Map<string, { label: string; person: Stored }>();
   for (const p of people) {
@@ -121,7 +121,7 @@ type Progress = {
   marks: string;
   alert: string;
 };
-function mentorProgress(state: State, p: Stored) {
+export function mentorProgress(state: State, p: Stored) {
   const rows: Progress[] = [];
   for (const o of state.courses?.offers ?? []) {
     if (!o.seats.some((s) => s.student === p.id)) continue;

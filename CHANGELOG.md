@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0-dev.11 — 2026-12-30
+
+- Added [student services](docs/implementation/p3-student-services.md) for the synthetic CSE workspace and mapped P3 requirements to review locations.
+- Added balanced mentor allocation, student appointments, shared action plans, restricted counselling notes and follow-up reminders.
+- Added confidential and anonymous grievance workflows with deadline routing, reopening, feedback and survey reporting thresholds.
+- Linked project invitations, guide decisions, reviews and verified team scores with P1 assessments.
+- Added placement and internship workflows, consent-controlled résumé sharing, batch statistics, achievements, clubs, attendance and sample participation certificates.
+- Extended database protections, service tests and the mobile browser walkthrough. Real data and external delivery remain outside this build.
+
 ## 2.0.0-dev.10 — 2026-12-29
 
 - Added [Academic services](docs/implementation/p2-academic-services.md) with role-filtered actions, private downloads, report printing and Excel workbooks.

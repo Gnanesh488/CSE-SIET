@@ -6,16 +6,47 @@ export const modules = {
   diary: "Lesson plans & diary",
   leave: "Leave & OD",
   parents: "Parent communication",
+  mentoring: "Mentorship",
+  grievances: "Grievances & surveys",
+  projects: "Projects",
+  careers: "Placements & internships",
+  activities: "Clubs & achievements",
 };
 export type Area = keyof typeof modules;
 export function allowed(g: Grant): Area[] {
   if (g.department?.id !== "synthetic-cse") return [];
-  if (g.role === "hod" || g.role === "faculty")
-    return Object.keys(modules) as Area[];
+  if (g.role === "faculty")
+    return [
+      "exams",
+      "workload",
+      "learning",
+      "diary",
+      "leave",
+      "parents",
+      "projects",
+      "activities",
+      "grievances",
+    ];
+  if (g.role === "hod") return Object.keys(modules) as Area[];
   if (g.role === "student")
-    return ["exams", "learning", "diary", "leave", "parents"];
-  if (g.role === "mentor") return ["leave"];
+    return [
+      "exams",
+      "learning",
+      "diary",
+      "leave",
+      "parents",
+      "mentoring",
+      "grievances",
+      "projects",
+      "careers",
+      "activities",
+    ];
+  if (g.role === "mentor") return ["leave", "mentoring", "grievances"];
   if (g.role === "coordinator") {
+    if (g.scope === "projects:manage") return ["projects"];
+    if (g.scope === "placements:manage") return ["careers"];
+    if (g.scope === "activities:manage") return ["activities"];
+    if (g.scope?.startsWith("grievances:")) return ["grievances"];
     if (g.scope === "exams:manage") return ["exams"];
     if (g.scope === "timetable:prepare") return ["workload"];
     if (g.scope === "parents:verify") return ["parents"];

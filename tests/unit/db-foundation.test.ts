@@ -59,6 +59,12 @@ describe("initial identity migration (isolated PGlite)", () => {
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/202612300011_student_services.sql",
+        "utf8",
+      ),
+    );
     const ins = await db.query<{ id: string }>(
       "INSERT INTO app_private.institutions(code,name,timezone,status) VALUES ('SYN1','Dummy One','Asia/Kolkata','active'),('SYN2','Dummy Two','Asia/Kolkata','active') RETURNING id",
     );
@@ -75,7 +81,7 @@ describe("initial identity migration (isolated PGlite)", () => {
         [i1],
       )
     ).rows[0].id;
-  }, 30000);
+  }, 120000);
   afterAll(async () => {
     await db?.close();
   });
@@ -87,7 +93,7 @@ describe("initial identity migration (isolated PGlite)", () => {
     }>(
       "SELECT relname AS name,relrowsecurity AS enabled,relforcerowsecurity AS forced FROM pg_class JOIN pg_namespace ON relnamespace=pg_namespace.oid WHERE nspname='app_private' AND relkind='r'",
     );
-    expect(r.rows).toHaveLength(42);
+    expect(r.rows).toHaveLength(44);
     expect(r.rows.every((x) => x.enabled && x.forced)).toBe(true);
   });
   it("forbids cross-institution person and department references", async () => {
@@ -281,6 +287,20 @@ describe("initial identity migration (isolated PGlite)", () => {
       db.exec("DELETE FROM app_private.timetable_versions"),
     ).rejects.toThrow(/append-only/);
   });
+  it("rejects identifying fields on anonymous cases and keeps counselling out of general history", async () => {
+    const insert =
+      "INSERT INTO app_private.student_service_events(institution_id, department_id,id,service,event_kind,entity_ref,anonymous,payload) VALUES ($1,$2,gen_random_uuid(),$3,$4,'synthetic',true,$5)";
+    await db.query(insert, [i1, d1, "grievances", "case", "{}"]);
+    for (const [service, kind, payload] of [
+      ["grievances", "case", JSON.stringify({ token: "private" })],
+      ["grievances", "case", JSON.stringify({ student: "S1" })],
+      ["grievances", "counsel", "{}"],
+      ["projects", "project", "{}"],
+    ])
+      await expect(
+        db.query(insert, [i1, d1, service, kind, payload]),
+      ).rejects.toThrow(/check constraint/);
+  });
   it("keeps attendance revisions, decisions and marks append-only", async () => {
     for (const table of [
       "attendance_revisions",
@@ -290,6 +310,8 @@ describe("initial identity migration (isolated PGlite)", () => {
       "mentor_assignment_events",
       "academic_service_events",
       "academic_service_receipts",
+      "student_service_events",
+      "counselling_notes",
     ]) {
       await expect(db.exec("DELETE FROM app_private." + table)).rejects.toThrow(
         /append-only/,

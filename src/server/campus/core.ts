@@ -28,7 +28,12 @@ export type Event = {
   v: Fields;
   files: Upload[];
 };
-export type Archive = { events: Event[]; receipts: Record<string, string> };
+export type Archive = {
+  participation?: Record<string, string[]>;
+  ratings?: Record<string, { count: number; sum: number }>;
+  events: Event[];
+  receipts: Record<string, string>;
+};
 export type Values = Fields;
 export const hash = (x: unknown) =>
   createHash("sha256").update(JSON.stringify(x)).digest("hex");

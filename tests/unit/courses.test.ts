@@ -1183,3 +1183,5 @@ describe("P2 marks integration", () => {
     expect(academic()).not.toContain("S2 ·");
   });
 });
+import { studentServices } from "./student-services";
+studentServices(() => scheduled().state, actor, now);

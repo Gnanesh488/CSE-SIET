@@ -1,3 +1,4 @@
+import { route } from "./grievances";
 import { allowed, type Area } from "@/shared/campus";
 import type { State } from "../auth/policy";
 import type { Actor } from "../records/register";
@@ -13,17 +14,50 @@ export function alerts(
 ) {
   const areas = allowed(a.active);
   if (!state.campus || !areas.length) return;
-  const { hod, student, faculty, self, me, catalog, all, last } = context(
-    state,
-    a,
-    now,
-    areas[0],
-    localDay(now),
-  );
-  if (!hod && !me) return;
+  const ctx = context(state, a, now, areas[0], localDay(now));
+  const { hod, student, faculty, self, me, catalog, all, last } = ctx;
+  if (!ctx.manager && !me) return;
   const count = (area: Area, label: string, n: number) => {
     if (areas.includes(area) && n) task(label, n, "campus?area=" + area);
   };
+  if (areas.includes("grievances") && ctx.manager) {
+    const cases = all("case")
+      .map((e) => route(ctx, e))
+      .filter((r) => r.assigned && r.status !== "Resolved");
+    count(
+      "grievances",
+      "Case deadlines within 24 hours or overdue",
+      cases.filter((r) => r.deadline <= now + 86400000).length,
+    );
+  }
+  if (a.active.role === "mentor" || student) {
+    const mine = new Set(
+      ctx.students
+        .filter((p) =>
+          student ? p.id === self : ctx.mentor(p)?.grant === a.active.id,
+        )
+        .map((p) => p.id),
+    );
+    count(
+      "mentoring",
+      "Mentorship follow-ups due",
+      all("improvement").filter(
+        (e) =>
+          mine.has(e.ref) && e.v.due <= ctx.today && !last("followup", e.id),
+      ).length,
+    );
+    if (!student)
+      count(
+        "mentoring",
+        "Pending appointments",
+        all("appointment").filter(
+          (e) =>
+            mine.has(e.ref) &&
+            e.v.grant === a.active.id &&
+            !last("appointmentDecision", e.id),
+        ).length,
+      );
+  }
   if (hod) {
     count(
       "exams",

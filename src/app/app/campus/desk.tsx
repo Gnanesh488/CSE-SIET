@@ -2,6 +2,11 @@
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   ArrowLeft,
+  ShieldCheck,
+  BriefcaseBusiness,
+  FolderKanban,
+  HeartHandshake,
+  Trophy,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
@@ -17,6 +22,11 @@ import {
 } from "lucide-react";
 import { type Screen, modules, type Area, type Form } from "@/shared/campus";
 const icons = {
+  mentoring: HeartHandshake,
+  grievances: ShieldCheck,
+  projects: FolderKanban,
+  careers: BriefcaseBusiness,
+  activities: Trophy,
   exams: ClipboardCheck,
   workload: UsersRound,
   learning: BookOpen,
@@ -58,6 +68,7 @@ export default function Desk({
     image: boolean;
   }>();
   const viewer = useRef<HTMLDialogElement>(null);
+  const [secret, setSecret] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const headers = { "x-csrf-token": csrf, "content-type": "application/json" };
   const url = (area: Area, date: string) =>
@@ -192,7 +203,12 @@ export default function Desk({
       set(await r.json());
       dialog.current?.close();
       choose(undefined);
-      say(chosen.title + " · Saved");
+      say(
+        chosen.id === "track"
+          ? "Tracking result available below"
+          : chosen.title + " · Saved",
+      );
+      setSecret("");
       search("");
     });
   }
@@ -257,7 +273,7 @@ export default function Desk({
                 <RefreshCw size={16} />
                 Refresh
               </button>
-              {v.tables.length > 0 && (
+              {v.tables.length > 0 && v.area !== "grievances" && (
                 <>
                   <button
                     disabled={busy}
@@ -305,6 +321,11 @@ export default function Desk({
                         disabled={busy}
                         key={f.id}
                         onClick={() => {
+                          if (f.id === "anonymous")
+                            setSecret(
+                              crypto.randomUUID().replaceAll("-", "") +
+                                crypto.randomUUID().replaceAll("-", ""),
+                            );
                           choose(f);
                           say("");
                           error(false);
@@ -326,7 +347,15 @@ export default function Desk({
             const hasFiles = rows.some((r) => r.links.length);
             if (!rows.length) return null;
             return (
-              <article key={t.title}>
+              <article
+                key={t.title}
+                className={
+                  v.area === "grievances" ||
+                  t.title === "Private counselling notes"
+                    ? "private-record"
+                    : undefined
+                }
+              >
                 <h2>
                   {t.title} <span>{rows.length}</span>
                 </h2>
@@ -429,7 +458,10 @@ export default function Desk({
       </dialog>
       <dialog
         ref={dialog}
-        onClose={() => choose(undefined)}
+        onClose={() => {
+          choose(undefined);
+          setSecret("");
+        }}
         aria-labelledby="camp-title"
       >
         {chosen && (
@@ -486,7 +518,29 @@ export default function Desk({
               <label key={f.key}>
                 {f.label}
                 {f.optional ? " (optional)" : ""}
-                {f.options ? (
+                {f.type === "secret" ? (
+                  <>
+                    <input
+                      readOnly
+                      autoComplete="off"
+                      name="token"
+                      value={secret}
+                      onFocus={(e) => e.target.select()}
+                    />
+                    <small>
+                      Keep the full code private. It cannot be recovered.
+                    </small>
+                    <span>
+                      <input
+                        aria-label="I saved the code"
+                        type="checkbox"
+                        required
+                        style={{ width: "auto" }}
+                      />{" "}
+                      I saved the code
+                    </span>
+                  </>
+                ) : f.options ? (
                   <select
                     aria-label={f.label}
                     name={f.key}

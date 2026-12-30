@@ -47,6 +47,7 @@ export async function GET(request: Request) {
       return download(Buffer.from(file.bytes, "base64"), file.name);
     }
     if (params.has("xlsx")) {
+      if (area === "grievances") return denied();
       const book = new ExcelJS.Workbook();
       if (params.has("template")) {
         if (!v.screen.forms.some((f) => f.id.startsWith("import:")))
@@ -54,6 +55,7 @@ export async function GET(request: Request) {
         book.addWorksheet("Results").addRow(importColumns);
       } else
         for (const [i, t] of v.screen.tables.entries()) {
+          if (t.title === "Private counselling notes") continue;
           const sheet = book.addWorksheet(
             (i + 1 + " " + t.title).slice(0, 31),
             { views: [{ state: "frozen", ySplit: 1 }] },

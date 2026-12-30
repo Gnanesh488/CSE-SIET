@@ -1,3 +1,8 @@
+import { mentoring } from "./mentoring";
+import { grievances } from "./grievances";
+import { projects } from "./projects";
+import { careers } from "./careers";
+import { activities } from "./activities";
 import { context, hash, inputs } from "./core";
 import { exams } from "./exams";
 import { workload, leave, validateCalendar } from "./staff";
@@ -8,7 +13,19 @@ import { requireThat as check, type Actor } from "../records/register";
 import type { State } from "../auth/policy";
 import { localDay } from "../academics/catalogue";
 import { current } from "../auth/policy";
-const builders = { exams, workload, learning, diary, leave, parents };
+const builders = {
+  mentoring,
+  grievances,
+  projects,
+  careers,
+  activities,
+  exams,
+  workload,
+  learning,
+  diary,
+  leave,
+  parents,
+};
 export function build(
   state: State,
   a: Actor,
@@ -54,7 +71,13 @@ export function update(
       typeof key === "string" &&
       /^[a-zA-Z0-9_-]{16,80}$/.test(key),
   );
-  const id = hash([a.account.id, a.active.id, key]),
+  const anonymous =
+    area === "grievances" &&
+    (["anonymous", "anonymousReply"].includes(b.command) ||
+      b.command.startsWith("vote:"));
+  const id = anonymous
+      ? hash(["private", key])
+      : hash([a.account.id, a.active.id, key]),
     signature = hash([b, uploads]),
     seen = state.campus?.receipts[id];
   if (seen) {
@@ -68,6 +91,7 @@ export function update(
     command && form && b.version === x.screen.version,
     "The page changed or this action expired. Refresh and review before submitting.",
   );
+  check(b.command !== "track");
   const v = inputs(form.fields, b.values, uploads);
   if ("reason" in v)
     check(v.reason.length >= 3, "Give a reason or verification reference.");
@@ -77,8 +101,8 @@ export function update(
   state.campus.receipts[id] = signature;
   state.audit.push({
     at: now,
-    actor: a.account.identifier,
-    role: a.active.role,
+    actor: anonymous ? "anonymous" : a.account.identifier,
+    role: anonymous ? undefined : a.active.role,
     department: a.active.department!.id,
     action: area + "." + b.command.split(":")[0],
     subject: state.campus.events.at(-1)!.id,

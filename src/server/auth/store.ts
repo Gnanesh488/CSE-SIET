@@ -1,3 +1,4 @@
+import { track } from "../campus/grievances";
 import { build, update } from "../campus/service";
 import { allowed, type Area, type Upload } from "@/shared/campus";
 import { enqueue } from "../campus/parents";
@@ -319,6 +320,13 @@ export class SyntheticStore {
     const a = this.find(token);
     requireThat(!this.provider && a && a.session.csrf === csrf);
     const next = structuredClone(this.state);
+    if (b.area === "grievances" && b.command === "track") {
+      const ctx = build(next, a, this.clock(), "grievances");
+      const token = (b.values as Record<string, unknown>)?.token;
+      requireThat(typeof token === "string" && ctx.commands.has("track"));
+      track(ctx, token);
+      return ctx.screen;
+    }
     update(next, a, this.clock(), b, files);
     const { screen } = build(
       next,

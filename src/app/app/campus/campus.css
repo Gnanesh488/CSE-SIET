@@ -301,3 +301,11 @@
     break-inside: avoid;
   }
 }
+
+@media print {
+  .camp .private-record,
+  .camp dialog,
+  .camp .camp-note {
+    display: none !important;
+  }
+}

@@ -506,6 +506,63 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect(
     (await student.request.get("/api/v1/campus?area=leave")).status(),
   ).toBe(403);
+  // The anonymous reference never appears in the URL or a reviewer download.
+  await student.getByRole("button", { name: "Grievances & surveys" }).click();
+  await student.getByRole("button", { name: "File anonymously" }).click();
+  const privateDialog = student.getByRole("dialog");
+  const secret = await privateDialog
+    .locator('input[name="token"]')
+    .inputValue();
+  expect(secret).toHaveLength(64);
+  await privateDialog.getByRole("checkbox").check();
+  await privateDialog.getByLabel("Category").selectOption("Academic");
+  await privateDialog.getByLabel("Priority").selectOption("Normal");
+  await privateDialog
+    .getByLabel("Description")
+    .fill("Synthetic anonymous concern");
+  await privateDialog.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(student.getByText("File anonymously · Saved")).toBeVisible();
+  await student.getByRole("button", { name: "Track anonymous case" }).click();
+  await privateDialog.getByLabel("Private tracking code").fill(secret);
+  await privateDialog.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    student.getByRole("heading", { name: /Private tracking result/ }),
+  ).toBeVisible();
+  expect(student.url()).not.toContain(secret);
+  await expect(student.getByRole("button", { name: /Excel/ })).toHaveCount(0);
+  await student.getByRole("button", { name: "Clubs & achievements" }).click();
+  await student.getByRole("button", { name: "Submit achievement" }).click();
+  await privateDialog.getByLabel("Category").selectOption("Competition");
+  await privateDialog.getByLabel("Achievement title").fill("Synthetic contest");
+  await privateDialog.getByLabel("Date", { exact: true }).fill("2025-02-15");
+  await privateDialog.getByLabel("Description or citation").fill("Finalist");
+  await privateDialog
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "proof.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Synthetic only"),
+    });
+  await privateDialog.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    student.getByText("Synthetic contest", { exact: true }),
+  ).toBeVisible();
+  await hod.goto("/app/campus?area=activities");
+  await hod.getByRole("button", { name: "Review Synthetic contest" }).click();
+  const reviewForm = hod.getByRole("dialog");
+  await reviewForm.getByLabel("Decision").selectOption("Approve");
+  await reviewForm.getByLabel("Verified activity points").fill("5");
+  await reviewForm
+    .getByLabel("Reason or verification reference")
+    .fill("Evidence checked");
+  await reviewForm.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(
+    hod.getByRole("heading", { name: /Verified activity points/ }),
+  ).toBeVisible();
+  await student.getByRole("button", { name: "Refresh" }).click();
+  await expect(
+    student.getByRole("heading", { name: /Digital portfolio/ }),
+  ).toBeVisible();
   // Reconcile dashboard totals against the submitted registers and mentor policy.
   const overview = async (p: Page) => {
     const { csrf } = await (await p.request.get("/api/v1/auth/session")).json();
