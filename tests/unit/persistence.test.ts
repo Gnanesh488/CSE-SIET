@@ -123,6 +123,7 @@ it("recognizes a committed write after a lost acknowledgement without duplicatin
 });
 
 import type { ObjectStorage } from "@/server/auth/objects";
+import { hash } from "@/server/campus/core";
 import { runJobs } from "@/server/reports/worker";
 import { change, home } from "@/server/reports/service";
 import { preview } from "@/server/reports/sources";
@@ -263,6 +264,27 @@ describe("linked storage", () => {
     await expect(db.save(attached(),[])).rejects.toThrow(/Missing/);
     expect(await repository(rpc,key).read()).toBeNull();
   });
+  it("commits a notice-only worker tick once across competing database workers", async () => {
+    const state = structuredClone(seed);
+    const contact = {guardian:"Synthetic",guardianPhone:"0000000000"};
+    state.register = {events:[],batches:[], people:[{id:"s",kind:"student",revision:1,
+      data:{semester:"3",status:"active"},contact,history:[]}]};
+    const base = {ref:"s",by:"hod",person:"",files:[],at:5};
+    state.campus = {receipts:{},events:[
+      {...base,id:"c",kind:"consent",v:{consent:"Granted",language:"English",channels:"SMS",
+        topics:"Announcements",snapshot:hash([contact.guardian,contact.guardianPhone])}},
+      {...base,id:"n",kind:"notice",v:{body:"Synthetic reminder"}}
+    ]};
+    const db = repository(rpc,key);
+    await db.read();
+    await db.save(state,[]);
+    const runs = await Promise.allSettled([1,2].map(()=>runJobs(repository(rpc,key),10)));
+    expect(runs.some(r => r.status === "fulfilled" && r.value.simulated === 1)).toBe(true);
+    expect((await runJobs(repository(rpc,key),12)).simulated).toBe(0);
+    const after = await repository(rpc,key).read();
+    expect(after?.campus?.events.map(e => e.kind)).toEqual(["consent","notice","message","delivery"]);
+    expect(after?.audit).toHaveLength(1);
+  },20000);
   it("retains only one scheduled result across competing workers and preserves a live student session", async () => {
     const state = structuredClone(seed);
     const account = state.accounts[0];

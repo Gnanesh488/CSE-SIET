@@ -3,7 +3,7 @@ import { change as reportingChange, due, tick, workspace } from "../reports/serv
 import { track } from "../campus/grievances";
 import { build, update } from "../campus/service";
 import { allowed, type Area, type Upload } from "@/shared/campus";
-import { enqueue } from "../campus/parents";
+import { enqueue, processDeliveries } from "../campus/parents";
 import { validateCalendar } from "../campus/staff";
 import { overview, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
@@ -381,9 +381,16 @@ export class SyntheticStore {
   }
   runDueReports() {
     const now = this.clock();
-    if (this.provider || !due(this.state, now).length) return;
+    if (this.provider) return;
+    const scheduled = due(this.state, now).length;
+    if (!scheduled && !this.state.campus?.events.some(e => e.kind === "message")) return;
     const next = structuredClone(this.state);
-    tick(next, now);
+    const result = processDeliveries(next, now);
+    if (!scheduled && !Object.values(result).some(Boolean)) return;
+    if (scheduled) tick(next, now);
+    if (Object.values(result).some(Boolean))
+      next.audit.push({ at:now, actor:"system", action:"parents.worker", subject:"simulated",
+        reason:result.simulated + " simulated, " + result.deferred + " deferred, " + result.exhausted + " need review" });
     this.commit(next);
   }
   reportDates(token: string | undefined, csrf: string) {

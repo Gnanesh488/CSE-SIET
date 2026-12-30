@@ -3,7 +3,7 @@ import { build, update } from "@/server/campus/service";
 import { grade, gpa } from "@/server/campus/exams";
 import { similarity } from "@/server/campus/learning";
 import { attachments } from "@/server/campus/files";
-import { enqueue } from "@/server/campus/parents";
+import { enqueue, processDeliveries } from "@/server/campus/parents";
 import type { Actor } from "@/server/records/register";
 import type { State } from "@/server/auth/policy";
 import type { Area } from "@/shared/campus";
@@ -167,6 +167,53 @@ export function campusCases(
         }),
       ).toThrow();
       expect(state.attendance).toBeUndefined();
+    });
+    function family() {
+      const t = setup();
+      t.state.register!.people[0].contact = {guardian:"Synthetic",guardianPhone:"9999999999"};
+      t.send(hod,"parents","consent:",{
+        phone:"9999999999",language:"English",Email:"No",SMS:"Yes",WhatsApp:"Yes",
+        "In-app":"No",Push:"No",Attendance:"Yes",Assessments:"No",
+        "University results":"No",Leave:"Yes",Announcements:"Yes",reason,
+      });
+      t.send(hod,"parents","notice",{student:"*",category:"Meeting",body:"Synthetic meeting"});
+      return t;
+    }
+    it("retries individual channels with backoff, stops after three failures and requires HOD review",()=>{
+      const {state,send,text} = family();
+      expect(processDeliveries(state,now,"SMS")).toEqual({simulated:1,deferred:1,exhausted:0});
+      expect(processDeliveries(state,now+59999,"")).toEqual({simulated:0,deferred:0,exhausted:0});
+      expect(processDeliveries(state,now+60000,"sms").deferred).toBe(1);
+      expect(processDeliveries(state,now+179999,"").simulated).toBe(0);
+      expect(processDeliveries(state,now+180000,"SMS").exhausted).toBe(1);
+      expect(processDeliveries(state,now+500000,"").simulated).toBe(0);
+      expect(text(hod,"parents")).toContain("Needs review");
+      expect(text(student,"parents")).not.toContain("retryDelivery:");
+      send(hod,"parents","retryDelivery:",{reason},now+510000);
+      expect(processDeliveries(state,now+520000,"").simulated).toBe(1);
+      expect(processDeliveries(state,now+530000,"").simulated).toBe(0);
+      expect(state.campus!.events.filter(e=>e.kind==="delivery")).toHaveLength(5);
+    });
+    it("rechecks guardian identity, consent and the source before retrying",()=>{
+      for (const change of ["phone","withdrawal","source","inactive"]) {
+        const {state,send,text} = family();
+        expect(processDeliveries(state,now,"SMS, WhatsApp").deferred).toBe(2);
+        if(change==="phone") state.register!.people[0].contact!.guardianPhone="0000000000";
+        if(change==="withdrawal") send(student,"parents","revoke:",{reason});
+        if(change==="source") state.campus!.events.find(e=>e.kind==="notice")!.v.body="Revised";
+        if(change==="inactive") state.register!.people[0].data.status="graduated";
+        expect(processDeliveries(state,now+60000,"").simulated).toBe(0);
+        if(change!=="inactive") expect(text(hod,"parents")).toContain("Suppressed");
+      }
+    });
+    it("limits a worker tick to fifty simulated attempts without replaying successes",()=>{
+      const {state} = family();
+      const notice = state.campus!.events.find(e=>e.kind==="notice")!;
+      for(let i=0;i<26;i++) state.campus!.events.push({...notice,id:"test-"+i});
+      enqueue(state,now);
+      expect(processDeliveries(state,now,"").simulated).toBe(50);
+      expect(processDeliveries(state,now,"").simulated).toBe(4);
+      expect(processDeliveries(state,now,"").simulated).toBe(0);
     });
     it("links verified guardian preferences, deduplicates events and suppresses after revocation", () => {
       const { send, state, text } = setup();

@@ -32,42 +32,22 @@ function valid(p: Stored, c?: Event) {
     !p.archived
   );
 }
-export function enqueue(state: State, now: number) {
+function eligible(state: State, visit: (student: string, values: Event["v"]) => void) {
   const store = state.campus;
   if (!store) return;
   const events = store.events,
     last = (kind: string, ref: string) =>
       events.findLast((e) => e.kind === kind && e.ref === ref);
-  const queued = new Set(
-    events.filter((e) => e.kind === "message").map((e) => e.v.key),
-  );
   for (const p of state.register?.people ?? []) {
-    if (p.kind !== "student") continue;
+    if (p.kind !== "student" || !(+p.data.semester >= 3)) continue;
     const c = last("consent", p.id);
     if (!c || !valid(p, c)) continue;
     const queue = (topic: string, source: string, body: string, at: number) => {
       if (at < c.at || !c.v.topics.split(",").includes(topic)) return;
       for (const channel of c.v.channels.split(",")) {
         const key = hash([p.id, source, channel]);
-        if (queued.has(key)) continue;
-        queued.add(key);
-        events.push({
-          kind: "message",
-          by: "system",
-          person: "",
-          ref: p.id,
-          at: now,
-          id: randomUUID(),
-          files: [],
-          v: {
-            key,
-            body,
-            channel,
-            topic,
-            consent: c.id,
-            language: c.v.language,
-          },
-        });
+        if (channels.includes(channel))
+          visit(p.id, { key, body, channel, topic, consent:c.id, language:c.v.language });
       }
     };
     const absent = new Map<string, { at: number; subjects: Set<string> }>();
@@ -146,7 +126,7 @@ export function enqueue(state: State, now: number) {
           );
       } else {
         const approval = last("leaveDecision", e.id);
-        if (approval?.v.decision === "Approve")
+        if (approval?.v.decision === "Approve" && !last("cancelled", e.id))
           queue(
             "Leave",
             e.id,
@@ -165,7 +145,79 @@ export function enqueue(state: State, now: number) {
     }
   }
 }
+export function enqueue(state: State, now: number) {
+  const events = state.campus?.events;
+  if (!events) return;
+  const queued = new Set(events.filter(e => e.kind === "message").map(e => e.v.key));
+  eligible(state, (ref, v) => {
+    if (queued.has(v.key)) return;
+    queued.add(v.key);
+    events.push({ kind:"message", by:"system", person:"", ref,
+      at:now, id:randomUUID(), files:[], v });
+  });
+}
+
+// Reconstruct eligibility from the latest source rows, including corrections.
+// Never fall back to an old consent after a change in preferences or recipient.
+export function deliveryIndex(state: State) {
+  const live = new Map<string, Event["v"]>();
+  eligible(state, (_, v) => live.set(v.key, v));
+  const history = new Map<string, { attempts:number; cycle:number; last?:Event; sent:boolean }>();
+  for (const e of state.campus?.events ?? []) {
+    if (e.kind !== "delivery" && e.kind !== "retryDelivery") continue;
+    const item = history.get(e.ref) ?? { attempts:0, cycle:0, sent:false };
+    if (e.kind === "retryDelivery") item.cycle = 0;
+    else {
+      item.attempts++;
+      item.cycle++;
+      if (e.v.status === "Simulated sent") item.sent = true;
+    }
+    item.last = e;
+    history.set(e.ref, item);
+  }
+  return (message: Event) => {
+    const v = live.get(message.v.key);
+    const record = history.get(message.id);
+    const attempts = record?.attempts ?? 0, cycle = record?.cycle ?? 0;
+    const active = v && v.consent === message.v.consent && v.body === message.v.body &&
+      v.topic === message.v.topic && v.channel === message.v.channel && v.language === message.v.language;
+    const status = record?.sent ? "Simulated sent" : !active ? "Suppressed" :
+      cycle >= 3 ? "Needs review" : cycle ? "Retry scheduled" : "Queued";
+    const next = cycle && cycle < 3 && status === "Retry scheduled"
+      ? record!.last!.at + 60000 * 2 ** (cycle - 1) : 0;
+    return { status, attempts, next };
+  };
+}
+
+export function processDeliveries(state: State, now: number,
+  unavailable = process.env.SIET_SIMULATED_UNAVAILABLE_CHANNELS ?? "") {
+  const events = state.campus?.events ?? [];
+  const summary = { simulated:0, deferred:0, exhausted:0 };
+  const messages = events.filter(e => e.kind === "message" && e.at <= now);
+  if (!messages.length) return summary;
+  const failed = new Set(unavailable.split(",").map(s => s.trim().toLowerCase()));
+  const status = deliveryIndex(state);
+  const seen = new Set<string>();
+  for (const message of messages) {
+    const info = status(message);
+    if (seen.has(message.v.key) || info.next > now ||
+        (info.status !== "Queued" && info.status !== "Retry scheduled")) continue;
+    seen.add(message.v.key);
+    // No provider calls. Attempts and their outcomes share one workspace commit.
+    const down = failed.has(message.v.channel.toLowerCase());
+    events.push({kind:"delivery", by:"system", person:"", ref:message.id, at:now,
+      id:randomUUID(), files:[], v:{status:down ? "Failed" : "Simulated sent"}});
+    if (!down) summary.simulated++;
+    else if (info.attempts % 3 === 2) summary.exhausted++;
+    else summary.deferred++;
+    if (seen.size >= 50) break;
+  }
+  return summary;
+}
+
+
 export function parents(x: Context) {
+  const delivery = deliveryIndex(x.state);
   const {
     manager,
     hod,
@@ -181,7 +233,7 @@ export function parents(x: Context) {
     screen,
   } = x;
   screen.tips.push(
-    "Synthetic outbox only. No external messages are sent. Consent must be renewed after a guardian contact change. Language is a routing preference.",
+    "Synthetic outbox only. No external messages are sent. Consent must be renewed after a guardian contact change. Language is a routing preference. Failed deliveries retry after one and two minutes. HOD review is required after three failures.",
   );
   const targets = students.filter(
     (p) =>
@@ -266,18 +318,10 @@ export function parents(x: Context) {
       );
     if (hod || student)
       for (const e of all("message", p.id)) {
-        const status = last("delivery", e.id),
-          attempts = all("delivery", e.id).length;
-        const active = ok && e.v.consent === c!.id;
-        const outcome =
-          status?.v.status === "Simulated sent"
-            ? "Simulated sent"
-            : !active
-              ? "Suppressed"
-              : (status?.v.status ?? "Queued");
+        const {status:outcome, attempts, next} = delivery(e);
         row(
           "Delivery history",
-          "Student|Time IST|Topic|Message|Channel|Language|Status|Attempts",
+          "Student|Time IST|Topic|Message|Channel|Language|Status|Attempts|Retry IST",
           [
             x.name(p.id),
             stamp(e.at),
@@ -287,9 +331,14 @@ export function parents(x: Context) {
             e.v.language,
             outcome,
             attempts,
+            next ? stamp(next) : "—",
           ],
         );
-        if (hod && active && outcome !== "Simulated sent" && attempts < 3)
+        if (hod && outcome === "Needs review")
+          form("retryDelivery:" + e.id,
+            "Restart simulated delivery · " + e.v.topic + " / " + e.v.channel + " / " + stamp(e.at),
+            [reason], (v) => add("retryDelivery", e.id, v), x.name(p.id));
+        if (hod && outcome === "Queued")
           form(
             "delivery:" + e.id,
             "Test delivery · " +

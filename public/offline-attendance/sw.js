@@ -1,11 +1,11 @@
 // Cache the public shell only. Never intercept application or API requests.
-const cacheName = "siet-offline-register-1";
+const cacheName = "siet-offline-register-2";
 const files = ["index.html", "register.js", "style.css"].map(
   file => new URL(file, self.registration.scope).href,
 );
 self.addEventListener("install", event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
-  await cache.addAll(files);
+  await cache.addAll(files.map(url => new Request(url, { cache: "reload" })));
   await self.skipWaiting();
 })()));
 self.addEventListener("activate", event => event.waitUntil((async () => {

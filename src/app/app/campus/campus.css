@@ -342,3 +342,5 @@
 .quality-stats dt{font-size:13px;color:#cde3ed;line-height:1.4}
 .quality-stats dd{margin:4px 0 0;font-size:25px;font-weight:650;font-variant-numeric:tabular-nums}
 @media print{.quality-stats,.quality-stats dt{color:black;background:white}.quality-stats div{border-color:#bbb}}
+.camp .offline-diary { overflow-wrap:anywhere; }
+@media print { .camp .offline-diary { display:none } }

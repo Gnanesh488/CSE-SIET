@@ -1,9 +1,18 @@
-import type { Operation, Sheet } from "@/shared/attendance";
+import type { Operation } from "@/shared/attendance";
+import type { offlineWeek } from "@/shared/offline";
 export type Draft = {
   op: Operation;
   label: string;
   send: boolean;
   error?: string;
+};
+export type DiaryNote = {
+  id: string;
+  expires: number;
+  slot: string;
+  label: string;
+  hours: string;
+  notes: string;
 };
 type Envelope = {
   id: string;
@@ -64,10 +73,33 @@ export function vault(secret: string, expires: number) {
   const remove = (id: string) => transaction((s) => s.delete(id));
   return {
     remove,
-    async prepare(sheet: Sheet, label: string, passphrase: string) {
-      if (passphrase.trim().length < 12 || !sheet.available || sheet.history.length ||
-          sheet.opens >= expires || Date.now() >= Math.min(expires, sheet.due))
-        throw Error("Unavailable");
+    async discardNote(id: string) {
+      if (!id.startsWith("diary:")) throw Error("Invalid note");
+      await transaction(s => s.delete(id), "kit");
+    },
+    async notes() {
+      const records: Envelope[] = await transaction(
+        s => s.getAll(IDBKeyRange.bound("diary:", "diary;")), "kit");
+      const items: DiaryNote[] = [];
+      for (const r of records) {
+        if (Date.now() >= r.expires) {
+          await transaction(s => s.delete(r.id), "kit");
+          continue;
+        }
+        const bytes = await crypto.subtle.decrypt(
+          { name:"AES-GCM", iv:r.iv, additionalData:aad(r.id,r.expires) },
+          await key(), r.cipher,
+        );
+        items.push({ ...JSON.parse(new TextDecoder().decode(bytes)), id:r.id, expires:r.expires });
+      }
+      return items;
+    },
+    async prepare(data: ReturnType<typeof offlineWeek>, passphrase: string) {
+      if (passphrase.trim().length < 12 || Date.now() >= expires) throw Error("Unavailable");
+      const previous = await transaction(s => s.get("selected"), "kit");
+      if (previous && previous.expires > Date.now() &&
+          !window.confirm("Replace this device’s offline week? Any unqueued offline drafts will be lost. Queued submissions are kept."))
+        return false;
       const registration = await navigator.serviceWorker.register("/offline-attendance/sw.js", {
         scope: "/offline-attendance/",
       });
@@ -91,17 +123,22 @@ export function vault(secret: string, expires: number) {
         { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
         material, { name: "AES-GCM", length: 256 }, false, ["encrypt"],
       );
-      const data = {
-        session: sheet.id, base: sheet.base, label, opens: sheet.opens, due: sheet.due,
-        periods: sheet.periods, roster: sheet.roster.map(({ id, name, usn }) => ({ id, name, usn })),
-      };
       const cipher = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv, additionalData: aad(id, expires) },
         rosterKey, enc.encode(JSON.stringify(data)),
       );
       const writer = await key(true);
       if (Date.now() >= expires) throw Error("Expired");
-      await transaction(s => s.put({ id, expires, salt, iv, cipher, writer }, "selected"), "kit");
+      await transaction(s => {
+        const check = s.get("selected");
+        check.onsuccess = () => {
+          if (check.result?.id !== previous?.id || check.result?.revision !== previous?.revision)
+            s.transaction.abort();
+          else s.put({ id, expires, salt, iv, cipher, writer, revision: 0 }, "selected");
+        };
+        return check;
+      }, "kit");
+      return true;
     },
     async put(d: Draft, previous?: string) {
       if (Date.now() >= expires) throw Error("Expired");

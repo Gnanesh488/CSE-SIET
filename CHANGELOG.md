@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.18 — 2026-12-30
+
+- Added read-only weekly timetable snapshots for students and multiple eligible faculty registers per saved week.
+- Added encrypted partial attendance and optional teaching notes. Faculty review transferred notes against approved topics after synchronization.
+- Added bounded simulated parent delivery with consent and source checks, delayed retries, review after three failures and reasoned HOD restarts.
+- Extended browser, database and unit coverage for reopening, retry safety and data minimization.
+
 ## 2.0.0-dev.17 — 2026-12-30
 
 - Mapped 496 columns across 54 tables and added a schema comparison test.

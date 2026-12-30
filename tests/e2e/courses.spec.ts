@@ -308,8 +308,23 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
   await click(offlinePage, "Unlock register");
   await click(offlinePage, "Mark all present");
+  await expect(offlinePage.getByText("Weekly timetable")).toBeVisible();
+  await offlinePage.getByLabel("Hours taught").fill("1");
+  await offlinePage.getByLabel("Topics taught").fill("Synthetic offline topic");
+  await click(offlinePage, "Save draft");
+  await expect(offlinePage.getByRole("status")).toContainText("Draft saved");
+  await offlinePage.reload();
+  await expect(offlinePage.locator("fieldset")).toHaveCount(0);
+  await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
+  await click(offlinePage, "Unlock register");
+  await expect(offlinePage.locator("fieldset select").first()).toHaveValue("P");
+  await expect(offlinePage.getByLabel("Topics taught")).toHaveValue("Synthetic offline topic");
   await click(offlinePage, "Queue attendance");
   await expect(offlinePage.getByRole("status")).toContainText("Attendance queued");
+  await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
+  await click(offlinePage, "Unlock register");
+  await expect(offlinePage.locator("#timing")).toContainText("Queued on this device");
+  await expect(offlinePage.getByRole("button", {name:"Queue attendance"})).toBeHidden();
   await offlinePage.close();
   expect(
     (await (await student.request.get("/api/v1/attendance")).json()).sheets[0]
@@ -361,6 +376,13 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   });
   await expect(faculty.getByText("Waiting to sync")).toHaveCount(0);
   await expect(faculty.getByText("Revision history · 1")).toBeVisible();
+  const notes = await faculty.context().newPage();
+  await notes.goto(origin + "/app/campus?area=diary");
+  await expect(notes.getByText("Synthetic offline topic")).toBeVisible();
+  notes.once("dialog", d => d.accept());
+  await click(notes, "Discard diary draft");
+  await expect(notes.getByText("Synthetic offline topic")).toHaveCount(0);
+  await notes.close();
   await student.goto("/app/attendance");
   await expect(student.getByText("100.00%")).toBeVisible();
   expect(

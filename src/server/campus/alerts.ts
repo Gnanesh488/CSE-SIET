@@ -1,3 +1,4 @@
+import { deliveryIndex } from "./parents";
 import {
   calendarEntries,
   meetingAccess,
@@ -202,15 +203,11 @@ export function alerts(
           last("accept", e.id)?.v.decision !== "Reject",
       ).length,
     );
-    count(
-      "parents",
-      "Failed test deliveries",
-      all("message").filter(
-        (e) =>
-          last("delivery", e.id)?.v.status === "Failed" &&
-          last("consent", e.ref)?.id === e.v.consent,
-      ).length,
-    );
+    const delivery = deliveryIndex(state);
+    count("parents", "Deliveries needing review",
+      all("message").filter(e => delivery(e).status === "Needs review").length);
+    count("parents", "Delivery retries scheduled",
+      all("message").filter(e => delivery(e).status === "Retry scheduled").length);
   }
   if (faculty) {
     count(

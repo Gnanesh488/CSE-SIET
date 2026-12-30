@@ -57,7 +57,7 @@ npm run jobs:once
 npm run jobs:worker
 ```
 
-The [worker](../../src/server/reports/worker.ts) checks due schedules in IST, revalidates current roles and template access, creates recipient-scoped report snapshots and queues consent-eligible simulated parent notices. It sends no real messages. It can run while the web server is stopped. The report centre can still process due schedules on demand. Competing writers share the same revision guard.
+The [worker](../../src/server/reports/worker.ts) checks due schedules in IST, revalidates current roles and template access, creates recipient-scoped report snapshots and queues and processes consent-eligible simulated parent notices. It sends no real messages. It can run while the web server is stopped. The report centre can still process due schedules on demand. Competing writers share the same revision guard.
 
 - A successful pass prints counts and the database revision. A pass with no changes does not advance the revision.
 - A report failure keeps the existing one-minute and two-minute retry delays. Three failed attempts mark the schedule failed. Missing permissions stop delivery. Review the schedule in Reports and automation.
@@ -66,5 +66,11 @@ The [worker](../../src/server/reports/worker.ts) checks due schedules in IST, re
 ## Verification and release limits
 
 [Persistence tests](../../tests/unit/persistence.test.ts) use real SQL in isolated PGlite and a simulated storage gateway through the Supabase SDK. They exercise legacy conversion, changed-row writes, content deduplication, missing files, public bucket rejection, failed uploads and competing workers. [Cross-module checks](../../tests/unit/cross-phase.ts) check linked-record round trips and result totals.
+
+### Parent delivery simulation in dev.18
+
+Both the default app timer and the separate worker can process a notice without a due report. The timer runs every minute while the preview is running. Each pass simulates at most 50 eligible attempts. A worker checks current enrollment, guardian details, the exact consent grant, channel, topic and source message again. Changed or withdrawn sources show **Suppressed**. Previous simulated successes stay in history. No contact endpoint is called.
+
+To rehearse an outage in a synthetic preview, set `SIET_SIMULATED_UNAVAILABLE_CHANNELS=SMS,WhatsApp` in the private environment of each running worker and restart. Use a verified synthetic guardian and a consenting announcement. Check **Delivery history** for attempts and retry time in IST. Failed channels wait at least one minute, then two minutes. After three failures they enter **Needs review**. Clear the setting and restart before an HOD records a reason to restart a failed delivery. Manual test outcomes remain available for queued records. The attempt history is retained. Success on one channel does not cause a retry on that channel.
 
 Before deployment, verify the live sandbox RPC and bucket policies, reconcile all normalized imports, test real delivery providers separately with authorization and rehearse restoration of database, bucket and key together. If rollback is needed, stop writers and restore a consistent backup to an isolated project. Validate reports and file access there before changing any connection. Do not assume the retained 015 blocks contain later updates.

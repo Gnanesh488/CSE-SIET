@@ -10,6 +10,7 @@ import {
   type Operation,
 } from "@/shared/attendance";
 import { vault, onClear, clearAttendance, type Draft } from "./vault";
+import { offlineWeek } from "@/shared/offline";
 import Report from "./report";
 const api = "/api/v1/attendance";
 const stamp = (ms: number) =>
@@ -460,11 +461,11 @@ export default function Register({
                 ))}
               </select>
             </label>
-            {v.mode === "faculty" && current.available && !current.locked &&
-              !current.history.length && current.opens < initial.expires && (
+            {v.mode !== "hod" && (
                 <details className="rec-card no-print">
                   <summary>Prepare for offline use</summary>
-                  <p>Save this class before losing access to the internet. This replaces the previously prepared roster. Use a private device and a separate passphrase.</p>
+                  <p>Save the selected week’s published timetable on a private device. Use a separate passphrase. Access expires at {stamp(initial.expires)} IST.</p>
+                  {v.mode === "faculty" && <p>Includes unsubmitted classes that start before expiry. Pending, cancelled and locked classes are view only. Reconnect to sync before each deadline.</p>}
                   <form onSubmit={async (e) => {
                     e.preventDefault();
                     const form = e.currentTarget;
@@ -472,8 +473,12 @@ export default function Register({
                     form.reset();
                     working(true);
                     try {
-                      await cache.prepare(current, describe(current), passphrase);
-                      say("Offline register ready. Bookmark the offline link before disconnecting.");
+                      const week = offlineWeek(v, current, initial.expires, Date.now(),
+                        new Set((await cache.list()).map(d => d.op.session)), describe);
+                      if (await cache.prepare(week, passphrase)) {
+                        const count = week.lessons.filter(l => "roster" in l).length;
+                        say("Offline register ready. " + week.lessons.length + " scheduled, " + count + " available for marking. Bookmark the offline link.");
+                      }
                     } catch {
                       say("Could not prepare this class. Check browser storage, connectivity and the 12-character passphrase requirement.");
                     } finally { working(false); }
@@ -481,11 +486,12 @@ export default function Register({
                     <label>Offline passphrase (12 or more characters)
                       <input name="passphrase" type="password" required minLength={12} autoComplete="new-password" />
                     </label>
-                    <button disabled={busy || !online || queue.some(d => d.op.session === current.id)}>
-                      Save offline roster
+                    <button disabled={busy || !online}>
+                      {v.mode === "faculty" ? "Save offline roster" : "Save offline timetable"}
                     </button>
                   </form>
                   <p><a href="/offline-attendance/index.html">Open offline register</a></p>
+                  {v.mode === "faculty" && <p>After syncing, <a href="/app/campus?area=diary">review offline diary notes</a> before signing out.</p>}
                 </details>
               )}
             <Editor

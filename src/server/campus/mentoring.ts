@@ -1,3 +1,4 @@
+import { deliveryIndex } from "./parents";
 import { type Context, field, pick, choice, reason, time } from "./core";
 import { stamp } from "@/shared/campus";
 import { requireThat as check } from "../records/register";
@@ -69,6 +70,7 @@ export function mentoring(x: Context) {
     today,
   } = x;
   const { mentors } = directory(state, now);
+  const delivery = deliveryIndex(state);
   const counts = new Map([...mentors.keys()].map((id) => [id, 0]));
   for (const p of x.students) {
     const g = x.mentor(p)?.grant;
@@ -153,7 +155,7 @@ export function mentoring(x: Context) {
             t.v.topic,
             t.v.channel,
             stamp(t.at),
-            last("delivery", t.id)?.v.status ?? "Queued",
+            delivery(t).status,
           ],
         );
     const date = field("date", "Appointment in IST", "datetime-local");

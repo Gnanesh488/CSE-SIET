@@ -1,4 +1,6 @@
 "use client";
+import { OfflineNotes } from "./offline-notes";
+import { vault, onClear, type DiaryNote } from "../attendance/vault";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   Target, LibraryBig, BookUser, ListChecks, GraduationCap,ArrowLeft,
@@ -84,6 +86,16 @@ export default function Desk({
   const viewer = useRef<HTMLDialogElement>(null);
   const [secret, setSecret] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
+  const [note, setNote] = useState<DiaryNote>();
+  useEffect(() => onClear(() => {
+    dialog.current?.close();
+    deny(true);
+  }), []);
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => dialog.current?.close(), Math.max(0,note.expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [note]);
   const headers = { "x-csrf-token": csrf, "content-type": "application/json" };
   const url = (area: Area, date: string) =>
     api + "?" + new URLSearchParams({ area, date });
@@ -204,6 +216,7 @@ export default function Desk({
       .getAll("files")
       .filter((f): f is File => f instanceof File && !!f.name);
     void run(async () => {
+      if (note && note.expires <= Date.now()) throw Error("The local diary draft has expired.");
       if (attachments.length > 3) throw Error("Attach up to three files.");
       const files = await Promise.all(
         attachments.map(async (f) => ({
@@ -220,13 +233,19 @@ export default function Desk({
         values,
         files,
       });
-      set(await r.json());
+      const updated = await r.json();
+      let cleanupFailed = false;
+      if (note && chosen.id.startsWith("diary:") && values.slot === note.slot) {
+        try { await vault(csrf, 0).discardNote(note.id); }
+        catch { cleanupFailed = true; }
+      }
+      set(updated);
       dialog.current?.close();
       choose(undefined);
       say(
         chosen.id === "track"
           ? "Tracking result available below"
-          : chosen.title + " · Saved",
+          : chosen.title + " · Saved" + (cleanupFailed ? ". Discard the local draft before continuing." : ""),
       );
       setSecret("");
       search("");
@@ -312,6 +331,17 @@ export default function Desk({
             </div>
           </div>
           {v.metrics&&v.metrics.length>0&&<dl className="quality-stats">{v.metrics.map(m=><div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>}
+          {role === "faculty" && v.area === "diary" && (
+            <OfflineNotes csrf={csrf} forms={v.forms} review={(form, draft) => {
+              setNote(draft);
+              choose({ ...form, fields:form.fields.map(f => {
+                if (f.key === "slot") return { ...f, initial:draft.slot,
+                  options:f.options?.filter(([slot]) => slot === draft.slot) };
+                if (f.key === "notes" || f.key === "hours") return { ...f, initial:draft[f.key] };
+                return f;
+              }) });
+            }} />
+          )}
           {v.tips.map((t) => (
             <p className="camp-info" key={t}>
               {t}
@@ -482,6 +512,7 @@ export default function Desk({
         ref={dialog}
         onClose={() => {
           choose(undefined);
+          setNote(undefined);
           setSecret("");
         }}
         aria-labelledby="camp-title"
@@ -585,7 +616,7 @@ export default function Desk({
                       aria-label={f.label}
                       name={f.key}
                       required={!f.optional}
-                      defaultValue=""
+                      defaultValue={note && f.key === "slot" ? note.slot : ""}
                     >
                       <option value="">Choose…</option>
                       {f.options.map(([id, s]) => (
