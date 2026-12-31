@@ -1156,13 +1156,8 @@ describe("P2 marks integration", () => {
       run(examiner, "lock", { index });
       run(hod, "publish", { index });
     }
-    expect(() =>
-      write(lecturer, "learning", "grade:", {
-        student: "S1",
-        score: "44",
-        feedback: "Change",
-      }),
-    ).toThrow(/locked/);
+    expect(buildCampus(state, lecturer, now, "learning").screen.forms.some((form) =>
+      form.id.startsWith("grade:") || form.id.startsWith("batch:"))).toBe(false);
     const attempt = "Regular",
       reason = "Official test example";
     write(hod, "exams", "import:", { rows: "S1,10\nS2,45", attempt, reason });
@@ -1237,3 +1232,139 @@ crossPhase(actor, registerFixture, () => {
   }
   return state;
 }, periodTime);
+import { alerts as campusAlerts } from "@/server/campus/alerts";
+import { preview as reportPreview } from "@/server/reports/sources";
+import { blank as reportSpec } from "@/shared/reports";
+
+describe("Assignment register and IA corrections", () => {
+  const second = actor("student", "S2");
+  const task = {
+    lab: "*", title: "Queue lab", mode: "Individual", body: "Show your work",
+    rubric: "Correctness", max: "50", component: "0", due: "2026-10-02T11:00",
+  };
+  function prepare() {
+    const fixture = assessmentFixture();
+    const { state, components, run } = fixture;
+    components[0].kind = "Assignment";
+    run(hod, "configure", { components });
+    const view = (a: Actor, at = now) => buildCampus(state, a, at, "learning").screen;
+    function write(who: Actor, prefix: string, values: Record<string, string>, at = now, screen = view(who, at)) {
+      const command = screen.forms.find((f) => f.id.startsWith(prefix))?.id;
+      if (!command) throw Error("Unavailable action " + prefix);
+      const next = structuredClone(state);
+      updateCampus(next, who, at, {
+        area: "learning", command, key: crypto.randomUUID(), values,
+        date: screen.date, version: screen.version,
+      });
+      Object.assign(state, next);
+    }
+    const count = (who: Actor, label: string) => {
+      let value = 0;
+      campusAlerts(state, who, now, (name, n) => { if (label === name) value = n; });
+      return value;
+    };
+    const report = (who: Actor, name: string) =>
+      reportPreview(state, who, now, reportSpec("learning/" + name)).report.rows;
+    return { ...fixture, view, write, count, report };
+  }
+  function received() {
+    const f = prepare();
+    f.write(lecturer, "assignment:", task);
+    f.write(student, "submit:", { body: "Practice copy" });
+    f.write(second, "submit:", { body: "Second copy" });
+    return f;
+  }
+  const graded = () => {
+    const f = received();
+    f.write(lecturer, "batch:", { marks: "S1,40\nS2,36", feedback: "Initial feedback" });
+    return f;
+  };
+  it("updates the current score and mean after a published IA correction without rewriting the prior review", () => {
+    const { run, read, view, write, report, count } = graded();
+    run(examiner, "lock");
+    run(hod, "publish");
+    run(student, "request", { student: "S1", proposed: score("45") });
+    expect(count(lecturer, "Assignment IA and feedback reviews")).toBe(1);
+    run(hod, "approve", { request: read().components[0].requests[0].id });
+    expect(view(student).coursework?.[0]).toMatchObject({ mark: "45", status: "IA updated", stage: "Published" });
+    expect(report(hod, "Assignment performance")[0][4]).toBe("40.50");
+    expect(report(student, "Submission register")).toHaveLength(1);
+    expect(report(student, "Submission register")[0][3]).toBe("45");
+    expect(() => report(student, "Assignment performance")).toThrow(/unavailable/);
+    const snapshot = structuredClone(read().components);
+    write(lecturer, "confirmIA:", { student: "S1", feedback: "Rechecked steps", score: "2" });
+    expect(read().components).toEqual(snapshot);
+    expect(count(lecturer, "Assignment IA and feedback reviews")).toBe(0);
+    const reviews = view(student).tables.find((t) => t.title === "Marks and feedback")!.rows;
+    expect(reviews.map((r) => [r[2], r[5]])).toEqual([["40/50", "History"], ["45/50", "Current"]]);
+    expect(reviews[0][6]).toBe(reviews[1][6]);
+    expect(reviews[0][6]).not.toBe("—");
+    expect(JSON.stringify(view(second))).not.toContain("Rechecked steps");
+    expect(view(lecturer).forms.some((f) => /^(grade|confirmIA|batch):/.test(f.id))).toBe(false);
+  });
+  it("keeps drafts and pending disputes intact and rejects stale and mixed bulk reviews", () => {
+    const { run, read, write, view, state } = graded();
+    const prior = view(lecturer);
+    run(lecturer, "draft", { entries: { S1: score("49") } });
+    expect(view(student).coursework?.[0].mark).toBe("40");
+    expect(JSON.stringify(view(student).coursework)).not.toContain('"49"');
+    expect(() => write(lecturer, "grade:", { student: "S1", score: "42", feedback: "Test" }, now, prior)).toThrow(/page changed/);
+    const before = structuredClone(state);
+    expect(() => write(lecturer, "batch:", { marks: "S2,41\nS1,43", feedback: "Test" })).toThrow(/IA review/);
+    expect(state).toEqual(before);
+    run(lecturer, "discard", { student: "S1" });
+    run(student, "request", { student: "S1", proposed: score("41") });
+    expect(() => write(lecturer, "grade:", { student: "S1", score: "42", feedback: "Test" })).toThrow();
+    expect(read().components[0].requests[0].status).toBe("Pending");
+    expect(() => write(lecturer, "batch:", { marks: "S2,36.00", feedback: "Test" })).toThrow(/unchanged/);
+  });
+  it("removes superseded scores from the mean for non-numeric IA statuses", () => {
+    const { run, report, view } = graded();
+    run(lecturer, "submit", { entries: { S1: score("Absent") } });
+    expect(report(hod, "Assignment performance")[0][4]).toBe("36.00");
+    expect(view(student).coursework?.[0]).toMatchObject({ mark: "Absent", status: "IA review needed" });
+    expect(view(lecturer).forms.some((f) => f.id.startsWith("confirmIA:"))).toBe(false);
+  });
+  it("tracks each student's evaluation and shares deadlines with the assigned class", () => {
+    const { write, count, view } = prepare();
+    write(lecturer, "assignment:", { ...task, mode: "Group", teams: "S1,S2" });
+    expect(count(student, "Assignments due within 48 hours")).toBe(1);
+    write(student, "submit:", { body: "joint solution" });
+    expect(count(second, "Assignments due within 48 hours")).toBe(0);
+    expect(count(lecturer, "Assignment evaluations due")).toBe(2);
+    expect(count(labTeacher, "Assignment evaluations due")).toBe(0);
+    write(lecturer, "grade:", { student: "S1", score: "0", feedback: "Individual" });
+    expect(count(lecturer, "Assignment evaluations due")).toBe(1);
+    expect(view(second).coursework?.[0]).toMatchObject({ expected: 1, evaluated: 0, submitted: 1 });
+    expect(view(student).coursework?.[0].mark).toBe("0");
+  });
+  it("blocks late physical receipts while allowing delayed entry of an on-time receipt", () => {
+    const { write, view } = prepare();
+    expect(() => write(lecturer, "assignment:", { ...task, mode: "Lab record" })).toThrow(/IA type/);
+    write(lecturer, "assignment:", task);
+    const later = Date.parse("2026-10-02T12:00:00+05:30");
+    expect(() => write(lecturer, "physical:", { at: task.due, reason: "Received" }, later)).toThrow(/deadline/);
+    write(lecturer, "physical:", { at: "2026-10-02T10:59", reason: "Received" }, later);
+    expect(view(lecturer, later).coursework?.[0]).toMatchObject({ submitted: 1, waiting: 1, closed: true });
+    expect(view(second, later).coursework?.[0].status).toBe("Missing");
+  });
+  it("rounds the descriptive mean once and rejects a stale grading command after locking", () => {
+    const { run, report, write, view } = received();
+    write(lecturer, "batch:", { marks: "S1,1.01\nS2,1", feedback: "Decimals" });
+    expect(report(hod, "Assignment performance")[0][4]).toBe("1.01");
+    const prior = view(lecturer);
+    run(examiner, "lock");
+    const values = { student: "S1", score: "2", feedback: "Changed" };
+    expect(() => write(lecturer, "grade:", values, now, prior)).toThrow(/page changed/);
+    expect(report(student, "Submission register")[0][3]).toBe("1.01");
+  });
+  it("rejects a stale acknowledgement after an independent IA update", () => {
+    const { run, write, view } = received();
+    run(lecturer, "submit", { entries: { S1: score("30") } });
+    const prior = view(lecturer);
+    expect(prior.coursework?.[0].review).toBe(1);
+    run(lecturer, "submit", { entries: { S1: score("31") } });
+    expect(() => write(lecturer, "confirmIA:", { student: "S1", feedback: "Reviewed" }, now, prior)).toThrow(/page changed/);
+    expect(view(student).coursework?.[0].mark).toBe("31");
+  });
+});

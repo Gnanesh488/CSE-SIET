@@ -1,3 +1,4 @@
+import { assignmentTeams } from "./coursework";
 import {
   type Context,
   type Event,
@@ -514,11 +515,7 @@ export function calendarEntries(x: Context) {
     for (const e of x.all("assignment", k.o.id))
       if (
         (!e.v.release || time(e.v.release) <= x.now) &&
-        (!x.student ||
-          JSON.parse(e.v.teams).some((team: string[]) =>
-            team.includes(x.self),
-          )) &&
-        (!x.faculty || e.by === x.uid)
+        assignmentTeams(x, k, e).length
       )
         add(e.v.due, e.v.title + " · " + k.label, "Assignment");
   }

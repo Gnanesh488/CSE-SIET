@@ -71,6 +71,7 @@ export function build(
     x.screen,
     state.campus?.events.length,
     state.courses?.revision,
+    area === "learning" && x.faculty ? x.catalog.map((k) => k.c?.base) : undefined,
     x.today,
   ]);
   return x;

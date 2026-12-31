@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.22 — 2026-12-31
+
+- Added a mobile assignment overview, deadline filters, evaluation reminders and a role-scoped submission report.
+- Made linked coursework and its performance report follow current IA corrections. New evaluations retain the submission receipt and linked revision. Faculty can update feedback against the current score without writing a new mark.
+- Aligned team visibility across the calendar and reminders. Blocked grading over drafts and pending corrections and applied the submission cutoff to physical receipts.
+- Added seven assignment and IA integration tests. Extended the Chromium scenario from submission through corrected marks and feedback.
+
 ## 2.0.0-dev.21 — 2026-12-31
 
 - Added period selection for approved student leave and OD. Stored the original marks on new requests so later changes do not rewrite the comparison.

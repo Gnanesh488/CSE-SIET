@@ -1,4 +1,5 @@
 "use client";
+import { Coursework } from "./coursework";
 import { OfflineNotes } from "./offline-notes";
 import { vault, onClear, type DiaryNote } from "../attendance/vault";
 import { useState, useRef, useEffect, type FormEvent } from "react";
@@ -99,6 +100,7 @@ export default function Desk({
   const headers = { "x-csrf-token": csrf, "content-type": "application/json" };
   const url = (area: Area, date: string) =>
     api + "?" + new URLSearchParams({ area, date });
+  const moduleSearch = useRef<HTMLInputElement>(null);
   const lower = query.toLowerCase().trim();
   const match = (s: string) => s.toLowerCase().includes(lower);
   const groups = Map.groupBy(
@@ -347,6 +349,16 @@ export default function Desk({
               <a href="/app/attendance?tab=requests">Open pending attendance requests</a>
             </p>
           )}
+          {v.area === "learning" && !!v.coursework?.length && (
+            <Coursework items={v.coursework} student={role === "student"} forms={v.forms}
+              busy={busy} open={(form) => { choose(form); say(""); error(false); }}
+              find={(title) => {
+                search(title);
+                moduleSearch.current?.focus();
+                moduleSearch.current?.scrollIntoView({ block: "center" });
+              }}
+            />
+          )}
           {v.tips.map((t) => (
             <p className="camp-info" key={t}>
               {t}
@@ -356,11 +368,13 @@ export default function Desk({
             <Search size={18} />
             <input
               type="search"
+              ref={moduleSearch}
               aria-label="Search this module"
               placeholder="Search courses, people or actions"
               value={query}
               onChange={(e) => search(e.target.value)}
             />
+            {query && <button onClick={() => search("")}>Clear search</button>}
           </div>
           {!chosen && status}
           {groups.size > 0 && (

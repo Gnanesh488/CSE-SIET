@@ -344,3 +344,47 @@
 @media print{.quality-stats,.quality-stats dt{color:black;background:white}.quality-stats div{border-color:#bbb}}
 .camp .offline-diary { overflow-wrap:anywhere; }
 @media print { .camp .offline-diary { display:none } }
+
+.camp .coursework {
+  border: 1px solid var(--line);
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-top: 18px;
+}
+.coursework-title, .coursework-filters, .coursework-actions,
+.coursework h2, .coursework a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.coursework-title { justify-content: space-between }
+.coursework-title a, .coursework-status { color: #08675f; font-weight: 650 }
+.coursework-title a { text-decoration: underline; text-underline-offset: 3px }
+.coursework-filters { margin: 16px 0 8px }
+.camp .coursework-filters button[aria-pressed="true"] {
+  color: white;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.coursework-filters span { font-variant-numeric: tabular-nums }
+.coursework p { color: #435d70; font-size: 14px; line-height: 1.55 }
+.coursework ul { max-height: 26rem; overflow: auto; margin-top: 12px }
+.coursework li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .75fr);
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 16px 4px;
+  gap: 12px;
+}
+.coursework-actions { justify-content: flex-end }
+.camp .coursework-actions button:first-child:not(:only-child) { background: #08675f; color: white }
+.camp-search input { min-width: 0 }
+.camp-search button { white-space: nowrap }
+@media (max-width: 740px) {
+  .coursework li { grid-template-columns: minmax(0, 1fr) }
+  .coursework-actions { justify-content: flex-start }
+}
+@media print { .coursework { display: none } }

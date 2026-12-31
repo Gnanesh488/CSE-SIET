@@ -4,11 +4,17 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.21 · Leave, OD and attendance**
+**2.0.0-dev.22 · Coursework and IA corrections**
+
+[Coursework walkthrough](docs/implementation/p2-academic-services.md#coursework-and-resources) · [Integration tests](tests/unit/courses.test.ts)
+
+Open **Academic services → Coursework & resources** to find upcoming assignments, submitted work and evaluations. Linked tasks show the current internal assessment mark and retain earlier feedback. The submission register is available in Reports. The preview uses synthetic accounts only.
+
+### Leave, OD and attendance
 
 [Review and cancel period credits](docs/implementation/p2-academic-services.md#leave-and-od) · [Integration tests](tests/unit/cross-phase.ts)
 
-Teachers can select absent periods for credit after leave approval. The HOD reviews the proposed changes in Attendance. Approving a cancellation withdraws only the credits linked to that application. Original marks remain in the register. Credits created before this version require manual review.
+Teachers can select absent periods for credit after leave approval. The HOD reviews the proposed changes in Attendance. Approving a cancellation withdraws only the credits linked to that application. Original marks remain in the register. Credits created before dev.21 require manual review.
 
 ### Role assignments and session checks
 

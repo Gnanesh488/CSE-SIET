@@ -1,3 +1,5 @@
+import { ticks } from "@/shared/assessments";
+import { coursework } from "./coursework";
 import {
   type Context,
   type Course,
@@ -59,6 +61,7 @@ export function learning(x: Context) {
   const { catalog, faculty, screen, all, uid } = x;
   screen.tips.push(
     "Times use IST. Submit before the deadline. A new submission keeps the previous version. Text overlap is a review aid and never determines a mark.",
+    "For linked work, the current mark follows the IA register. Earlier feedback keeps the score at the time of review.",
   );
   for (const k of catalog) {
     const { o, c, label, s } = k;
@@ -172,7 +175,7 @@ export function learning(x: Context) {
           pick(
             "component",
             "Sync verified scores to IA",
-            components.map((t) => [String(t.index), t.name + " / " + t.max]),
+            components.map((t) => [String(t.index), t.name + " / " + t.max + " · " + t.kind]),
             true,
           ),
           field(
@@ -217,10 +220,11 @@ export function learning(x: Context) {
             const t = components.find((t) => String(t.index) === v.component);
             check(
               t &&
+                t.kind === (v.mode === "Lab record" ? "Lab record" : "Assignment") &&
                 +v.max === +t.max &&
                 roster.every((p) => Object.hasOwn(t.rows, p.id)) &&
                 v.due.slice(0, 10) <= t.due,
-              "IA maximum, roster and deadline must match the open component.",
+              "IA type, maximum, roster and deadline must match the open component.",
             );
             check(
               !all("assignment", o.id).some(
@@ -427,21 +431,12 @@ export function learning(x: Context) {
   }
 }
 function assignment(x: Context, k: Course, e: Event) {
-  const { row, form, add, all, student, faculty, self, name, now } = x,
+  const { row, form, add, student, faculty, name, now } = x,
     v = e.v,
     { o, label, c } = k;
-  const teams: string[][] = JSON.parse(v.teams),
-    open = !o.closed && time(v.due) > now,
-    group = label + " / " + v.title;
-  const subs = all("submission", e.id),
-    grades = all("evaluation", e.id);
-  const tasks = teams.filter((team) =>
-    student
-      ? team.includes(self)
-      : !faculty || team.every((id) => k.roster.some((p) => p.id === id)),
-  );
-  const audience = tasks.flat().filter((id) => !student || id === self);
-  if (!audience.length) return;
+  const { teams: tasks, rows, open, component, subs, grades } = coursework(x, k, e);
+  if (!rows.length) return;
+  const group = label + " / " + v.title;
   row(
     "Assignments",
     "Course|Title|Mode|Instructions|Rubric|Max|Deadline IST|Status",
@@ -463,13 +458,11 @@ function assignment(x: Context, k: Course, e: Event) {
     ],
     e,
   );
-  const pending: string[] = [];
-  let evaluated = 0,
-    total = 0;
   for (const team of tasks) {
     const history = subs.filter((s) => s.v.team === team[0]),
       last = history.at(-1);
-    if (student && open && !grades.some((g) => team.includes(g.v.student)))
+    if (student && open && !grades.some((g) => team.includes(g.v.student)) &&
+        (!last || !team.some((id) => v.component && x.state.assessments?.[o.id]?.components[+v.component]?.rows[id]?.history.length)))
       form(
         "submit:" + e.id,
         last ? "Resubmit work" : "Submit work",
@@ -487,14 +480,14 @@ function assignment(x: Context, k: Course, e: Event) {
         [field("at", "Received at IST", "datetime-local"), reason],
         (d) => {
           check(
-            time(d.at) <= now &&
-              time(d.at) >= (v.release ? time(v.release) : e.at - 60000),
-            "Check receipt time.",
+            time(d.at) <= now && time(d.at) < time(v.due) &&
+              time(d.at) >= Math.max(Math.floor(e.at / 60000) * 60000, v.release ? time(v.release) : 0),
+            "Record a receipt from publication up to, but before, the deadline.",
           );
           add("submission", e.id, {
             ...d,
             team: team[0],
-            mode: time(d.at) >= time(v.due) ? "Physical · late" : "Physical",
+            mode: "Physical",
             body: d.reason,
           });
         },
@@ -531,145 +524,113 @@ function assignment(x: Context, k: Course, e: Event) {
           [group, name(team[0]), name(matches[0].id), matches[0].score + "%"],
         );
     }
-    for (const id of team.filter((id) => audience.includes(id))) {
-      const scores = grades.filter((g) => g.v.student === id);
-      row("Submission register", "Assignment|Student|Submission|Evaluation", [
-        group,
-        name(id),
-        last?.v.mode ?? (open ? "Pending" : "Missing"),
-        scores.at(-1)?.v.score ?? "Pending",
-      ]);
-      for (const g of scores)
-        row(
-          "Marks and feedback",
-          "Assignment|Student|Score|Feedback|When",
-          [group, name(id), g.v.score + "/" + v.max, g.v.feedback, stamp(g.at)],
-          g,
-        );
-      if (scores.length) {
-        evaluated++;
-        total += +scores.at(-1)!.v.score;
-      }
-      if (last) pending.push(id);
-    }
+  }
+  const submitted = rows.filter((r) => r.receipt);
+  const evaluated = submitted.filter((r) => r.score !== undefined);
+  const waiting = submitted.filter((r) => r.status === "Awaiting evaluation");
+  const review = submitted.filter((r) =>
+    ["IA review needed", "Feedback due", "IA updated"].includes(r.status));
+  const missing = rows.length - submitted.length;
+  // Round the descriptive mean once, half up, from four-decimal marks.
+  const sum = evaluated.reduce((value, r) => value + ticks(r.score!), 0n);
+  const divisor = BigInt(evaluated.length) * 100n;
+  const cents = divisor ? (sum + divisor / 2n) / divisor : 0n;
+  const mean = divisor ? String(cents / 100n) + "." + String(cents % 100n).padStart(2, "0") : "—";
+  for (const r of rows) {
+    row("Submission register", "Assignment|Student|Submission|Current mark|Status|IA component|IA stage|Receipt", [
+      group, name(r.id), r.receipt?.v.mode ?? (open ? "Pending" : "Missing"),
+      r.current ?? "—", r.status, component?.name ?? (v.component ? "Restricted" : "—"),
+      component?.stage ?? "—", r.receipt?.id.slice(0, 10) ?? "—",
+    ]);
+    for (const g of grades.filter((g) => g.v.student === r.id))
+      row(
+        "Marks and feedback",
+        "Assignment|Student|Score at review|Feedback|When|Review|Receipt",
+        [group, name(r.id), g.v.score + "/" + v.max, g.v.feedback, stamp(g.at),
+          g === r.evaluation && r.status === "Evaluated" ? "Current" : "History",
+          g.v.receipt?.slice(0, 10) ?? "—"],
+        g,
+      );
   }
   if (!student)
-    row(
-      "Assignment performance",
-      "Assignment|Expected|Evaluated|Awaiting evaluation|Mean",
-      [
-        group,
-        audience.length,
-        evaluated,
-        pending.length - evaluated,
-        evaluated ? (total / evaluated).toFixed(2) : "—",
-      ],
+    row("Assignment performance",
+      "Assignment|Expected|Evaluated|Awaiting evaluation|Mean|Submitted|Not submitted|Missing|IA or feedback review",
+      [group, rows.length, evaluated.length, waiting.length, mean, submitted.length,
+        open ? missing : 0, open ? 0 : missing, review.length]);
+  const work = (x.screen.coursework ??= []);
+  work.push({
+    id: e.id, title: v.title, course: label, due: v.due, max: v.max,
+    status: !ready(e, now) ? "Scheduled" : student ? rows[0].status
+      : review.length ? "Review needed" : waiting.length ? "Awaiting evaluation"
+      : !missing ? "Evaluated" : open ? "Collecting" : "Missing",
+    submitted: submitted.length, expected: rows.length, evaluated: evaluated.length,
+    waiting: waiting.length, review: review.length, linked: !!v.component, closed: !open,
+    ...(student ? { mark: rows[0].current, stage: component?.stage } : {}),
+  });
+  if (!faculty || !submitted.length || !c || o.closed) return;
+  const feedback = field("feedback", "Feedback and review notes", "textarea");
+  const returned = { ...files, label: "Evaluated files" };
+  const confirm = rows.filter((r) => r.canReview);
+  if (confirm.length)
+    form(
+      "confirmIA:" + e.id,
+      "Review feedback against current IA mark",
+      [pick("student", "Student and current IA mark",
+        confirm.map((r) => [r.id, name(r.id) + " · " + r.score + " / " + v.max])),
+        feedback, returned],
+      (d, u) => {
+        const r = confirm.find((item) => item.id === d.student);
+        check(r?.score && r.receipt, "Refresh the IA register.");
+        // This action acknowledges an existing IA revision. It cannot write a mark.
+        add("evaluation", e.id, { student: r.id, feedback: d.feedback, score: r.score,
+          receipt: r.receipt.id, revision: r.revision, feedbackOnly: "yes" }, u);
+      },
+      group,
     );
-  if (!faculty || !pending.length || !c) return;
-  function mark(
-    id: string,
-    score: string,
-    feedback: string,
-    u: Event["files"],
-  ) {
-    amount(score, +v.max);
-    check(
-      grades.findLast((g) => g.v.student === id)?.v.score !== score,
-      "Mark is unchanged.",
-    );
-    if (v.component) {
-      const t = c!.components.find((t) => String(t.index) === v.component);
-      check(
-        t && t.rows[id]?.editable && !t.rows[id].draft,
-        "Linked IA is locked or has a draft. Resolve in the marks register.",
-      );
-      const old = t.rows[id].history.at(-1);
-      check(
-        !old ||
-          old.value === grades.findLast((g) => g.v.student === id)?.v.score,
-        "IA changed independently. Review the register.",
-      );
-      changeAssessment(
-        x.state,
-        x.a,
-        {
-          course: o.id,
-          action: "submit",
-          index: t.index,
-          base: c!.base,
-          verified: true,
-          entries: { [id]: { value: score, attempt: "Regular" } },
-          reason: "Assignment review " + e.id,
-        },
-        now,
-      );
-    }
-    add("evaluation", e.id, { student: id, score, feedback }, u);
+
+  const eligible = rows.filter((r) => r.canGrade);
+  if (!eligible.length) return;
+  function publish(values: [string, string][], notes: string, uploads: Event["files"]) {
+    check(values.length, "Provide at least one score.");
+    const entries: Record<string, { value: string; attempt: string }> = {};
+    const updates = values.map(([id, score]) => {
+      const r = eligible.find((item) => item.id === id);
+      check(r?.receipt && !Object.hasOwn(entries, id),
+        "Check for duplicate USNs, missing submissions or entries requiring IA review.");
+      amount(score, +v.max);
+      check(!r.evaluation || Number(r.evaluation.v.score) !== Number(score),
+        "Mark is unchanged. Include only changed scores.");
+      entries[id] = { value: score, attempt: "Regular" };
+      return { student: id, score, feedback: notes, receipt: r.receipt.id,
+        revision: component ? String(Number(r.revision) + 1) : "" };
+    });
+    if (component)
+      changeAssessment(x.state, x.a, {
+        course: o.id, action: "submit", index: component.index,
+        base: k.c!.base, verified: true, entries, reason: "Assignment review " + e.id,
+      }, now);
+    for (const data of updates) add("evaluation", e.id, data, uploads);
   }
   form(
     "grade:" + e.id,
     "Publish individual evaluation",
-    [
-      pick(
-        "student",
-        "Student",
-        pending.map((id) => [id, name(id)]),
-      ),
-      field("score", "Score", "number"),
-      field("feedback", "Feedback and review notes", "textarea"),
-      { ...files, label: "Evaluated files" },
-    ],
-    (d, u) => mark(d.student, d.score, d.feedback, u),
+    [pick("student", "Student", eligible.map((r) => [r.id, name(r.id)])),
+      field("score", "Score", "number"), feedback, returned],
+    (d, u) => publish([[d.student, d.score]], d.feedback, u),
     group,
   );
   form(
     "batch:" + e.id,
     "Publish marks in bulk",
-    [
-      field("marks", "USN,score on each line", "textarea"),
-      field("feedback", "Feedback", "textarea"),
-    ],
+    [field("marks", "USN,score on each line", "textarea"), field("feedback", "Feedback", "textarea")],
     (d) => {
-      const seen = new Set<string>(),
-        entries: Record<string, { value: string; attempt: string }> = {};
-      for (const line of lines(d.marks)) {
+      const values = lines(d.marks).map((line): [string, string] => {
         const [usn, score, ...rest] = line.split(",").map((y) => y.trim());
         const id = k.roster.find((p) => p.data.identifier === usn)?.id;
-        check(
-          id && pending.includes(id) && !rest.length && !seen.has(id) && score,
-          "Check for invalid, duplicate or missing submissions.",
-        );
-        seen.add(id);
-        amount(score, +v.max);
-        if (v.component) {
-          const t = c.components.find((t) => String(t.index) === v.component);
-          check(
-            t &&
-              t.rows[id]?.editable &&
-              !t.rows[id].draft &&
-              t.rows[id].history.at(-1)?.value ===
-                grades.findLast((g) => g.v.student === id)?.v.score,
-            "Review the linked IA first.",
-          );
-          entries[id] = { value: score, attempt: "Regular" };
-        }
-        add("evaluation", e.id, { student: id, score, feedback: d.feedback });
-      }
-      if (v.component)
-        changeAssessment(
-          x.state,
-          x.a,
-          {
-            course: o.id,
-            action: "submit",
-            index: +v.component,
-            base: c.base,
-            verified: true,
-            entries,
-            reason: "Assignment review " + e.id,
-          },
-          now,
-        );
+        check(id && score && !rest.length, "Enter one USN and score per line.");
+        return [id, score];
+      });
+      publish(values, d.feedback, []);
     },
     group,
   );

@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Coursework and IA · 2.0.0-dev.22
+
+[Coursework checks](../../tests/unit/courses.test.ts) cover corrections after publication, draft and dispute protection, independent feedback, missing work, team privacy, physical deadlines, summary rounding and stale submissions. Confirm local policy for recording physical receipts and reviewing historical feedback before institutional use.
+
 ## Leave and attendance · 2.0.0-dev.21
 
 The [period credit workflow](p2-academic-services.md#leave-and-od) links new requests to approved applications. The tests cover a stale cancellation review, a changed application, a pending request, an offline conflict and a mix of linked and independent credits. Older adjustments need manual reconciliation. Institutional policy confirmation remains open.

@@ -6,7 +6,7 @@ export async function GET() {
   if (remote && !store) return json({ status: "unavailable", database: "unavailable" }, 503);
   return json({
     status: "ok",
-    release: "2.0.0-dev.21",
+    release: "2.0.0-dev.22",
     authentication: store?.external
       ? "supabase-sandbox"
       : store

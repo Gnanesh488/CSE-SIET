@@ -110,7 +110,25 @@ export type Table = {
   rows: string[][];
   links: { id: string; name: string }[][];
 };
+export type CourseworkItem = {
+  id: string;
+  title: string;
+  course: string;
+  due: string;
+  max: string;
+  status: string;
+  submitted: number;
+  expected: number;
+  evaluated: number;
+  waiting: number;
+  review: number;
+  linked: boolean;
+  closed: boolean;
+  mark?: string;
+  stage?: string;
+};
 export type Screen = {
+  coursework?: CourseworkItem[];
   area: Area;
   date: string;
   version: string;

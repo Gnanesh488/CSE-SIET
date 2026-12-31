@@ -1,3 +1,4 @@
+import { coursework, assignmentTeams } from "./coursework";
 import { exclusionState, recordsFor } from "./transcript";
 import { deliveryIndex } from "./parents";
 import {
@@ -227,6 +228,19 @@ export function alerts(
       all("message").filter(e => delivery(e).status === "Retry scheduled").length);
   }
   if (faculty) {
+    let waiting = 0, reviews = 0;
+    for (const k of catalog) {
+      if (k.o.closed) continue;
+      for (const event of all("assignment", k.o.id)) {
+        if (event.v.release && time(event.v.release) > now) continue;
+        for (const row of coursework(ctx, k, event).rows) {
+          if (row.status === "Awaiting evaluation") waiting++;
+          else if (row.receipt && row.status !== "Evaluated") reviews++;
+        }
+      }
+    }
+    count("learning", "Assignment evaluations due", waiting);
+    count("learning", "Assignment IA and feedback reviews", reviews);
     count(
       "workload",
       "Cover invitations",
@@ -253,12 +267,12 @@ export function alerts(
     let soon = 0,
       materials = 0,
       exams = 0;
-    for (const { o } of catalog) {
+    for (const k of catalog) {
+      const { o } = k;
       const seat = o.seats.find((p) => p.student === self);
       if (!seat || o.closed) continue;
       for (const e of all("assignment", o.id)) {
-        const teams: string[][] = JSON.parse(e.v.teams);
-        const team = teams.find((ids) => ids.includes(self));
+        const team = assignmentTeams(ctx, k, e)[0];
         if (
           !team ||
           (e.v.release && time(e.v.release) > now) ||

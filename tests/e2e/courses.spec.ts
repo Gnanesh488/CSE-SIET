@@ -410,8 +410,31 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     403,
   );
   await hod.goto("/app/assessments");
+  await hod.locator(".ia-fields").first().getByLabel("Type").selectOption("Assignment");
   await click(hod, "Save assessment plan");
   await expect(hod.getByText("Assessment plan saved.")).toBeVisible();
+  await faculty.goto("/app/campus?area=learning");
+  await click(faculty, "Create assignment");
+  const work = faculty.getByRole("dialog");
+  await work.getByLabel("Audience").selectOption("*");
+  await work.getByLabel("Title", { exact: true }).fill("Queues exercise");
+  await work.getByLabel("Submission", { exact: true }).selectOption("Individual");
+  await work.getByLabel(/Instructions · optional/).fill("Describe a queue");
+  await work.getByLabel("Evaluation rubric").fill("Accuracy");
+  await work.getByLabel("Maximum marks").fill("50");
+  await work.getByLabel("Sync verified scores to IA").selectOption("0");
+  await work.getByLabel("Deadline in IST").fill(day(2) + "T17:00");
+  await click(faculty, "Confirm and save");
+  const panel = (p: Page) => p.getByRole("region", { name: "Assignment overview" });
+  await expect(panel(faculty)).toContainText("Queues exercise");
+  await student.goto("/app/campus?area=learning");
+  await click(student, /To submit 1/);
+  await click(student, "Start submission");
+  await student.getByRole("dialog").getByLabel("Your submission").fill("First in, first out");
+  await click(student, "Confirm and save");
+  await expect(panel(student)).toContainText("No assignments match");
+  await click(student, /Submitted 1/);
+  await expect(panel(student)).toContainText("Awaiting evaluation");
   await faculty.goto("/app");
   await faculty.getByRole("link", { name: "Internal assessments" }).click();
   const mark = faculty.getByPlaceholder("Unmarked");
@@ -478,6 +501,11 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   );
   // P2 reuses the same course, active duty and mobile student.
   await faculty.goto("/app/campus?area=learning");
+  await click(faculty, "Review IA feedback");
+  await work.getByLabel("Student and current IA mark").selectOption({ index: 1 });
+  await work.getByLabel("Feedback and review notes").fill("Checked the revised queue example");
+  await click(faculty, "Confirm and save");
+  await expect(panel(faculty)).toContainText("Evaluated");
   await faculty.getByRole("button", { name: "Publish material" }).click();
   const modal = faculty.getByRole("dialog");
   await modal.getByLabel("Audience").selectOption({ index: 1 });
@@ -500,6 +528,10 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     faculty.getByText("Stacks workbook", { exact: true }),
   ).toBeVisible();
   await student.goto("/app/campus?area=learning");
+  await expect(panel(student)).toContainText("45 / 50 · Published");
+  await click(student, "Show records");
+  await expect(student.getByText("Checked the revised queue example", { exact: true })).toBeVisible();
+  await click(student, "Clear search");
   await expect(
     student.getByText("Stacks workbook", { exact: true }),
   ).toBeVisible();
