@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.28 — 2027-01-01
+
+- Linked dashboard counts to the report approval queue, schedule errors and scheduled results received today in IST.
+- Reused the active role summary within a report request and skipped the redundant preview request after page load.
+- Removed repeat previews during generation and full dashboard reconstruction for each bulk export. Added role, version, review and midnight checks.
+
 ## 2.0.0-dev.27 — 2026-12-31
 
 - Render the dashboard and timetable notices on the server. Skip overlapping refreshes and protect pending actions.

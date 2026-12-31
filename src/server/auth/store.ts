@@ -1,6 +1,6 @@
 import { validResponsibility } from "@/shared/responsibilities";
 import { dates as reportCalendar } from "../reports/sources";
-import { change as reportingChange, due, tick, workspace } from "../reports/service";
+import { change as reportingChange, due, tick, workspace, generateBatch, reportTasks } from "../reports/service";
 import { track } from "../campus/grievances";
 import { build, update } from "../campus/service";
 import { allowed, type Area, type Upload } from "@/shared/campus";
@@ -433,24 +433,14 @@ export class SyntheticStore {
     const a = this.find(token);
     requireThat(!this.provider && a && a.session.csrf === csrf);
     this.runDueReports();
-    return workspace(this.state, a, this.clock(), spec);
+    return workspace(this.state, a, this.clock(), spec, this.dashboard);
   }
   reportBatch(token: string | undefined, csrf: string, body: Record<string, unknown>) {
     const a = this.find(token);
     requireThat(!this.provider && a && a.session.csrf === csrf);
     const next = structuredClone(this.state);
     const n = this.clock();
-    const page = workspace(next,a,n);
-    const ids = body.ids;
-    requireThat(Array.isArray(ids) && ids.length >= 1 && ids.length <= 10 && new Set(ids).size === ids.length);
-    const reports = ids.map(id => {
-      const template = page.home.templates.find(t => t.id === id);
-      requireThat(template);
-      const view = workspace(next,a,n,template.spec).preview;
-      const r = reportingChange(next,a,n,{action:"generate",format:body.format,spec:view.spec,reference:view.report.reference});
-      requireThat(r);
-      return r;
-    });
+    const reports = generateBatch(next, a, n, body);
     requireThat(Buffer.byteLength(JSON.stringify(next)) < 200 * 1024 * 1024, "Storage limit reached.");
     this.commit(next);
     return reports;
@@ -468,8 +458,12 @@ export class SyntheticStore {
   overview(token: string | undefined, csrf: string) {
     const actor = this.find(token);
     if (!actor || (this.provider && !this.linkedOverview) || actor.session.csrf !== csrf) return null;
-    const result = this.dashboard(this.state, actor, this.clock());
-    if (!this.provider) return result;
+    const now = this.clock();
+    const result = this.dashboard(this.state, actor, now);
+    if (!this.provider) {
+      result.tasks.push(...reportTasks(this.state, actor, now));
+      return result;
+    }
     // A linked identity is for read-only dashboard verification. Directory
     // rows, mentor lists, account provisioning, and module links stay local.
     return {...result, students:[], mentors:[], unlinked:[], mentees:[], tasks:[],

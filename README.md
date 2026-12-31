@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Dashboard and report integration · 2.0.0-dev.28
+
+The workspace links reviewers to pending approvals, schedule owners to errors and recipients to reports received today. See [verification and benchmark instructions](docs/implementation/report-dashboard.md). The release remains restricted to synthetic workspaces.
+
 ## Dashboard performance and identity integration · 2.0.0-dev.27
 
 The workspace now returns the authorized dashboard and timetable updates on the first page load. See [performance measurements and sandbox identity setup](docs/implementation/dashboard-integration.md) to reproduce the checks and configure the optional read-only linked dashboard. The three-second target remains under review.

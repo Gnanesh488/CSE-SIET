@@ -69,14 +69,14 @@ export const letterhead = (s: State) => s.campus?.events.findLast(t => t.kind ==
 export function summaryMetrics(v: ReturnType<typeof overview>) {
   return [...v.metrics, { label: "Action categories", value: v.tasks.length }];
 }
-function data(s: State, a: Actor, n: number, id: string): Sheet {
+function data(s: State, a: Actor, n: number, id: string, view?: ReturnType<typeof overview>): Sheet {
   const simple = (labels: string, rows: (string | number)[][]) => ({
     columns: labels.split("|"),
     rows: rows.map(r => r.map(String))
   });
   if (id === "dates") return simple("Date|Time IST|Category|Title", dates(s, a, n).map(t => [t.when.slice(0, 10), t.when.slice(11), t.kind, t.title]));
   if (["overview", "tasks", "progress"].includes(id)) {
-    const v = overview(s, a, n);
+    const v = view ?? overview(s, a, n);
     if (id === "tasks") return simple("Action|Count|Module", v.tasks.map(t => [t.label, t.count, t.path]));
     if (id === "progress") return simple("Student|Subject|Attendance|Internal marks|Alert", v.progress.map(t => [t.student || a.account.name, t.subject, t.attendance, t.marks, t.alert]));
     return simple("Department|Role|Measure|Value", summaryMetrics(v).map(t => [a.active.department?.code ?? "Institution", a.active.role, t.label, t.value]));
@@ -166,13 +166,25 @@ function normalize(v: unknown, fields: string[], dateField: string): Spec {
   };
 }
 export function preview(s: State, a: Actor, n: number, value: unknown): Preview {
+  return buildPreview(s, a, n, value);
+}
+
+// The view stays inside the authenticated request. Callers cannot supply a
+// previously computed view from a different account or grant.
+export function workspacePreview(s: State, a: Actor, n: number, value: unknown, read = overview) {
+  authorize(a, n);
+  const view = read(s, a, n);
+  return { view, preview: buildPreview(s, a, n, value, view) };
+}
+
+function buildPreview(s: State, a: Actor, n: number, value: unknown, view?: ReturnType<typeof overview>): Preview {
   authorize(a, n);
   const src = sources(a).find(t => t.id === (value as Spec)?.source);
   check(src, "Report unavailable for the active role.");
   const {
     columns: fields,
     rows
-  } = data(s, a, n, src.id);
+  } = data(s, a, n, src.id, view);
   const dateField = fields.find(k => /^(Date|Due|Date IST|Start IST|Deadline|Start|When|Due IST)$/i.test(k)) ?? "";
   const spec = normalize(value, fields, dateField);
   const h = a.active.department?.id === CSE.id ? letterhead(s) : undefined;

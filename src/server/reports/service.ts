@@ -6,7 +6,7 @@ import { overview } from "../integration/overview";
 import { hash } from "../campus/core";
 import { stamp } from "@/shared/campus";
 import { blank, cadences, formats, validDay, type Format, type Home, type JobView, type Run, type Snapshot, type Version, type Spec } from "@/shared/reports";
-import { authorize, dates, letterhead, preview, sources, summaryMetrics } from "./sources";
+import { authorize, dates, letterhead, preview, sources, summaryMetrics, workspacePreview } from "./sources";
 type Plan = Version & {
   owner: string;
 };
@@ -74,15 +74,44 @@ const stampRun = (r: Saved): Run => ({
   version: r.version,
   warnings: r.warnings
 });
+function scheduleTasks(reviews: number, errors: number) {
+  const tasks = [];
+  if (reviews) tasks.push({ label: "Report approvals", path: "#schedules", count: reviews });
+  if (errors) tasks.push({ label: "Scheduled reports need attention", path: "#schedules", count: errors });
+  return tasks;
+}
+
+// Only counts leave the report service. Never open a snapshot, run a job
+// or construct the recipient directory on a dashboard read.
+export function reportTasks(s: State, a: Actor, n: number) {
+  const db = s.reporting;
+  if (!db || !db.jobs.length && !db.runs.length) return [];
+  authorize(a, n);
+  const key = identity(a), today = localDay(n);
+  let reviews = 0, errors = 0, delivered = 0;
+  for (const job of db.jobs) {
+    if (canReview(a, job)) reviews++;
+    if (job.owner === key && job.error) errors++;
+  }
+  for (const run of db.runs) {
+    if (run.owner === key && run.at.slice(0, 10) === today && run.origin.startsWith("Schedule ")) delivered++;
+  }
+  const tasks = scheduleTasks(reviews, errors).map(t => ({ ...t, path: "/app/reports?tab=schedules" }));
+  if (delivered) tasks.push({ label: "Scheduled reports received today", path: "/app/reports?tab=history", count: delivered });
+  return tasks;
+}
+
 export function home(s: State, a: Actor, n: number): Home {
+  authorize(a, n);
+  return buildHome(s, a, n, overview(s, a, n));
+}
+function buildHome(s: State, a: Actor, n: number, v: ReturnType<typeof overview>): Home {
   authorize(a, n);
   const key = identity(a),
     db = s.reporting ?? empty(),
-    v = overview(s, a, n),
     list = sources(a);
   const eligible = hod(a) || chair(a);
   const jobs = db.jobs.filter(j => j.owner === key);
-  const tasks = [...v.tasks];
   const reviews = db.jobs.filter(j => canReview(a, j)).map(j => ({
     id: j.id,
     title: j.title,
@@ -93,16 +122,7 @@ export function home(s: State, a: Actor, n: number): Home {
     source: db.plans.find(t => t.id === j.template)!.spec.source
   }));
   const errors = jobs.filter(j => j.error);
-  if (errors.length) tasks.unshift({
-    label: "Scheduled reports need attention",
-    path: "#schedules",
-    count: errors.length
-  });
-  if (reviews.length) tasks.unshift({
-    label: "Report approvals",
-    path: "#schedules",
-    count: reviews.length
-  });
+  const tasks = [...scheduleTasks(reviews.length, errors.length), ...v.tasks];
   return {
     sources: list,
     today: v.today,
@@ -160,11 +180,8 @@ export function home(s: State, a: Actor, n: number): Home {
     })).reverse()
   };
 }
-function record(s: State, a: Actor, n: number, spec: Spec, format: Format, origin: string, version: string, expected?: unknown) {
+function record(s: State, a: Actor, n: number, { spec, report }: ReturnType<typeof preview>, format: Format, origin: string, version: string, expected?: unknown) {
   const db = s.reporting ??= empty();
-  const {
-    report
-  } = preview(s, a, n, spec);
   if (expected !== undefined) check(report.reference === expected, "Data changed. Preview the report again.");
   check(report.rows.length > 0, "No report rows are available.");
   check(report.rows.length <= 10000 && Buffer.byteLength(JSON.stringify(report)) <= 3000000, "Narrow the report to at most 10,000 rows and 3 MB.");
@@ -229,7 +246,7 @@ export function change(s: State, a: Actor, n: number, b: Record<string, unknown>
       const p = preview(s, a, n, b.spec);
       check(typeof b.reference === "string");
       const version = owned.findLast(t => hash(t.spec) === hash(p.spec));
-      return record(s, a, n, p.spec, format, "On demand", version ? "v" + version.version : "Custom", b.reference);
+      return record(s, a, n, p, format, "On demand", version ? "v" + version.version : "Custom", b.reference);
     }
     const r = saved(s, a, n, b.id);
     audit(s, a, n, "regenerated", r.id, format);
@@ -368,7 +385,7 @@ export function tick(s: State, n: number) {
     try {
       const next = j.cadence === "Once" ? "" : nextDay(j, localDay(n));
       // Each recipient gets a newly scoped result. Never forward the author's rows.
-      record(s, recipient, n, t.spec, j.format, "Schedule " + j.id.slice(0, 8), "v" + t.version);
+      record(s, recipient, n, preview(s, recipient, n, t.spec), j.format, "Schedule " + j.id.slice(0, 8), "v" + t.version);
       j.next = next;
       j.status = next ? "Active" : "Completed";
       j.error = "";
@@ -383,9 +400,20 @@ export function tick(s: State, n: number) {
     }
   }
 }
-export function workspace(s: State, a: Actor, n: number, spec: unknown = blank()) {
-  return {
-    home: home(s, a, n),
-    preview: preview(s, a, n, spec)
-  };
+export function workspace(s: State, a: Actor, n: number, spec: unknown = blank(), read = overview) {
+  const result = workspacePreview(s, a, n, spec, read);
+  return { home: buildHome(s, a, n, result.view), preview: result.preview };
+}
+
+// The store commits this draft only after every selected report succeeds.
+export function generateBatch(s: State, a: Actor, n: number, body: Record<string, unknown>) {
+  authorize(a, n);
+  const ids = body.ids, key = identity(a), format = parseFormat(body.format);
+  check(Array.isArray(ids) && ids.length >= 1 && ids.length <= 10 && new Set(ids).size === ids.length);
+  const templates = ids.map(id => {
+    const t = s.reporting?.plans.find(p => p.id === id && p.owner === key);
+    check(t, "Template unavailable for the active role.");
+    return t;
+  });
+  return templates.map(t => record(s, a, n, preview(s, a, n, t.spec), format, "On demand", "v" + t.version));
 }

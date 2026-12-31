@@ -57,18 +57,20 @@ function Preview({
 }
 export default function Centre({
   initial,
+  initialTab,
   csrf,
   name,
   role
 }: {
   initial: Workspace;
+  initialTab: Tab;
   csrf: string;
   name: string;
   role: string;
 }) {
   const [data, show] = useState(initial),
     [spec, setSpec] = useState(initial.preview.spec),
-    [tab, go] = useState<Tab>("Dashboard");
+    [tab, go] = useState<Tab>(initialTab);
   const [busy, setBusy] = useState(false),
     [pending, wait] = useState(false),
     [notice, say] = useState(""),
@@ -85,7 +87,7 @@ export default function Centre({
     } = data,
     r = p.report,
     prefs = h.preferences;
-  const last = useRef(""),
+  const last = useRef(JSON.stringify([initial.home.tasks, initial.home.schedule, initial.home.runs[0]?.id])),
     seq = useRef(0);
   const send = useCallback(async (body: Body, signal?: AbortSignal) => {
     const res = await fetch("/api/v1/reports", {
@@ -104,16 +106,21 @@ export default function Centre({
   }, [csrf]);
   useEffect(() => {
     const reload = () => {
-      if (!document.hidden) bump(t => t + 1);
+      if (!document.hidden && navigator.onLine) bump(t => t + 1);
     };
     const clock = setInterval(reload, 30000);
     window.addEventListener("focus", reload);
+    window.addEventListener("online", reload);
     return () => {
       clearInterval(clock);
       window.removeEventListener("focus", reload);
+      window.removeEventListener("online", reload);
     };
   }, []);
   useEffect(() => {
+    // The server supplied this exact preview. An edit creates a new spec,
+    // and refreshes or mutations increment tick, including under Strict Mode.
+    if (!tick && spec === initial.preview.spec) return;
     const stop = new AbortController(),
       id = ++seq.current;
     const timer = setTimeout(async () => {
@@ -145,7 +152,7 @@ export default function Centre({
       clearTimeout(timer);
       stop.abort();
     };
-  }, [spec, send, tick]);
+  }, [spec, send, tick, initial.preview.spec]);
   function change(next: Spec) {
     setSpec({
       ...next

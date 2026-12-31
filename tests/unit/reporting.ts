@@ -5,7 +5,8 @@ import ExcelJS from "exceljs";
 import type { Actor } from "@/server/records/register";
 import type { Role } from "@/server/auth/domain";
 import type { State } from "@/server/auth/policy";
-import { home, change, tick, nextDay } from "@/server/reports/service";
+import { home, change, tick, nextDay, workspace, generateBatch, reportTasks } from "@/server/reports/service";
+import { dashboardReader } from "@/server/integration/overview";
 import { render, calendarFile } from "@/server/reports/files";
 import { preview, sources } from "@/server/reports/sources";
 import { blank, type Spec } from "@/shared/reports";
@@ -49,6 +50,52 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
     };
   }
   describe("P6 reports and automation", () => {
+    it("builds a single role summary and preserves preview and home output across roles", () => {
+      const {state} = setup();
+      const read = dashboardReader();
+      let reads = 0;
+      for (const who of [h, s, admin, reviewer, faculty]) {
+        for (const source of ["overview", "tasks"]) {
+          const input = blank(source);
+          const result = workspace(state, who, n, input, (db, user, now) => {
+            reads++;
+            return read(db, user, now);
+          });
+          expect(result.home).toEqual(home(state, who, n));
+          expect(result.preview).toEqual(preview(state, who, n, input));
+        }
+      }
+      expect(reads).toBe(10);
+    });
+    it("checks every selected template owner and grant before bulk generation", () => {
+      const {state, save} = setup();
+      const one = save(), two = save(h, {...spec, title: "Second report"}), other = save(s);
+      for (const ids of [[one.id, other.id], [one.id, one.id], [], [one.id, "missing"]]) {
+        expect(() => generateBatch(state, h, n, {ids, format:"pdf"})).toThrow();
+      }
+      expect(state.reporting!.runs).toHaveLength(0);
+      const batch = generateBatch(state, h, n, {ids:[two.id, one.id], format:"pdf"});
+      expect(batch.map(r => r.title)).toEqual(["Second report", spec.title]);
+      expect(batch[1].report).toEqual(preview(state, h, n, one.spec).report);
+      expect(reportTasks(state, h, n)).toEqual([]);
+    });
+    it("scopes schedule counts to the exact grant and IST day without job details", () => {
+      const {state, save, schedule} = setup();
+      change(state, h, n, schedule(save().id));
+      const expected = [{label:"Scheduled reports received today", path:"/app/reports?tab=history", count:1}];
+      expect(reportTasks(state, h, n)).toEqual(expected);
+      const midnight = Date.parse(day + "T00:00:00+05:30") + 86400000;
+      expect(reportTasks(state, h, midnight - 1)).toEqual(expected);
+      expect(reportTasks(state, h, midnight)).toEqual([]);
+      const other = actor("hod", "OTHER");
+      other.account.id = h.account.id;
+      expect(reportTasks(state, other, n)).toEqual([]);
+      expect(reportTasks(state, admin, n)).toEqual([]);
+      const expired = structuredClone(h);
+      expired.active.expires = n;
+      expect(() => reportTasks(state, expired, n)).toThrow();
+      expect(state.reporting!.runs).toHaveLength(1);
+    });
     it("uses the active grant and refuses unknown sources and sensitive columns", () => {
       const {
         state
@@ -190,6 +237,10 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       });
       const job = schedule(save().id, s, "Once");
       change(state, h, n, job);
+      expect(reportTasks(state, reviewer, n)).toEqual([
+        {label:"Report approvals", path:"/app/reports?tab=schedules", count:1}
+      ]);
+      expect(reportTasks(state, h, n)).toEqual([]);
       const review = home(state, reviewer, n).reviews[0];
       expect(home(state, s, n).runs).toHaveLength(0);
       const body = {
@@ -200,6 +251,9 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       };
       expect(() => change(state, h, n, body)).toThrow();
       change(state, reviewer, n, body);
+      expect(reportTasks(state, reviewer, n)).toEqual([]);
+      expect(reportTasks(state, h, n)).toEqual([]);
+      expect(reportTasks(state, s, n)[0].count).toBe(1);
       expect(home(state, h, n).runs).toHaveLength(0);
       expect(home(state, s, n).runs).toHaveLength(1);
       expect(state.reporting!.runs[0].report.scope).toBe("CSE / student");
@@ -220,6 +274,10 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       tick(state, n + 180000);
       const h1 = home(state, h, n);
       expect(h1.jobs[0].status).toBe("Failed");
+      expect(reportTasks(state, h, n)).toEqual([
+        {label:"Scheduled reports need attention", path:"/app/reports?tab=schedules", count:1}
+      ]);
+      expect(reportTasks(state, s, n)).toEqual([]);
       expect(h1.tasks.some(t => t.path === "#schedules")).toBe(true);
       change(state, h, n, {
         action: "stop",
@@ -227,6 +285,7 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       });
       tick(state, tomorrow);
       expect(home(state, h, tomorrow).jobs[0].status).toBe("Stopped");
+      expect(reportTasks(state, h, tomorrow)).toEqual([]);
     });
     it("preserves end-of-month timing and coalesces missed dates", () => {
       const t = {

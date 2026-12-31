@@ -761,7 +761,10 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await hod.getByRole("button", {name: "Schedules", exact: true}).click();
   await hod.getByRole("button", {name: "Create schedule"}).click();
   await expect(hod.getByText("Completed", {exact:true})).toBeVisible();
-  await hod.getByRole("button", {name: "History", exact:true}).click();
+  await hod.goto("/app");
+  await hod.getByRole("link", {name: /Scheduled reports received today/}).click();
+  await expect(hod.getByRole("heading", {name: "Generation history"})).toBeVisible();
+  await expect(hod.getByRole("button", {name: "History", exact:true})).toHaveAttribute("aria-current", "page");
   await hod.getByLabel("File format").selectOption("docx");
   const [word] = await Promise.all([
     hod.waitForEvent("download"),
