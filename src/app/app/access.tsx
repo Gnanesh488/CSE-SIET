@@ -183,7 +183,7 @@ export function Access({ csrf }: { csrf: string }) {
                   <>
                     <label>
                       Role
-                      <select name="role" value={role} onChange={e => setRole(e.target.value as Role)}>
+                      <select aria-label="Role" name="role" value={role} onChange={e => setRole(e.target.value as Role)}>
                         {target.options.map((role) => (
                           <option key={role} value={role}>
                             {ROLE_LABELS[role]}
@@ -194,7 +194,7 @@ export function Access({ csrf }: { csrf: string }) {
                     <label key={role}>
                       {options.length ? "Responsibility" : "Appointment label"}
                       {options.length ? (
-                        <select name="scope" required defaultValue="">
+                        <select aria-label="Responsibility" name="scope" required defaultValue="">
                           <option value="">Choose a responsibility</option>
                           {options.map(([code, description]) =>
                             <option key={code} value={code}>{description}</option>)}

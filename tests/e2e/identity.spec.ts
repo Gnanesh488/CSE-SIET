@@ -39,11 +39,11 @@ test("administrator onboarding, forced password change and recovery", async ({
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(/Change recorded/)).toBeVisible();
   await page.getByLabel("Account", {exact:true}).selectOption("DEMO-FACULTY");
-  await page.getByLabel("Role", {exact:true}).selectOption("coordinator");
-  const responsibility = page.getByLabel("Responsibility",{exact:true});
+  await page.getByRole("combobox",{name:"Role",exact:true}).selectOption("coordinator");
+  const responsibility = page.getByRole("combobox",{name:"Responsibility",exact:true});
   await expect(responsibility.locator('option[value="exams:manage"]')).toHaveCount(1);
   await expect(responsibility.locator('option[value="budget:manage"]')).toHaveCount(0);
-  await page.getByLabel("Role", {exact:true}).selectOption("office");
+  await page.getByRole("combobox",{name:"Role",exact:true}).selectOption("office");
   await expect(responsibility.locator('option[value="budget:manage"]')).toHaveCount(1);
   await expect(responsibility.locator('option[value="exams:manage"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Sign out" }).click();
