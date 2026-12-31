@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { ROLE_LABELS } from "@/server/auth/domain";
+import { availableResponsibilities, expiryIST, responsibilityLabel } from "@/shared/responsibilities";
+import { ROLE_LABELS, type Role } from "@/server/auth/domain";
 import type { Directory } from "@/server/auth/policy";
 
 export function Access({ csrf }: { csrf: string }) {
@@ -11,6 +12,21 @@ export function Access({ csrf }: { csrf: string }) {
   const [selected, setSelected] = useState("");
   const [action, setAction] = useState("grant");
   const target = data?.accounts.find((a) => a.identifier === selected);
+  const [selectedRole, setRole] = useState<Role>();
+  const role = selectedRole && target?.options.includes(selectedRole) ? selectedRole : target?.options[0];
+  const options = role && target ? availableResponsibilities(role, target.roles) : [];
+  const until = (n: number) => new Date(n).toLocaleString("en-IN", {timeZone:"Asia/Kolkata"}) + " IST";
+  const expiring = data?.accounts.flatMap(person => person.roles.flatMap(g =>
+    g.expires !== undefined && g.expires <= data.asOf + 7 * 86400000
+      ? [{person,grant:g,expires:g.expires}] : []
+  )).sort((a,b) => a.expires - b.expires) ?? [];
+  function selectAccount(identifier:string) {
+    setSelected(identifier);
+    setRole(undefined);
+    setAction("grant");
+    setNotice("");
+    setError("");
+  }
   const removable =
     target?.roles.filter((g) => g.role !== "student" && g.role !== "faculty") ??
     [];
@@ -23,7 +39,7 @@ export function Access({ csrf }: { csrf: string }) {
       action: target ? action : "provision",
       revision: target?.revision,
       identifier: target?.identifier ?? input.identifier,
-      expires: input.expires ? Date.parse(String(input.expires)) : undefined,
+      expires: input.expires ? expiryIST(String(input.expires)) : undefined,
     };
     setBusy(true);
     setError("");
@@ -83,16 +99,22 @@ export function Access({ csrf }: { csrf: string }) {
             Privileged changes require an administrator sign-in within the last
             five minutes.
           </p>
+          {expiring.length > 0 && <details>
+            <summary>Assignments ending within 7 days ({expiring.length})</summary>
+            <ul>
+              {expiring.map(({person,grant,expires}) => <li key={grant.id}>
+                <button type="button" className="secondary" disabled={busy}
+                  onClick={() => selectAccount(person.identifier)}>{person.identifier}</button>{" "}
+                {ROLE_LABELS[grant.role]} · {grant.scope && responsibilityLabel(grant.role,grant.scope)} · {until(expires)}
+              </li>)}
+            </ul>
+          </details>}
           <label htmlFor="person">Account</label>
           <select
             id="person"
             value={selected}
-            onChange={(e) => {
-              setSelected(e.target.value);
-              setAction("grant");
-              setNotice("");
-              setError("");
-            }}
+            disabled={busy}
+            onChange={e => selectAccount(e.target.value)}
           >
             <option value="">Create a synthetic account</option>
             {data.accounts.map((a) => (
@@ -107,9 +129,9 @@ export function Access({ csrf }: { csrf: string }) {
               {target.roles.map((g) => (
                 <li key={g.id}>
                   {ROLE_LABELS[g.role]} · {g.department?.code ?? "Institution"}{" "}
-                  {g.scope && " · " + g.scope}{" "}
+                  {g.scope && " · " + responsibilityLabel(g.role,g.scope)}{" "}
                   {g.expires &&
-                    " · Until " + new Date(g.expires).toLocaleString()}
+                    " · Until " + until(g.expires)}
                 </li>
               ))}
             </ul>
@@ -161,7 +183,7 @@ export function Access({ csrf }: { csrf: string }) {
                   <>
                     <label>
                       Role
-                      <select name="role">
+                      <select name="role" value={role} onChange={e => setRole(e.target.value as Role)}>
                         {target.options.map((role) => (
                           <option key={role} value={role}>
                             {ROLE_LABELS[role]}
@@ -169,38 +191,20 @@ export function Access({ csrf }: { csrf: string }) {
                         ))}
                       </select>
                     </label>
-                    <label>
-                      Responsibility or activity
-                      <input
-                        name="scope"
-                        list="grant-scopes"
-                        required
-                        maxLength={100}
-                      />
-                      <datalist id="grant-scopes">
-                        {[
-                          "reports:review", "obe:manage","audit:manage","nba:coordinate","naac:coordinate","budget:manage",
-                          "inventory:manage",
-                          "documents:manage",
-                          "meetings:manage",
-                          "notices:publish",
-                          "calendar:manage",
-                          "records:prepare",
-                          "timetable:prepare",
-                          "courses:prepare",
-                          "academics:prepare",
-                          "projects:manage",
-                          "placements:manage",
-                          "activities:manage",
-                          "exams:manage",
-                          "parents:verify",
-                        ].map((s) => (
-                          <option value={s} key={s} />
-                        ))}
-                      </datalist>
+                    <label key={role}>
+                      {options.length ? "Responsibility" : "Appointment label"}
+                      {options.length ? (
+                        <select name="scope" required defaultValue="">
+                          <option value="">Choose a responsibility</option>
+                          {options.map(([code, description]) =>
+                            <option key={code} value={code}>{description}</option>)}
+                        </select>
+                      ) : <input name="scope" required maxLength={100} />}
                     </label>
+                    {role === "mentor" && <p>Assign students separately in the workspace.</p>}
+                    {role === "lab" && <p>Access to equipment requires a laboratory assignment.</p>}
                     <label>
-                      Expires at (local time)
+                      Expires at (IST)
                       <input name="expires" type="datetime-local" required />
                     </label>
                   </>
@@ -214,7 +218,7 @@ export function Access({ csrf }: { csrf: string }) {
                     {removable.map((g) => (
                       <option key={g.id} value={g.id}>
                         {ROLE_LABELS[g.role]}
-                        {g.scope ? " · " + g.scope : ""}
+                        {g.scope ? " · " + responsibilityLabel(g.role,g.scope) : ""}
                       </option>
                     ))}
                   </select>
@@ -248,8 +252,10 @@ export function Access({ csrf }: { csrf: string }) {
           {data.audit.length === 0 && <p>No changes recorded.</p>}
           {data.audit.map((e, i) => (
             <p key={i}>
-              {new Date(e.at).toLocaleString()} · {e.actor} · {e.action} ·{" "}
-              {e.subject} · {e.reason}
+              {until(e.at)} · {e.actor} · {e.action} ·{" "}
+              {e.subject}{e.role && " · " + ROLE_LABELS[e.role]}
+              {e.scope && e.role && " · " + responsibilityLabel(e.role,e.scope)}
+              {e.expires && " · Until " + until(e.expires)} · {e.reason}
             </p>
           ))}
         </>

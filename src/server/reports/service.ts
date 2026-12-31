@@ -42,7 +42,7 @@ const identity = (a: Actor) => hash([a.account.id, a.active.id, a.active.role, a
 const hod = (a: Actor) => a.active.role === "hod" && a.active.department?.id === CSE.id;
 const chair = (a: Actor) => a.active.role === "coordinator" && a.active.scope === "reports:review" && a.active.department?.id === CSE.id;
 const canReview = (a: Actor, j: Job) => j.author !== a.account.id && (hod(a) && j.status === "HOD review" || chair(a) && j.status === "Coordinator review");
-const actors = (s: State, n: number) => s.accounts.flatMap(account => current(account, n).map(active => ({
+const actors = (s: State, n: number) => s.accounts.filter(account => !account.temporary).flatMap(account => current(account, n).map(active => ({
   active,
   account
 })));

@@ -1,5 +1,5 @@
 import { type Actor, requireThat as check } from "../records/register";
-import { current, CSE, type State } from "../auth/policy";
+import { activeGrant, CSE, type State } from "../auth/policy";
 import { overview } from "../integration/overview";
 import { context, hash } from "../campus/core";
 import { build } from "../campus/service";
@@ -33,7 +33,7 @@ const tables: Partial<Record<Area, string[]>> = {
   audits: ["Compiled course files", "Course file checklist", "Annual department comparison", "Accreditation completeness", "Audit register"]
 };
 export function authorize(a: Actor, n: number) {
-  check(current(a.account, n).some(g => g.id === a.active.id && g.role === a.active.role && g.department?.id === a.active.department?.id && g.scope === a.active.scope));
+  check(activeGrant(a.account, a.active, n));
 }
 export function sources(a: Actor) {
   const list: Source[] = [];

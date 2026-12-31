@@ -16,7 +16,7 @@ import { allowed, type Area, type Upload } from "@/shared/campus";
 import { requireThat as check, type Actor } from "../records/register";
 import type { State } from "../auth/policy";
 import { localDay } from "../academics/catalogue";
-import { current } from "../auth/policy";
+import { activeGrant } from "../auth/policy";
 import { outcomes } from "./outcomes";
 import { accreditation } from "./accreditation";
 import { development, audits } from "./audits";
@@ -54,7 +54,7 @@ export function build(
 ) {
   check(
     allowed(a.active).includes(area) &&
-      current(a.account, now).some((g) => g.id === a.active.id),
+      activeGrant(a.account, a.active, now),
   );
   check(
     /^20\d\d-\d\d-\d\d$/.test(date) &&
@@ -85,7 +85,7 @@ export function update(
   const area = b.area as Area,
     key = b.key;
   check(
-    allowed(a.active).includes(area) &&
+    activeGrant(a.account, a.active, now) && allowed(a.active).includes(area) &&
       typeof b.date === "string" &&
       typeof b.command === "string" &&
       typeof key === "string" &&

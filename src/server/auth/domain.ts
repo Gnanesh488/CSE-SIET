@@ -42,6 +42,7 @@ export type Account = {
   revision?: number;
 };
 export type PublicSession = {
+  expires: number;
   name: string;
   identifier: string;
   active: Grant;
@@ -118,6 +119,8 @@ export function parseAccounts(raw: unknown): Account[] {
       if (
         !grant ||
         (grant.expires !== undefined && !Number.isSafeInteger(grant.expires)) ||
+        (grant.scope !== undefined && (typeof grant.scope !== "string" ||
+          !grant.scope.trim() || grant.scope.length > 100)) ||
         (grant.revoked !== undefined && !Number.isSafeInteger(grant.revoked)) ||
         typeof grant.id !== "string" ||
         !grant.id ||

@@ -169,6 +169,15 @@ export function reporting(fixture: () => State, actor: (role: Role, id?: string)
       expect(state.reporting!.jobs[0].status).toBe("Stopped");
       expect(state.reporting!.runs).toHaveLength(2);
     });
+    it("stops a scheduled job when its owner requires a new password",()=>{
+      const {state,save,schedule}=setup();
+      change(state,h,n,schedule(save().id));
+      const count = state.reporting!.runs.length;
+      state.accounts[0].temporary = true;
+      tick(state,tomorrow);
+      expect(state.reporting!.jobs[0].status).toBe("Stopped");
+      expect(state.reporting!.runs).toHaveLength(count);
+    });
     it("requires coordinator review when configured and generates with the recipient's own role", () => {
       const {
         state,

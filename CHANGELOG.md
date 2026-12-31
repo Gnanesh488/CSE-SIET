@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.20 — 2026-12-31
+
+- Restricted new coordinator, lab and office appointments to supported responsibilities. Added expiry review and India time handling.
+- Limited directory history to identity changes. Recorded the scope and expiry of new grants and revocations.
+- Rechecked role, scope, department and expiry for campus operations and reports. Stopped scheduled delivery for accounts that require password replacement.
+- Added session expiry and cross-tab checks to workspace pages. Added unit and browser scenarios in the [access review](docs/implementation/access-review.md).
+
 ## 2.0.0-dev.19 — 2026-12-31
 
 - Added attempt-semester SGPA and earned-credit CGPA as a scheme option. Existing editions retain the subject-semester method.

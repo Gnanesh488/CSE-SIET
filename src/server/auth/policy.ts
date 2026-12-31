@@ -1,3 +1,4 @@
+import { availableResponsibilities, choices } from "@/shared/responsibilities";
 import type { Register } from "../records/register";
 import { type Account, type Grant, type Role } from "./domain";
 
@@ -10,6 +11,15 @@ export function current(account: Account, now: number) {
           (g.expires === undefined || now < g.expires),
       );
 }
+// Match the full active grant, including the lifetime and scope, when a
+// service receives an actor outside the normal session lookup.
+export function activeGrant(account: Account, active: Grant, now: number) {
+  return !account.temporary && active.revoked === undefined &&
+    current(account, now).some(g => g.id === active.id && g.role === active.role &&
+      g.department?.id === active.department?.id && g.scope === active.scope &&
+      g.expires === active.expires);
+}
+
 export function privileged(role: Role) {
   return role === "admin" || role === "hod";
 }
@@ -51,17 +61,15 @@ export function allowedRoles(
           g.expires === undefined,
       )
     )
-      return ["office"];
+      return availableResponsibilities("office", grants).length ? ["office"] : [];
     return [];
   }
   const options: Role[] =
     actor.role === "admin" ? [...delegable, "hod", "admin"] : delegable;
-  return options.filter(
-    (role) =>
-      role === "office" ||
-      role === "coordinator" ||
-      !grants.some((g) => g.role === role),
-  );
+  return options.filter(role => {
+    if (choices(role).length && !availableResponsibilities(role, grants).length) return false;
+    return role === "office" || role === "coordinator" || !grants.some(g => g.role === role);
+  });
 }
 export type Audit = {
   at: number;
@@ -71,8 +79,23 @@ export type Audit = {
   reason: string;
   role?: Role;
   department?: string;
+  scope?: string;
+  expires?: number;
 };
+const identityActions = new Set([
+  "provision", "bulk-provision", "grant", "revoke", "deactivate", "reset", "first-login", "recovery",
+]);
+
+export function directoryHistory(audit: Audit[], viewer: Grant) {
+  if (!privileged(viewer.role)) return [];
+  return audit.filter(e => identityActions.has(e.action) && (
+    viewer.role === "admin" ||
+    (viewer.department?.id === CSE.id && e.department === CSE.id &&
+      e.role !== "admin" && e.role !== "hod")
+  )).slice(-20).reverse();
+}
 export type Directory = {
+  asOf: number;
   accounts: {
     identifier: string;
     name: string;

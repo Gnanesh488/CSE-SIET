@@ -1,3 +1,4 @@
+import { grievanceScope } from "@/shared/responsibilities";
 import {
   type Context,
   type Event,
@@ -119,7 +120,7 @@ export function grievances(x: Context) {
   const handler = current(x.a.account, x.now).some(
     (g) =>
       g.department?.id === CSE.id &&
-      (g.role === "hod" || g.scope?.startsWith("grievances:")),
+      (g.role === "hod" || (g.role === "coordinator" && grievanceScope(g.scope))),
   );
   if (!handler)
     form(

@@ -6,7 +6,7 @@ Version 2.0.0-dev.12 extends the synthetic CSE workspace. The [coverage register
 
 Follow [identity setup](p1-identity.md), [record linking](p1-integration.md) and the [academic services walkthrough](p2-academic-services.md). Use separate browser profiles for the HOD, student and staff accounts. From the workspace, select **Department administration**. The service navigation also includes academic and student services. The available tabs and actions depend on the active role. Switch roles in the workspace.
 
-The HOD can assign an additional responsibility under account management. Select the role, enter the exact activity below, specify an expiry and supply a reason. A grant change ends the affected account's sessions. Sign in again and select the relevant responsibility. Multiple office or coordinator grants have different role labels when needed. Remove a single grant to withdraw that permission.
+The HOD can assign an additional responsibility under account management. Select the role, select the corresponding activity below, specify an expiry in IST and supply a reason. A grant change ends the affected account's sessions. Sign in again and select the relevant responsibility. Multiple office or coordinator grants have different role labels when needed. Remove a single grant to withdraw that permission.
 
 | Active role | Responsibility | Access |
 | --- | --- | --- |

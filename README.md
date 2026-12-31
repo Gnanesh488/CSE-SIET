@@ -4,7 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.19 · Academic calculations and GPA review**
+**2.0.0-dev.20 · Role assignments and session checks**
+
+[Eight-role access review](docs/implementation/access-review.md) · [Permission tests](tests/unit/role-boundaries.test.ts)
+
+The directory offers role-specific responsibilities, upcoming expiry dates in IST and a filtered history of account changes. Open tabs close the previous workspace view after a role switch or sign-out. Scheduled reports exclude accounts awaiting a mandatory password change.
+
+### Academic calculations and GPA review
 
 [Calculation methods and worked example](docs/implementation/academic-calculations.md) · [Tests](tests/unit/transcript.test.ts)
 

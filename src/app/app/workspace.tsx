@@ -9,6 +9,8 @@ import { timetableAccess } from "@/shared/timetable";
 import { allowed,qualityAreas } from "@/shared/campus";
 import { attendanceAccess } from "@/shared/attendance";
 import { assessmentAccess } from "@/shared/assessments";
+import { notifySessionChange } from "./session-events";
+import { responsibilityLabel } from "@/shared/responsibilities";
 import { clearAttendance } from "./attendance/vault";
 import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
@@ -39,7 +41,7 @@ export default function Workspace({
     () => true,
     () => false,
   );
-  const [session, setSession] = useState(initial);
+  const session = initial;
   const quality=qualityAreas.find(key=>allowed(session.active).includes(key))
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -63,12 +65,13 @@ export default function Workspace({
         setError("Request could not be completed. Refresh and try again.");
         return;
       }
+      notifySessionChange();
       await clearAttendance();
       if (path === "logout") {
         window.location.assign("/login");
         return;
       }
-      setSession(await response.json());
+      window.location.replace("/app");
     } catch {
       setError("Unable to reach the local server.");
     } finally {
@@ -261,6 +264,8 @@ export default function Workspace({
                 <ShieldCheck size={22} />
               </div>
               <h2>Assigned contexts</h2>
+              {session.active.scope && <p>{responsibilityLabel(session.active.role, session.active.scope)}</p>}
+              {session.active.expires && <p>Assignment ends {new Date(session.active.expires).toLocaleString("en-IN", {timeZone:"Asia/Kolkata"})} IST</p>}
               <p className="muted">
                 {session.grants.length === 1
                   ? "One assigned role."
@@ -280,7 +285,7 @@ export default function Workspace({
                       {grant.department?.code ?? "Institution"}
                       {session.grants.filter((g) => g.role === grant.role)
                         .length > 1 && grant.scope
-                        ? " · " + grant.scope
+                        ? " · " + responsibilityLabel(grant.role,grant.scope)
                         : ""}
                     </option>
                   ))}

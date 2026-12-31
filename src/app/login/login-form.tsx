@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-location-assign-relative-destination -- Clear router cache on authentication. */
 "use client";
+import { notifySessionChange } from "../app/session-events";
 import { clearAttendance } from "../app/attendance/vault";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
@@ -57,6 +58,7 @@ export default function LoginForm({
         return;
       }
       if (mode === "login") {
+        notifySessionChange();
         await clearAttendance();
         window.location.assign("/app");
         return;

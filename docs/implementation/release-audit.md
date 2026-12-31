@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Role verification · 2.0.0-dev.20
+
+The [access review](access-review.md) covers base roles, temporary responsibilities, directory history, session changes and scheduled report authorization in the synthetic workspace. Institutional acceptance and independent security review remain open.
+
 ## Regression results · 2.0.0-dev.15
 
 **R01, R02 and R03 are fixed in the synthetic preview.** The six checks in [cross-phase.ts](../../tests/unit/cross-phase.ts) now run with every standard suite. Running the same tests against the [dev.14 audit checkout](https://github.com/Gnanesh488/CSE-SIET/tree/a98641a1b46f7d28fc4f40e8ffde46c04bbb7b67) reproduced six failures. All six pass on dev.15. The [16 release gates](audit/gates.csv) still need review.

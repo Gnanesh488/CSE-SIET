@@ -1,5 +1,7 @@
 # P1.2 identity and access preview
 
+See the [dev.20 role and session review](access-review.md) for responsibility selection, appointment expiry in IST and multi-tab behaviour.
+
 Version 2.0.0-dev.2 runs on a single local development server using synthetic identities. The default UI covers identifier login, two-factor prompts, first-login password replacement, password recovery, session revocation, account provisioning and scoped role changes.
 
 ## Quick start
@@ -29,7 +31,7 @@ The local outbox holds **plaintext test secrets**. Only use disposable synthetic
 
 - The CSE HOD can manage non-privileged accounts whose active grants all belong to CSE. A Super Admin can manage cross-department identity metadata. Neither can edit their own account through the directory. No academic, counselling, financial or private profile fields are exposed.
 - This first CSE preview permits temporary mentor, coordinator, lab and office responsibilities for faculty. Only Super Admin can assign HOD or Super Admin. Privileged changes require a sign-in within five minutes. On first promotion, a new authenticator setup key is delivered to the development outbox. A privileged grant requires MFA for the entire account, including lower-privilege contexts.
-- Added roles require expiry and a scope label. Labels describe responsibility. Activity, course, lab and mentee permissions must still bind to real domain records before the corresponding APIs are enabled. Coordinator and office delegation for account administration is not enabled.
+- Added roles require an expiry and a supported responsibility or appointment label. Course, lab and mentee records remain separately assigned. Coordinator and office delegation for account administration is not enabled.
 - Directory changes check session, origin, CSRF, role, department, revision and reason. The local directory holds up to 100 fixtures. It saves the state file by replacement. Sessions, throttles and recovery challenges are process-local. The local outbox and state writes are separate. Run one development process. Use a transactional database and delivery queue before shared deployment.
 - The account directory uses GET and POST /api/v1/accounts with server-validated actions. First-login replacement and MFA are additional steps of POST /api/v1/auth/login. Recovery uses POST /api/v1/auth/recovery/request and /complete. These preview routes do not cover the entire planned versioned API contract.
 

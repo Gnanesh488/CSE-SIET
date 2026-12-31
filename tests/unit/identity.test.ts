@@ -61,6 +61,28 @@ const grant = {
   scope: "Batch 1",
 };
 describe("identity lifecycle", () => {
+  it("permits only role-specific temporary assignments and records exactly what changed", async () => {
+    const {store,login,expires,advance} = fixture();
+    const h = await login("hod");
+    const assign = (scope:string) => store.manage(h.token,h.session.csrf,{
+      ...grant,role:"coordinator",expires,scope,
+    });
+    expect(assign("budget:manage")).toBe(false);
+    expect(assign("misspelled")).toBe(false);
+    expect(assign("exams:manage")).toBe(true);
+    const entry = store.directory(h.token)!.audit[0];
+    expect(entry).toMatchObject({action:"grant",role:"coordinator",scope:"exams:manage",expires});
+    const f = await login("faculty");
+    const id = f.session.grants.find(g=>g.scope==="exams:manage")!.id;
+    const switched = store.switch(f.token,f.session.csrf,id)!;
+    expect(switched.expires).toBe(expires);
+    expect(store.campus(f.token,switched.csrf,"exams")).toBeTruthy();
+    expect(store.campus(f.token,switched.csrf,"budget")).toBeNull();
+    advance(60000);
+    expect(store.read(f.token)).toBeNull();
+    expect(store.campus(f.token,switched.csrf,"exams")).toBeNull();
+    expect(store.directory(h.token)!.accounts.find(t=>t.identifier==="FACULTY")!.roles).toHaveLength(1);
+  });
   it("keeps office responsibilities separate and removes only the selected grant", async () => {
     const { store, login, expires } = fixture(true);
     const h = await login("hod");

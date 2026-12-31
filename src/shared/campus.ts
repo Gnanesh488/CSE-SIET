@@ -1,3 +1,4 @@
+import { grievanceScope } from "./responsibilities";
 import type { Grant } from "@/server/auth/domain";
 export const modules = {
   exams: "Exams & results",
@@ -58,7 +59,7 @@ function academic(g: Grant): Area[] {
     if (g.scope === "projects:manage") return ["projects"];
     if (g.scope === "placements:manage") return ["careers"];
     if (g.scope === "activities:manage") return ["activities"];
-    if (g.scope?.startsWith("grievances:")) return ["grievances"];
+    if (grievanceScope(g.scope)) return ["grievances"];
     if (g.scope === "exams:manage") return ["exams"];
     if (g.scope === "timetable:prepare") return ["workload"];
     if (g.scope === "parents:verify") return ["parents"];

@@ -1,3 +1,4 @@
+import { validResponsibility } from "@/shared/responsibilities";
 import { dates as reportCalendar } from "../reports/sources";
 import { change as reportingChange, due, tick, workspace } from "../reports/service";
 import { track } from "../campus/grievances";
@@ -59,6 +60,7 @@ import {
 } from "./domain";
 import {
   allowedRoles,
+  directoryHistory,
   CSE,
   current,
   manages,
@@ -323,6 +325,7 @@ export class SyntheticStore {
     const auth = this.find(token);
     if (!auth) return null;
     return {
+      expires: Math.min(auth.session.expires, auth.active.expires ?? Infinity),
       name: auth.account.name,
       identifier: auth.account.identifier,
       active: auth.active,
@@ -817,17 +820,8 @@ export class SyntheticStore {
           editable,
         };
       });
-    const audit = this.state.audit
-      .filter(
-        (e) =>
-          auth.active.role === "admin" ||
-          (e.department === auth.active.department?.id &&
-            e.role !== "admin" &&
-            e.role !== "hod"),
-      )
-      .slice(-20)
-      .reverse();
-    return { accounts, audit };
+    const audit = directoryHistory(this.state.audit, auth.active);
+    return { asOf: now, accounts, audit };
   }
   manage(
     token: string | undefined,
@@ -861,6 +855,7 @@ export class SyntheticStore {
       messages: Delivery[] = [];
     let target = next.accounts.find((a) => a.identifier === identifier);
     let role: Role | undefined;
+    let assignment: Pick<Audit,"scope" | "expires"> = {};
     const actor = auth.account.identifier;
     if (action === "provision") {
       if (
@@ -915,6 +910,8 @@ export class SyntheticStore {
         )
           return false;
         const scope = input.scope.trim();
+        if (!validResponsibility(role, scope)) return false;
+        assignment = { scope, expires:input.expires };
         if (
           current(target, now).some(
             (g) =>
@@ -935,7 +932,7 @@ export class SyntheticStore {
         target.grants.push({
           id: randomUUID(),
           role,
-          scope: input.scope.trim(),
+          scope,
           expires: input.expires,
           department: role === "admin" ? null : CSE,
         });
@@ -949,6 +946,7 @@ export class SyntheticStore {
         )
           return false;
         role = grant.role;
+        assignment = { scope:grant.scope, expires:grant.expires };
         grant.revoked = now;
       } else return false;
     }
@@ -968,6 +966,7 @@ export class SyntheticStore {
       action,
       subject: identifier,
       reason: reason.trim(),
+      ...assignment,
       role,
       department: auth.active.department?.id,
     });
