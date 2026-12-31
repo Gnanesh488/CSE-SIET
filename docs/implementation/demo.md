@@ -20,12 +20,12 @@ Do not run a second Next development server in this directory. If you already in
 | Account | What to show |
 | --- | --- |
 | DEMO-FACULTY | Open Attendance. The pending Data Structures class has 12 students. Mark all present, change one student to absent and submit. |
-| DEMO-STUDENT | Use a separate private browser window. Check attendance, then open Coursework & resources and submit the Data Structures extension before its deadline. Try a practice quiz. |
+| DEMO-STUDENT | Use a separate private browser window. Check attendance, then open Coursework & resources and submit the Data Structures extension before its deadline. Try a practice quiz and the open department survey in Grievances & surveys. |
 | DEMO-FACULTY | Reload Coursework & resources. Check the new receipt under the extension. The earlier practice assignment has 11 submissions, 8 graded and 3 awaiting evaluation. |
 | DEMO-FACULTY → Mentor | Switch Role context to Mentor. Inspect the two assigned students and their follow-up plans. |
 | DEMO-STUDENT-13 | Sign out in the private window and sign in with this semester 5 account. Open Exams and inspect Academic progress, six course results and the illustrative GPA. |
 | DEMO-HOD | Open Reports to review 14 saved report templates and their snapshots. Compare the current attendance preview with the initial snapshot. |
-| DEMO-COORDINATOR | Switch responsibilities to review courses, exam schedules or accreditation checklists. |
+| DEMO-COORDINATOR | Switch responsibilities to review courses, exam schedules or accreditation checklists. Select Feedback surveys to see the three per-question means for each of 12 completed course surveys. |
 | DEMO-OFFICE | Select document responsibilities and inspect certificate requests. |
 | DEMO-LAB | Review the two labs, stock and equipment records. |
 | DEMO-ADMIN | Show account management and permission boundaries. |
@@ -34,7 +34,7 @@ For HOD and Admin, manually add the corresponding setup key from the private ter
 
 ## Data and reset
 
-The two cohorts contain 24 students with 144 enrolments across 12 subjects taught by 12 faculty. The generated history includes 24 assignments, 142 receipts, 12 quizzes, 120 published exam results, 12 projects, 24 internships, 12 grievance cases and 12 sample criteria each for NBA and NAAC. Some work is deliberately pending. A student's screen is limited to that account's records.
+The two cohorts contain 24 students with 144 enrolments across 12 subjects taught by 12 faculty. The generated history includes 24 assignments, 142 receipts, 12 quizzes, 120 published exam results, 12 projects, 24 internships, 12 grievance cases, 72 anonymous responses across 12 closed surveys, one open survey and 12 sample criteria each for NBA and NAAC. Some work is deliberately pending. A student's screen is limited to that account's records.
 
 The practice calendar rolls with the local date in India. It includes weekends so there is an open class to demonstrate on any day. The four timetable weeks span two previous weeks, this week and next week. The DEMO-CBCS scheme, marking rules, approvals and historical evidence are illustrative. No messages are sent to parents or external services.
 

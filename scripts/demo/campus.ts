@@ -3,6 +3,7 @@ import type { Demo } from "./academics";
 import type { Actor } from "@/server/records/register";
 import type { Fields } from "@/shared/records";
 import { context, hash, type Event } from "@/server/campus/core";
+import { build, update } from "@/server/campus/service";
 import { grade } from "@/server/campus/exams";
 import { readItems } from "@/server/campus/attainment";
 import { enqueue } from "@/server/campus/parents";
@@ -191,6 +192,25 @@ export function populateCampus(d: Demo) {
         required: "Lesson plan\nEvaluation summary", due: day(10 + i), grant: grant.id, owner: coordinator.account.id });
     }
   }
+  // Exercise the normal survey commands so historical reports use the same
+  // aggregates and anonymous receipts as a new student submission.
+  function feedback(actor: Actor, offset: number, command: string, values: Fields) {
+    const time = at(offset);
+    const { screen } = build(state, actor, time, "grievances");
+    update(state, actor, time, { area: "grievances", date: screen.date, key: randomUUID(),
+      command, values, version: screen.version });
+  }
+  for (const { offer, roster, name } of d.classes) {
+    feedback(hod, -8, "survey", { type: "Course end", course: offer.id, until: day(-2),
+      question: "How clear were the " + name + " examples?\nHow useful were the lab exercises?\nHow helpful was the feedback?" });
+    const id = events.findLast((e) => e.kind === "survey")!.id;
+    for (const [j, student] of roster.slice(0, 6).entries()) {
+      feedback(student, -6, "vote:" + id, { rating: String(3 + j % 3),
+        rating2: String(4 + j % 2), rating3: String(3 + j % 2) });
+    }
+  }
+  feedback(hod, -1, "survey", { type: "Department", until: day(7),
+    question: "How easy is it to find study materials?\nHow useful are the lab hours?\nHow clear are the department notices?" });
   for (const [i, s] of students.entries()) {
     const sid = s.person.id;
     const teacher = faculty[i % 12], grant = teacher.account.grants[1].id;

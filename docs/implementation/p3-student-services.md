@@ -32,7 +32,9 @@ A confidential case supports evidence. For an anonymous case, copy the private c
 
 Choose the category and priority. Enter a staff login ID to exclude a conflicted handler. Routing uses an active category grant with HOD fallback and an escalation contact. Assign independent reviewers before testing. The development deadlines are one day for urgent, three for high and seven for normal priority. The app checks escalation on access. Reminders appear in the workspace. Test after expiry and after a grant change.
 
-Surveys use one 1–5 question per form. Choose a course for faculty and course-end feedback. Department surveys cover the eligible student population. The server keeps aggregate scores apart from the duplicate-response check and withholds averages until closure and five responses. Identity and timing may still be inferred from infrastructure logs or small cohorts. The local store and backups are accessible to operators. Independent privacy review is required before any real use.
+Under **Grievances & surveys**, the HOD or a coordinator with the Feedback surveys responsibility can open a survey. Enter 1–12 distinct questions, one per line, with up to 360 characters each. Choose a course for faculty and course-end feedback. Enrolled students can respond. Department surveys cover the eligible student population.
+
+Students rate every question from 1 (lowest) to 5 (highest) and submit the whole form once. The closing date is inclusive in India. The server keeps per-question totals apart from the duplicate-response check. Vote receipts omit names and answers. The HOD and survey coordinators can see each mean only after closure with at least five responses. Historical single-question forms keep their original scores. Identity and timing may still be inferred from infrastructure logs or small cohorts. The local store and backups are accessible to operators. Independent privacy review is required before any real use.
 
 ## Projects
 

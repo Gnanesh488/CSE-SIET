@@ -12,6 +12,10 @@ Use Node.js 24. Extract the ZIP and double-click `START-DEMO.cmd` on Windows, or
 
 Each run creates a separate fictional department with 24 students, 12 faculty, 12 subjects, attendance, assessments, coursework and 14 saved reports. Each role sees its permitted records. Use only synthetic data.
 
+### Confidential feedback
+
+[Grievances & surveys](docs/implementation/p3-student-services.md#grievances-and-surveys) accepts up to 12 ratings in one submission. Try the open department survey as a student. The HOD and survey coordinator can view averages for the 12 closed demo surveys.
+
 ### Coursework and IA corrections
 
 [Coursework walkthrough](docs/implementation/p2-academic-services.md#coursework-and-resources) · [Integration tests](tests/unit/courses.test.ts)

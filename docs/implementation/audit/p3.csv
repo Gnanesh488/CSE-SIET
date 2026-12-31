@@ -35,10 +35,10 @@ id,requirement,scenario,review_location,preview_scope,finding,review_note
 09-GRV-012,Deadline reminders,SC-GRV-01,src/server/campus/alerts.ts,Limited preview,,Grant-based routing and workspace reminders checked on access. No background delivery.
 09-GRV-013,Satisfaction feedback,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
 09-GRV-014,Reopen requests,SC-GRV-01,src/server/campus/grievances.ts,Preview workflow,,Test as filer and routed reviewer. The service disables case exports.
-09-GRV-015,Faculty feedback,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
-09-GRV-016,Course-end survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
-09-GRV-017,Department survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
-09-GRV-018,Confidential feedback reports,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,One question per survey. Aggregate mean available after closure with at least five responses.
+09-GRV-015,Faculty feedback,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,1-12 required ratings per form. Per-question averages after closure with at least five responses. Independent privacy review remains open.
+09-GRV-016,Course-end survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,1-12 required ratings per form. Per-question averages after closure with at least five responses. Independent privacy review remains open.
+09-GRV-017,Department survey,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,1-12 required ratings per form. Per-question averages after closure with at least five responses. Independent privacy review remains open.
+09-GRV-018,Confidential feedback reports,SC-GRV-02,src/server/campus/grievances.ts,Limited preview,,1-12 required ratings per form. Per-question averages after closure with at least five responses. Independent privacy review remains open.
 09-GRV-019,Identified and anonymous submissions,SC-GRV-01,src/server/campus/grievances.ts,Limited preview,,Separate code-based lookup in an authenticated session. Infrastructure anonymity requires further review.
 09-PROJ-001,Mini/major registration,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."
 09-PROJ-002,Team creation,SC-PROJ-01,src/server/campus/projects.ts,Preview workflow,,"Use a linked team, a guide, an assigned reviewer and HOD approval."

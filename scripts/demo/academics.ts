@@ -56,7 +56,7 @@ export function academicDemo(now: number) {
   const coordinator = account("DEMO-COORDINATOR", "Demo coordinator", "coordinator",
     ["academics:prepare", "courses:prepare", "timetable:prepare", "assessments:review",
      "exams:manage", "activities:manage", "projects:manage", "placements:manage",
-     "obe:manage", "nba:coordinate", "naac:coordinate", "reports:review"]);
+     "obe:manage", "nba:coordinate", "naac:coordinate", "reports:review", "grievances:surveys"]);
   const duty = (i: number) => ({ account: coordinator.account, active: coordinator.account.grants[i] });
   const admit = +today.slice(0, 4) - 1;
   function edition(kind: string, data: Fields) {

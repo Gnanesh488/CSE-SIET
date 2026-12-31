@@ -4,6 +4,7 @@
 
 - Added a one-command local department demo and a Windows launcher with fresh credentials, separate storage and a demo-only account picker.
 - Linked two cohorts to 12 classes and four timetable weeks. Added practice attendance, internal marks, submissions, quizzes, full and incomplete results, service records, accreditation examples and report snapshots.
+- Expanded department, faculty and course feedback to 1–12 questions per form with a single submission, enrolment checks and separate averages. Added 12 completed surveys and one open survey.
 - Indexed repeated event lookups within each campus view and kept the index current after writes.
 - Added role, transcript, scope and cross-module fixture tests and a mobile Chromium walkthrough.
 

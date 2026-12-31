@@ -46,6 +46,55 @@ describe("Isolated CSE demo", () => {
       expect(count(kind), kind).toBeGreaterThanOrEqual(12);
   });
 
+  it("keeps linked course surveys anonymous and calculates each question separately", () => {
+    const events = d.state.campus!.events;
+    expect(events.filter((e) => e.kind === "survey")).toHaveLength(13);
+    const votes = events.filter((e) => e.kind === "vote");
+    expect(votes).toHaveLength(72);
+    expect(votes.every((e) => !e.by && !e.person && !Object.keys(e.v).length)).toBe(true);
+    const report = build(d.state, d.hod, d.now, "grievances").screen.tables
+      .find((t) => t.title === "Survey reports")!;
+    expect(report.rows).toHaveLength(39);
+    expect(report.rows.slice(0, 3).map((row) => row[4])).toEqual(["4.00", "4.50", "3.50"]);
+    expect(report.rows.slice(-3).every((row) => row[4] === "Open")).toBe(true);
+    const learner = build(d.state, d.students[0], d.now, "grievances").screen;
+    expect(learner.tables.some((t) => t.title === "Survey reports")).toBe(false);
+    expect(learner.forms.filter((f) => f.id.startsWith("vote:"))).toHaveLength(1);
+  });
+
+  it("enforces enrolment, closure, one complete vote and the five-response privacy threshold", () => {
+    const state = structuredClone(d.state);
+    const offer = d.classes[0].offer.id;
+    const view = (actor: typeof d.hod, now = d.now) => build(state, actor, now, "grievances").screen;
+    const send = (actor: typeof d.hod, command: string, values: Record<string, string>, now = d.now) => {
+      const { version, date } = view(actor, now);
+      update(state, actor, now, { command, area: "grievances", key: crypto.randomUUID(), version, date, values });
+    };
+    const open = (question: string) => send(d.hod, "survey", {
+      type: "Faculty", question, course: offer, until: d.today,
+    });
+    expect(() => open("Helpful?\nHELPFUL?")).toThrow();
+    expect(() => open(Array.from({length: 13}, (_, i) => "Item " + i).join("\n"))).toThrow();
+    open("Helpful?\nTimely?");
+    const id = state.campus!.events.findLast((e) => e.kind === "survey")!.id;
+    const vote = (i: number, rating2 = "5", now = d.now) =>
+      send(d.students[i], "vote:" + id, { rating: "3", rating2 }, now);
+    const tomorrow = d.at(1);
+    const means = (now: number) => view(d.hod, now).tables.find((t) => t.title === "Survey reports")!
+      .rows.slice(-2).map((row) => row[4]);
+    expect(() => vote(12)).toThrow();
+    expect(() => vote(0, "")).toThrow();
+    expect(() => vote(0, "6")).toThrow();
+    expect(state.campus!.participation?.[id]).toBeUndefined();
+    for (let i = 0; i < 4; i++) vote(i);
+    expect(() => vote(0)).toThrow();
+    expect(means(tomorrow)).toEqual(Array(2).fill("Withheld below 5 responses"));
+    vote(4);
+    expect(means(d.now)).toEqual(["Open", "Open"]);
+    expect(means(tomorrow)).toEqual(["3.00", "5.00"]);
+    expect(() => vote(5, "4", tomorrow)).toThrow();
+  }, 20000);
+
   it("renders every authorized module across the eight roles without broken table cells", () => {
     const actors = [d.hod, d.coordinator, d.office, d.lab, d.admin, d.students[0], d.faculty[0]];
     const roles = new Set<string>();

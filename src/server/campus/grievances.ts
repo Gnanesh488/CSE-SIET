@@ -6,6 +6,7 @@ import {
   pick,
   files,
   hash,
+  lines,
   choice,
   reason,
 } from "./core";
@@ -259,13 +260,18 @@ export function grievances(x: Context) {
         last("satisfaction", e.id)!.v.rating,
       ]);
   }
-  if (x.hod || x.a.active.scope === "grievances:surveys")
+  const canReview = manager && (x.hod || x.a.active.scope === "grievances:surveys");
+  if (canReview || student)
+    screen.tips.push(
+      "Rate each survey item from 1 (lowest) to 5 (highest). Submit once. Only averages are shown after closing, with at least five responses.",
+    );
+  if (canReview)
     form(
       "survey",
       "Open feedback survey",
       [
         pick("type", "Survey type", ["Department", "Faculty", "Course end"]),
-        field("question", "Question"),
+        field("question", "Questions · one per line, up to 12", "textarea"),
         pick(
           "course",
           "Course for faculty or course-end feedback",
@@ -280,42 +286,58 @@ export function grievances(x: Context) {
             (v.type === "Department" ? !v.course : !!v.course),
           "Check the closing date and audience.",
         );
-        add("survey", "CSE", v);
+        const questions = lines(v.question);
+        const unique = new Set(questions.map((q) => q.replace(/\s+/g, " ").toLowerCase()));
+        check(
+          questions.length > 0 && questions.length <= 12 &&
+          questions.every((q) => q.length <= 360) && unique.size === questions.length,
+          "Use 1–12 distinct questions, each up to 360 characters.",
+        );
+        add("survey", "CSE", { ...v, question: questions[0], items: questions.join("\n") });
       },
     );
   for (const e of all("survey")) {
     const scope = e.v.course
       ? x.catalog.find((k) => k.o.id === e.v.course)
       : undefined;
-    if (student && (!e.v.course || scope) && x.today <= e.v.until) {
+    // Keep historical forms and their first aggregate under the original keys.
+    const questions = e.v.items ? lines(e.v.items) : [e.v.question];
+    const items = questions.map((question, i) => ({
+      question,
+      key: i ? "rating" + (i + 1) : "rating",
+      aggregate: i ? e.id + "." + (i + 1) : e.id,
+    }));
+    if (student && (!e.v.course || scope?.roster.some((p) => p.id === x.self)) && x.today <= e.v.until) {
       const key = hash([e.id, uid]);
       if (!x.state.campus?.participation?.[e.id]?.includes(key))
         form(
           "vote:" + e.id,
-          e.v.question,
-          [rating],
+          items.length === 1 ? e.v.question : e.v.question + " · " + items.length + " questions",
+          items.map(({ key, question }, i) => ({
+            ...rating, key, label: items.length === 1 ? "Rating" : (i + 1) + ". " + question,
+          })),
           (v) => {
             const store = x.state.campus!;
             const voters = ((store.participation ??= {})[e.id] ??= []);
             voters.push(key);
             voters.sort();
-            const total = ((store.ratings ??= {})[e.id] ??= {
-              count: 0,
-              sum: 0,
-            });
-            total.count++;
-            total.sum += Number(v.rating);
+            for (const item of items) {
+              const total = ((store.ratings ??= {})[item.aggregate] ??= { count: 0, sum: 0 });
+              total.count++;
+              total.sum += Number(v[item.key]);
+            }
             anonymize(add("vote", e.id, {}));
           },
           e.v.type + " · " + (scope?.label ?? "CSE"),
         );
     }
-    if (manager && (x.hod || x.a.active.scope === "grievances:surveys")) {
-      const votes = x.state.campus?.ratings?.[e.id];
+    if (!canReview) continue;
+    for (const { aggregate, question } of items) {
+      const votes = x.state.campus?.ratings?.[aggregate];
       row("Survey reports", "Survey|Course|Question|Closes|Mean rating", [
         e.v.type,
-        scope?.label ?? "Department",
-        e.v.question,
+        scope?.label ?? (e.v.course ? "Unavailable course" : "Department"),
+        question,
         e.v.until,
         x.today <= e.v.until
           ? "Open"

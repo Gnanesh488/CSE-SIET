@@ -184,13 +184,15 @@ export function studentServices(
       expect(text(escalation, "grievances", later)).toContain("Escalated");
     });
     it("prevents duplicate votes and suppresses small groups", () => {
-      const { send, text } = setup();
-      send(hod, "grievances", "survey", {
+      const { state, send, text } = setup();
+      const original = send(hod, "grievances", "survey", {
         type: "Department",
         question: "Useful?",
         until: day,
       });
+      delete original.v.items; // Historical forms only stored the question.
       send(s, "grievances", "vote:", { rating: "4" });
+      expect(state.campus!.ratings?.[original.id]).toEqual({ count: 1, sum: 4 });
       expect(text(s, "grievances")).not.toContain("Useful?");
       expect(text(hod, "grievances", later)).toContain("Withheld");
     });
