@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 const origin="http://127.0.0.1:3000";
 test("session API denies anonymous access", async ({request})=>{
+  const ready=await request.get("/api/v1/ready");
+  expect(ready.status()).toBe(200);
+  expect(await ready.json()).toEqual({ready:true,scope:"synthetic"});
+  expect(ready.headers()["cache-control"]).toContain("no-store");
   expect((await request.get("/api/v1/auth/session")).status()).toBe(401);
   const redirect=await request.get("/app",{maxRedirects:0});
   expect([307,308]).toContain(redirect.status());

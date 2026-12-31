@@ -22,7 +22,7 @@ if (env.SIET_SYNTHETIC_DEV !== "1" || env.NODE_ENV === "production" ||
       const result = await runJobs(database(env));
       failures = 0;
       console.log(JSON.stringify({ at: new Date().toISOString(), ...result }));
-      if (!watch && result.failed) process.exitCode = 1;
+      if (!watch && (result.failed || result.review || result.exhausted || result.retryingNotices)) process.exitCode = 1;
     } catch {
       failures++;
       console.error(JSON.stringify({ at: new Date().toISOString(), error: "Workspace tick failed", failures }));

@@ -50,11 +50,11 @@ export default async function LoginPage() {
       <section className="login-content">
         <div className="login-card">
           <div className="status-chip">
-            <span /> {demoMode ? "LOCAL DEMO · FICTIONAL RECORDS" : "DEVELOPMENT PREVIEW"}
+            <span /> {!store ? "SERVICE UNAVAILABLE" : demoMode ? "LOCAL DEMO · FICTIONAL RECORDS" : "DEVELOPMENT PREVIEW"}
           </div>
           <h2>Sign in</h2>
           <p className="muted">
-            {demoMode ? "Choose a demo account and use the password in your private terminal." : store?.external
+            {!store ? "The department workspace is unavailable." : demoMode ? "Choose a demo account and use the password in your private terminal." : store?.external
               ? "Use your linked Supabase sandbox credentials."
               : "Use your locally generated synthetic identifier and password."}
           </p>
@@ -71,7 +71,7 @@ export default async function LoginPage() {
             </span>
           </div>
         </div>
-        <footer>SIET Department Management System · v2.0.0-dev.25</footer>
+        <footer>SIET Department Management System · v2.0.0-dev.26</footer>
       </section>
     </main>
   );

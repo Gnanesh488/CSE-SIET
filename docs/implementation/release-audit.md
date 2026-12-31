@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Integration and release checks · 2.0.0-dev.26
+
+[Repeat the integration checks](integration-validation.md) to exercise HTTP acknowledgement recovery, SQL restart, linked workspace restoration, exported reports and the disabled production login. Tests use synthetic records, local HTTP and isolated PostgreSQL. No live delivery, hosted migration or production authorization was exercised. All 16 gates remain open or blocked.
+
 ## Offline attendance recovery · 2.0.0-dev.25
 
 The [offline register](persistence-offline.md) supports weekly preparation, draft recovery, correction review and independent submission retries. The browser tests use synthetic data and simulated disconnections. Gate 08 remains blocked until faculty rehearse device restarts, expiry, storage eviction and conflict resolution on supported devices.

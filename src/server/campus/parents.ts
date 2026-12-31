@@ -145,7 +145,8 @@ function eligible(state: State, visit: (student: string, values: Event["v"]) => 
     }
   }
 }
-export function enqueue(state: State, now: number) {
+export function enqueue(state: State, now: number, mode = process.env.SIET_NOTICE_MODE ?? "simulate") {
+  if (!["simulate","sandbox"].includes(mode)) throw Error("Unknown notice mode.");
   const events = state.campus?.events;
   if (!events) return;
   const queued = new Set(events.filter(e => e.kind === "message").map(e => e.v.key));
@@ -153,7 +154,7 @@ export function enqueue(state: State, now: number) {
     if (queued.has(v.key)) return;
     queued.add(v.key);
     events.push({ kind:"message", by:"system", person:"", ref,
-      at:now, id:randomUUID(), files:[], v });
+      at:now, id:randomUUID(), files:[], v:mode === "sandbox" ? {...v,transport:"sandbox"} : v });
   });
 }
 
@@ -162,15 +163,16 @@ export function enqueue(state: State, now: number) {
 export function deliveryIndex(state: State) {
   const live = new Map<string, Event["v"]>();
   eligible(state, (_, v) => live.set(v.key, v));
-  const history = new Map<string, { attempts:number; cycle:number; last?:Event; sent:boolean }>();
+  const history = new Map<string, { attempts:number; cycle:number; last?:Event; sent:string; receipt:string }>();
   for (const e of state.campus?.events ?? []) {
     if (e.kind !== "delivery" && e.kind !== "retryDelivery") continue;
-    const item = history.get(e.ref) ?? { attempts:0, cycle:0, sent:false };
+    const item = history.get(e.ref) ?? { attempts:0, cycle:0, sent:"", receipt:"" };
     if (e.kind === "retryDelivery") item.cycle = 0;
     else {
       item.attempts++;
       item.cycle++;
-      if (e.v.status === "Simulated sent") item.sent = true;
+      if (e.v.status === "Simulated sent" || e.v.status === "Sandbox confirmed") item.sent = e.v.status;
+      if (e.v.receipt) item.receipt = e.v.receipt;
     }
     item.last = e;
     history.set(e.ref, item);
@@ -181,11 +183,13 @@ export function deliveryIndex(state: State) {
     const attempts = record?.attempts ?? 0, cycle = record?.cycle ?? 0;
     const active = v && v.consent === message.v.consent && v.body === message.v.body &&
       v.topic === message.v.topic && v.channel === message.v.channel && v.language === message.v.language;
-    const status = record?.sent ? "Simulated sent" : !active ? "Suppressed" :
+    const receipt = record?.receipt ?? "";
+    const status = record?.sent ? record.sent : !active ? "Suppressed" :
+      message.v.transport === "sandbox" ? (cycle ? record!.last!.v.status : "Queued") :
       cycle >= 3 ? "Needs review" : cycle ? "Retry scheduled" : "Queued";
-    const next = cycle && cycle < 3 && status === "Retry scheduled"
+    const next = cycle && (status === "Retry scheduled" || status === "Awaiting receipt")
       ? record!.last!.at + 60000 * 2 ** (cycle - 1) : 0;
-    return { status, attempts, next };
+    return { status, attempts, next, receipt, cycle };
   };
 }
 
@@ -193,7 +197,7 @@ export function processDeliveries(state: State, now: number,
   unavailable = process.env.SIET_SIMULATED_UNAVAILABLE_CHANNELS ?? "") {
   const events = state.campus?.events ?? [];
   const summary = { simulated:0, deferred:0, exhausted:0 };
-  const messages = events.filter(e => e.kind === "message" && e.at <= now);
+  const messages = events.filter(e => e.kind === "message" && !e.v.transport && e.at <= now);
   if (!messages.length) return summary;
   const failed = new Set(unavailable.split(",").map(s => s.trim().toLowerCase()));
   const status = deliveryIndex(state);
@@ -233,7 +237,7 @@ export function parents(x: Context) {
     screen,
   } = x;
   screen.tips.push(
-    "Synthetic outbox only. No external messages are sent. Consent must be renewed after a guardian contact change. Language is a routing preference. Failed deliveries retry after one and two minutes. HOD review is required after three failures.",
+    "No family contacts are used. Sandbox confirmation refers only to a test template. Consent must be renewed after a guardian contact change. Language is a routing preference. Failed attempts retry after one and two minutes. Pending sandbox receipts are checked up to six times including submission.",
   );
   const targets = students.filter(
     (p) =>
@@ -336,9 +340,9 @@ export function parents(x: Context) {
         );
         if (hod && outcome === "Needs review")
           form("retryDelivery:" + e.id,
-            "Restart simulated delivery · " + e.v.topic + " / " + e.v.channel + " / " + stamp(e.at),
+            "Restart delivery check · " + e.v.topic + " / " + e.v.channel + " / " + stamp(e.at),
             [reason], (v) => add("retryDelivery", e.id, v), x.name(p.id));
-        if (hod && outcome === "Queued")
+        if (hod && outcome === "Queued" && !e.v.transport)
           form(
             "delivery:" + e.id,
             "Test delivery · " +

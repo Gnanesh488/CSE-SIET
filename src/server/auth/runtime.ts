@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { connection, type Connected } from "./connected";
 import { database } from "./persistence";
 import { SyntheticStore } from "./store";
-export const demoMode = Boolean(process.env.SIET_DEMO_SESSION);
+export const demoMode = process.env.NODE_ENV === "development" && Boolean(process.env.SIET_DEMO_SESSION);
 export const COOKIE = demoMode ? "siet_demo_session" : "siet_dev_session";
 const shared = globalThis as typeof globalThis & {
   sietSyntheticStore?: SyntheticStore;
@@ -23,6 +23,9 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (!configuredOrigin()) return null;
   const storage = process.env.SIET_STORAGE_MODE ?? "local";
   const demo = process.env.SIET_DEMO_SESSION;
+  const notices = process.env.SIET_NOTICE_MODE ?? "simulate";
+  if (notices !== "simulate" && (notices !== "sandbox" || storage !== "supabase-preview" ||
+      process.env.SIET_REPORT_WORKER !== "external")) throw Error("Incompatible notice configuration.");
   if (demo && (storage !== "local" || process.env.SIET_IDENTITY_MODE !== "local" ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(demo))) return null;
   if (storage === "supabase-preview") {

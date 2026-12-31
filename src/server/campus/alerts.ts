@@ -224,6 +224,8 @@ export function alerts(
     const delivery = deliveryIndex(state);
     count("parents", "Deliveries needing review",
       all("message").filter(e => delivery(e).status === "Needs review").length);
+    count("parents", "Awaiting sandbox receipts",
+      all("message").filter(e => delivery(e).status === "Awaiting receipt").length);
     count("parents", "Delivery retries scheduled",
       all("message").filter(e => delivery(e).status === "Retry scheduled").length);
   }

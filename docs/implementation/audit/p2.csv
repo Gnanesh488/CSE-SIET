@@ -143,22 +143,22 @@ id,requirement,scenario,review_location,preview_scope,finding,review_note
 08-LEARN-010,Learning progress tracking,SC-LEARN-02,src/server/campus/learning.ts,Preview workflow,,Course-scoped student and assigned faculty views.
 08-LEARN-011,Similarity checking with faculty review,SC-LEARN-02,src/server/campus/learning.ts,Limited preview,,Vocabulary overlap on submitted text for staff review. No file analysis or external search.
 09-PAR-001,Verified contacts,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Staff attest independent verification and confirm the number on the protected profile.
-09-PAR-002,Daily absentee notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-003,Shortage alerts,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-004,IA notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-005,University result notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-006,Parent-teacher meeting announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-007,Individual communication,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-008,Department announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-009,Academic progress summaries,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-010,Delivery status,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-011,Communication history,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-012,Preferences,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-002,Daily absentee notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-003,Shortage alerts,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-004,IA notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-005,University result notifications,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-006,Parent-teacher meeting announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-007,Individual communication,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-008,Department announcements,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-009,Academic progress summaries,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-010,Delivery status,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-011,Communication history,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-012,Preferences,SC-PAR-02,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
 09-PAR-013,Configurable language,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Preference stored for routing. Templates are in English.
-09-PAR-014,Email,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-015,SMS,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-016,WhatsApp,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
-09-PAR-017,In-app and push notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox only. External services and identity verification require SIET approval.
+09-PAR-014,Email,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-015,SMS,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-016,WhatsApp,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
+09-PAR-017,In-app and push notifications,SC-PAR-01,src/server/campus/parents.ts,Simulation,,Synthetic outbox and test-only HTTP receipts. Live services and identity verification require SIET approval.
 10-LEAVE-001,Online leave,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
 10-LEAVE-002,Medical leave,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.
 10-LEAVE-003,OD,SC-LEAVE-01,src/server/campus/staff.ts,Preview workflow,,Student workflow. Teaching staff request separate attendance adjustments.

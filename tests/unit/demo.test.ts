@@ -36,6 +36,25 @@ describe("Isolated CSE demo", () => {
     expect(home(state, d.students[0], d.now).templates).toHaveLength(0);
   });
 
+  it("blocks migration of broken teaching links, partial registers and mismatched reports",()=>{
+    const damaged=structuredClone(d.state);
+    const duty=damaged.courses!.offers[0].duties[0];
+    const instructor=duty.faculty;
+    duty.faculty="missing";
+    expect(()=>reconcile(damaged)).toThrow(/teaching assignment/);
+    duty.faculty=instructor;
+    const sheet=Object.values(damaged.attendance!.records)[0];
+    const person=sheet.meeting.roster[0].id;
+    const mark=sheet.history[0].marks[person];
+    delete sheet.history[0].marks[person];
+    expect(()=>reconcile(damaged)).toThrow(/Incomplete attendance/);
+    sheet.history[0].marks[person]=mark+"P";
+    expect(()=>reconcile(damaged)).toThrow(/Invalid attendance revision/);
+    sheet.history[0].marks[person]=mark;
+    damaged.reporting!.runs[0].count++;
+    expect(()=>reconcile(damaged)).toThrow(/saved report/);
+  });
+
   it("provides a complete semester transcript, open work and populated service queues", () => {
     const rows = build(d.state, d.students[12], d.now, "exams").screen.tables
       .find((t) => t.title === "Academic progress")!.rows;

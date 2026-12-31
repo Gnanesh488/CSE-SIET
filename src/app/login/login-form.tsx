@@ -77,10 +77,9 @@ export default function LoginForm({
     return (
       <div className="configuration-note" role="status">
         <strong>Sign-in is disabled</strong>
-        <p>
-          Run <code>npm run setup:synthetic</code> and restart the development
-          server for a local preview.
-        </p>
+        {process.env.NODE_ENV === "development" && (
+          <p>Run <code>npm run setup:synthetic</code> and restart the development server for a local preview.</p>
+        )}
       </div>
     );
   return (

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.26 — 2026-12-31
+
+- Added an opt-in HTTP sandbox adapter with idempotent submissions, receipt polling, bounded retries and consent checks. Only a fixed test template leaves the worker.
+- Added a workspace readiness endpoint and a compiled-server check for isolation of private pages, API routes and development identities.
+- Expanded migration and restore checks for teaching assignments, historical attendance revisions, delivery references and saved report consistency.
+- Added a populated recovery exercise that reads all 14 saved report snapshots in four export formats.
+
 ## 2.0.0-dev.25 — 2026-12-31
 
 - Autosave encrypted offline marks and diary notes. Detect concurrent edits and restore the local item count after reopening.

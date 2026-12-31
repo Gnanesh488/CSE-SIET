@@ -25,14 +25,41 @@ export function reconcile(state: State) {
     if (person.kind === "student") students.add(person.id);
     if (person.photo && typeof person.photo !== "string") throw Error("Missing private photo.");
   }
-  const offers = new Set((state.courses?.offers ?? []).map(o => o.id));
+  const staff = new Set(people.filter(p=>p.kind==="faculty").map(p=>p.id));
+  const subjects = new Set((state.courses?.subjects ?? []).map(s=>s.id));
+  const offers = new Set<string>();
   for (const offer of state.courses?.offers ?? []) {
-    if (offer.seats.some(s => !students.has(s.student))) throw Error("Invalid enrolment.");
+    if (!offer.id || offers.has(offer.id) || !subjects.has(offer.subject) ||
+        offer.duties.some(d=>!staff.has(d.faculty))) throw Error("Invalid subject or teaching assignment.");
+    offers.add(offer.id);
+    if (offer.seats.some(s => !students.has(s.student)) ||
+        new Set(offer.seats.map(s=>s.student)).size !== offer.seats.length)
+      throw Error("Invalid enrolment.");
   }
-  const sheets = Object.values(state.attendance?.records ?? {});
-  for (const sheet of sheets) {
-    if (!offers.has(sheet.meeting.offer) || !sheet.history.length ||
-        sheet.meeting.roster.some(p => !students.has(p.id))) throw Error("Invalid attendance link.");
+  const sheets = Object.entries(state.attendance?.records ?? {});
+  for (const [id,{meeting,history}] of sheets) {
+    const roster = new Set(meeting.roster.map(p=>p.id));
+    if (meeting.id !== id || !offers.has(meeting.offer) || !history.length ||
+        !meeting.periods.length || !roster.size || roster.size !== meeting.roster.length ||
+        meeting.roster.some(p=>!students.has(p.id))) throw Error("Invalid attendance link.");
+    // Historical enrolment can differ from today's. Each actual revision must
+    // cover the roster captured with that class, including every lab period.
+    for (const change of history) {
+      if (Object.keys(change.marks).length !== roster.size) throw Error("Incomplete attendance revision.");
+      for (const group of [change.marks,change.adjusted ?? {}]) {
+        for (const [student,marks] of Object.entries(group)) {
+          if (!roster.has(student) || typeof marks !== "string" ||
+              marks.length !== meeting.periods.length || !/^[PA]+$/.test(marks))
+            throw Error("Invalid attendance revision.");
+        }
+      }
+    }
+  }
+  for (const run of state.reporting?.runs ?? []) {
+    const r=run.report;
+    if (!r || run.reference !== r.reference || run.source !== r.source ||
+        run.count !== r.rows.length || !r.columns.length ||
+        r.rows.some(row=>row.length !== r.columns.length)) throw Error("Inconsistent saved report.");
   }
   const books = Object.entries(state.assessments ?? {});
   for (const [id, book] of books) {
@@ -40,8 +67,11 @@ export function reconcile(state: State) {
       throw Error("Invalid assessment link.");
   }
   const events = state.campus?.events ?? [];
+  const messages=new Set(events.filter(e=>e.kind==="message").map(e=>e.id));
   let attachments = 0;
   for (const event of events) {
+    if ((event.kind==="delivery" || event.kind==="retryDelivery") && !messages.has(event.ref))
+      throw Error("Orphaned notice receipt.");
     for (const upload of event.files) {
       if (typeof upload.bytes !== "string" || !upload.bytes) throw Error("Missing attachment.");
       attachments++;

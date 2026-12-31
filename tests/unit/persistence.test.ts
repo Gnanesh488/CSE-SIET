@@ -1,3 +1,11 @@
+import { academicDemo } from "../../scripts/demo/academics";
+import { populateCampus } from "../../scripts/demo/campus";
+import { render } from "@/server/reports/files";
+import { parse as parseCsv } from "csv-parse/sync";
+import { PDFDocument } from "pdf-lib";
+import ExcelJS from "exceljs";
+import JSZip from "jszip";
+import { families } from "./notice-fixture";
 import { PGlite } from "@electric-sql/pglite";
 import { randomBytes, scryptSync } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -175,6 +183,49 @@ describe("linked storage", () => {
   beforeEach(async () => {
     await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
   });
+  it("restores the populated department and opens every saved report in four formats", async()=>{
+    const d=populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
+    const state: State = JSON.parse(JSON.stringify(d.state));
+    const files=bucket(), copy=bucket();
+    const open=()=>repository(rpc,key,files.provider);
+    const db=open();
+    await db.read();
+    await db.save(state,[]);
+    const pass=randomBytes(32).toString("hex");
+    const backup=await capture(open,"disposable-source",pass);
+    expect(backup.totals).toMatchObject({accounts:41,students:24,offers:12,gradebooks:12,reports:14});
+    expect(backup.totals.attendance).toBeGreaterThan(10);
+    files.files.clear();
+    await pg.exec("reset role; truncate app_private.preview_entities, app_private.preview_deliveries; update app_private.preview_head set linked=false,revision=0,manifest=''; set role service_role;");
+    const fresh=randomBytes(32).toString("hex");
+    const target=()=>repository(rpc,fresh,copy.provider);
+    const start=performance.now();
+    const recovery=await recoverWorkspace(backup.bytes,pass,target,"disposable-target");
+    expect(recovery.totals).toEqual(backup.totals);
+    const restored=await target().read();
+    expect(restored).toEqual(state);
+    console.log("Synthetic recovery",JSON.stringify({...recovery.totals,restoreMs:Math.round(performance.now()-start)}));
+    for (const run of restored!.reporting!.runs) {
+      const r=run.report;
+      const bundle=await JSZip.loadAsync(await render(r,"zip"),{checkCRC32:true});
+      expect(JSON.parse(await bundle.file("source.json")!.async("text")))
+        .toMatchObject({reference:r.reference,rows:r.rows.length,source:r.source});
+      const csv=parseCsv(await bundle.file("report.csv")!.async("nodebuffer"),{bom:true});
+      expect(csv).toHaveLength(r.rows.length+1);
+      expect(csv[0]).toEqual(r.columns);
+      const book=new ExcelJS.Workbook();
+      await book.xlsx.load(await bundle.file("report.xlsx")!.async("arraybuffer"));
+      const sheet=book.getWorksheet("Report")!;
+      expect(sheet.rowCount).toBe(r.rows.length+1);
+      for(const [i,row] of [r.columns,...r.rows].entries())
+        expect(row.map((_,j)=>sheet.getCell(i+1,j+1).text)).toEqual(row);
+      const doc=await JSZip.loadAsync(await bundle.file("report.docx")!.async("nodebuffer"),{checkCRC32:true});
+      expect(await doc.file("word/document.xml")!.async("text")).toContain(r.reference);
+      const pdf=await PDFDocument.load(await bundle.file("report.pdf")!.async("uint8array"));
+      expect(pdf.getPageCount()).toBeGreaterThan(0);
+    }
+  },120000);
+
   it("recovers private files and linked records under fresh keys without replaying deliveries", async () => {
     const source = bucket(), dest = bucket();
     const open = () => repository(rpc,key,source.provider);
@@ -320,6 +371,39 @@ describe("linked storage", () => {
     await expect(db.save(attached(),[])).rejects.toThrow(/Missing/);
     expect(await repository(rpc,key).read()).toBeNull();
   });
+  it("reuses the sandbox operation after a failed SQL commit and resumes receipt polling after restart",async()=>{
+    const state = {...structuredClone(seed),...families(1),accounts:seed.accounts};
+    const db = repository(rpc,key);
+    await db.read();
+    await db.save(state,[]);
+    const calls: string[] = [];
+    const env = {SIET_NOTICE_MODE:"sandbox",SIET_NOTICE_URL:"https://gateway.example.invalid",
+      SIET_NOTICE_TOKEN:randomBytes(32).toString("hex"),SIET_SYNTHETIC_DEV:"1",
+      SIET_STORAGE_MODE:"supabase-preview",SIET_REPORT_WORKER:"external"};
+    vi.stubGlobal("fetch",vi.fn(async(url:string,init:RequestInit)=>{
+      const id=url.split("/").at(-1)!;
+      calls.push(init.method+":"+id);
+      return Response.json({key:id,channel:"SMS",sandbox:true,receipt:"opaque_12345",
+        status:init.method==="GET"?"delivered":"accepted"});
+    }));
+    try {
+      const broken=repository(async(method,args)=>{
+        if(method==="save") throw Error("Commit interrupted");
+        return rpc(method,args);
+      },key);
+      await expect(runJobs(broken,10,env)).rejects.toThrow("Commit interrupted");
+      expect((await runJobs(repository(rpc,key),20,env)).awaiting).toBe(1);
+      expect(calls[0]).toEqual(calls[1]);
+      expect((await runJobs(repository(rpc,key),60019,env)).confirmed).toBe(0);
+      expect((await runJobs(repository(rpc,key),60020,env)).confirmed).toBe(1);
+      await runJobs(repository(rpc,key),180020,env);
+      expect(calls).toEqual([calls[0],calls[0],calls[0].replace("PUT","GET")]);
+      const after=await repository(rpc,key).read();
+      expect(after?.campus?.events.filter(e=>e.kind==="delivery").map(e=>e.v.status))
+        .toEqual(["Awaiting receipt","Sandbox confirmed"]);
+      expect(JSON.stringify(after?.audit)).not.toMatch(/opaque_12345|summary|child-/);
+    } finally { vi.unstubAllGlobals(); }
+  },20000);
   it("commits a notice-only worker tick once across competing database workers", async () => {
     const state = structuredClone(seed);
     const contact = {guardian:"Synthetic",guardianPhone:"0000000000"};

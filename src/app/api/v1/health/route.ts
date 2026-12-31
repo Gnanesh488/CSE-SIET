@@ -3,10 +3,11 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const remote = process.env.SIET_STORAGE_MODE === "supabase-preview";
   const store = await getStore().catch(() => null);
-  if (remote && !store) return json({ status: "unavailable", database: "unavailable" }, 503);
+  if (remote && !store) return json({ status: "unavailable", ready:false, database: "unavailable" }, 503);
   return json({
     status: "ok",
-    release: "2.0.0-dev.25",
+    ready: Boolean(store),
+    release: "2.0.0-dev.26",
     authentication: store?.external
       ? "supabase-sandbox"
       : store

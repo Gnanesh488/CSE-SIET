@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Integration and release checks · 2.0.0-dev.26
+
+[Integration checks and operating instructions](docs/implementation/integration-validation.md) cover the test notification gateway, linked workspace recovery and report verification. Run `npm run check` for the compiled application checks too. Production authentication is disabled. Use `/api/v1/ready` to check workspace availability. A healthy process alone cannot serve the department.
+
 ## Offline attendance recovery · 2.0.0-dev.25
 
 [Prepare a teaching week](docs/implementation/persistence-offline.md#try-offline-attendance) and wait for the saved indicator before closing the offline page. Return to Attendance in the same session to confirm synchronization. Changes to a submitted class and drafts transferred after the deadline require online review. [Review conflicts and corrections](docs/implementation/p1-attendance.md#test-offline-and-retry).
