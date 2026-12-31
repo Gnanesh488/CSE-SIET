@@ -25,6 +25,7 @@ export type Meeting = Lesson &
   };
 export type Change = {
   adjusted?: Marks;
+  leaveCredits?: Record<string, string[]>;
   marks: Marks;
   at: number;
   by: string;
@@ -40,6 +41,8 @@ export type Ticket = {
   reason: string;
   adjustment: boolean;
   changes: Marks;
+  before?: Marks;
+  leaveId?: string;
   at: number;
   status: "Pending" | "Approved" | "Rejected" | "Superseded";
   decision?: string;

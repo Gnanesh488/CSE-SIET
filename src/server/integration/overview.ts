@@ -417,7 +417,7 @@ export function overview(state: State, a: Actor, now: number) {
     task(
       "Attendance requests",
       v.tickets.filter((t) => t.status === "Pending").length,
-      "attendance",
+      "attendance?tab=requests",
     );
     metric(
       "Attendance shortages",

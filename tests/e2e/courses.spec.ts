@@ -76,7 +76,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     return id;
   }
   await publish("year", calendar);
-  const scheme = await publish("scheme", example.scheme);
+  const scheme = await publish("scheme", { ...example.scheme, adjustment: "Separately approved adjustment" });
   await publish("batch", { ...example.batch, scheme });
   for (const [kind, data] of Object.entries({
     faculty: {
@@ -550,6 +550,39 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect(
     (await student.request.get("/api/v1/campus?area=leave")).status(),
   ).toBe(403);
+  // One absent period is credited and later withdrawn, without editing actuals.
+  await faculty.goto("/app/campus?area=leave");
+  await expect(faculty.getByText("Synthetic event", { exact: true })).toHaveCount(0);
+  await click(faculty, /Request attendance credit/);
+  await modal.getByRole("checkbox").check();
+  await modal.getByLabel(/Verification reference without/).fill("OD register 14");
+  await click(faculty, "Confirm and save");
+  await expect(faculty.getByText("Awaiting HOD", { exact: true })).toBeVisible();
+  await hod.getByRole("link", { name: "Open pending attendance requests" }).click();
+  await expect(hod.getByLabel("Request status")).toHaveValue("Pending");
+  await hod.getByLabel("Request type").selectOption("Leave / OD");
+  await expect(hod.getByText(/Absent → Credited/)).toBeVisible();
+  await hod.getByLabel("Decision reason").fill("Reviewed period");
+  await click(hod, "Approve adjustment");
+  await expect(hod.getByText("Request updated.")).toBeVisible();
+  await hod.getByLabel("Request status").selectOption("Approved");
+  await expect(hod.getByText(/Absent → Credited/)).toBeVisible();
+  await click(student, "Refresh");
+  await expect(student.getByText("Linked credit", { exact: true })).toBeVisible();
+  await click(student, "Request cancellation");
+  await leave.getByLabel("Reason or verification reference").fill("Event cancelled");
+  await click(student, "Confirm and save");
+  await expect(student.getByText(/Request cancellation · Saved/)).toBeVisible();
+  await hod.goto("/app/campus?area=leave");
+  await click(hod, /Review cancellation.*Withdraw 1 linked/);
+  await hod.getByRole("dialog").getByLabel("Decision").selectOption("Approve");
+  await hod.getByRole("dialog").getByLabel("Reason or verification reference").fill("Confirmed cancellation");
+  await click(hod, "Confirm and save");
+  await expect(hod.getByText("Cancelled", { exact: true })).toBeVisible();
+  const revised = (await (await student.request.get("/api/v1/attendance")).json()).sheets[0].history;
+  expect(Object.values(revised.at(-2).adjusted)).toEqual(["P"]);
+  expect(Object.values(revised.at(-1).marks)).toEqual(["A"]);
+  expect(revised.at(-1).adjusted).toBeUndefined();
   // The anonymous reference never appears in the URL or a reviewer download.
   await student.getByRole("button", { name: "Grievances & surveys" }).click();
   await student.getByRole("button", { name: "File anonymously" }).click();

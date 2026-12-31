@@ -1,3 +1,4 @@
+import { creditSources, validateLeave } from "./leave";
 import { createHash, randomUUID } from "node:crypto";
 import {
   attendanceAccess,
@@ -210,6 +211,7 @@ export function record(
   a: Actor,
   b: Record<string, unknown>,
   now: number,
+  sourceLeave?: string,
 ) {
   const v = attendance(state, a, now),
     s = v.sheets.find((x) => x.id === b.session),
@@ -222,7 +224,7 @@ export function record(
   });
   check(typeof b.key === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(b.key));
   const operation = digest([a.account.id, a.active.id, b.key]),
-    hash = digest(b);
+    hash = sourceLeave ? digest([b, sourceLeave]) : digest(b);
   if (ledger.receipts[operation]) {
     check(
       ledger.receipts[operation] === hash,
@@ -240,7 +242,7 @@ export function record(
   );
   const by = a.account.identifier,
     prior = latest(s);
-  function apply(marks: Marks, reason: string, adjustment = false) {
+  function apply(marks: Marks, reason: string, adjustment = false, leaveId?: string) {
     const sheet = s!;
     validate(sheet, marks);
     check(
@@ -281,6 +283,7 @@ export function record(
       at: now,
       marks: adjustment ? prior : marks,
       adjusted,
+      ...creditSources(sheet.history.at(-1), adjusted, leaveId),
     });
     for (const t of ledger.tickets)
       if (t.session === sheet.id && t.status === "Pending")
@@ -327,7 +330,16 @@ export function record(
       ),
       "A request is already pending.",
     );
+    if (sourceLeave) {
+      check(adjustment);
+      validateLeave(state, s, sourceLeave, changes);
+      check(!ledger.tickets.some((t) =>
+        t.session === s.id && t.leaveId === sourceLeave && t.status === "Pending"),
+        "A credit request already exists for this application and session.");
+    }
     ledger.tickets.push({
+      ...(sourceLeave ? { leaveId: sourceLeave } : {}),
+      before: Object.fromEntries(Object.keys(changes).map((id) => [id, baseline[id] ?? ""])),
       id: randomUUID(),
       session: s.id,
       base: s.base,
@@ -355,10 +367,15 @@ export function record(
         t.base === s.base,
         "Request is stale. Reject it and ask for a fresh request.",
       );
+      if (t.leaveId) {
+        check(t.adjustment);
+        validateLeave(state, s, t.leaveId, t.changes);
+      }
       apply(
         { ...(t.adjustment ? effective(s) : prior), ...t.changes },
         reason,
         t.adjustment,
+        t.leaveId,
       );
     }
     Object.assign(t, {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.21 — 2026-12-31
+
+- Added period selection for approved student leave and OD. Stored the original marks on new requests so later changes do not rewrite the comparison.
+- Added a cancellation review with linked period and request counts. HOD approval records a new attendance revision for affected sheets, preserves unrelated adjustments and closes outstanding linked requests.
+- Added request filters, a dashboard shortcut, cancellation reminders, five integration tests and a browser scenario covering approval and withdrawal.
+
 ## 2.0.0-dev.20 — 2026-12-31
 
 - Restricted new coordinator, lab and office appointments to supported responsibilities. Added expiry review and India time handling.

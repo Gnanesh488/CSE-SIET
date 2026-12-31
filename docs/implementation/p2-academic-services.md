@@ -42,7 +42,16 @@ Faculty propose topics with module, outcome code, teaching part, planned hours a
 
 Set annual faculty categories and balances as HOD. The preview counts inclusive calendar days within one year. Split a cross-year request. Arrange cover or reschedule duties before approving faculty leave. Review approved absences by month. Cancellation requires HOD review and preserves the prior decision.
 
-Mentors verify student requests. The HOD sets a per-application day limit or delegates a particular roster to its teacher with an expiry date. Zero disables delegation. A delegated teacher sees the minimum details for verified pending requests. The HOD retains a direct decision path. Approved absence does not rewrite actual attendance. For an eligible scheme the teacher can propose a separate attendance credit for the class, subject to independent review in Attendance. Reconcile existing credits separately if leave is cancelled.
+Mentors verify student requests. The HOD sets a per-application day limit or delegates a particular roster to its teacher with an expiry date. Zero disables delegation. A delegated teacher sees the minimum details for verified pending requests. The HOD retains a direct decision path. Approved absence does not rewrite actual attendance. Use the following process for schemes that allow separate attendance adjustments.
+
+1. The teacher records actual marks in **Attendance**. Open **Leave & OD** to compare actual and adjusted periods. The assigned teacher sees class details without the student's reason or attachments.
+2. Select **Request attendance credit**, choose one or more absent periods and enter a verification reference without personal information. The credit stays pending until an independent HOD approves it.
+3. Open **Pending attendance requests** and filter by **Leave / OD**. Review the student, class, changes and reference. Before applying the credit, the server checks the current register and the approved application again.
+4. The applicant may request cancellation. Until approval the application remains in force. The HOD sees the number of linked periods and pending credits. Rejection leaves them intact. Approval closes pending linked requests and withdraws linked credits in a new revision. Any other open requests for a revised register must be resubmitted. Refresh after a conflict.
+
+For example, if one absence has a separate manual credit and a second has a linked OD credit, cancellation restores the second absence to the adjusted total. Actual attendance remains zero out of two. Adjusted attendance falls from two out of two to one out of two.
+
+**Older records** have no reliable application link. Review those credits manually, including pending requests from before dev.21. Direct adjustments made in Attendance are also independent. Confirm the cancellation policy with the institution before use with official records.
 
 ## Parent communication
 

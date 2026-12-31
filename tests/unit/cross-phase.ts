@@ -12,7 +12,7 @@ import { enqueue } from "@/server/campus/parents";
 import { change, home, tick } from "@/server/reports/service";
 import { preview, sources } from "@/server/reports/sources";
 import { blank } from "@/shared/reports";
-import { attendance } from "@/server/attendance/service";
+import { attendance, record } from "@/server/attendance/service";
 import { reports } from "@/shared/attendance";
 import { assignMentor } from "@/server/integration/overview";
 import { accountTotals } from "@/server/campus/budget";
@@ -152,6 +152,105 @@ export function crossPhase(actor: (role: Role, id?: string) => Actor, register: 
       letter
     };
   }
+  describe("Leave and attendance reconciliation", () => {
+    function absence(policy = "Separately approved adjustment") {
+      const reg = register();
+      const scheme = reg.state.academics!.entries.find((e) => e.id === "scheme")!;
+      scheme.data = { ...scheme.data, adjustment: policy };
+      const f = setup(reg.state);
+      const { state, send, view } = f;
+      reg.apply({ ...reg.op(), marks: { S1: "AA" } });
+      const application = send(s, "leave", "apply", {
+        type: "Medical", start: day, end: day, reason: "Private note",
+      });
+      send(hod, "leave", "decide:", approve);
+      const request = (periods = "1") => send(teacher, "leave", "credit:", { periods, reason });
+      const review = () => record(state, hod, {
+        ...reg.op(), action: "approve", ticket: state.attendance!.tickets.at(-1)!.id,
+      }, n);
+      const summary = () => reports(attendance(state, s, n)).summary[0];
+      const cancel = () => send(s, "leave", "cancel:", { reason });
+      const revoke = () => send(hod, "leave", "cancelDecision:", approve);
+      const screen = (a: Actor) => view(a, "leave").screen;
+      const sheet = () => attendance(state, teacher, n).sheets[0];
+      return { ...f, request, review, summary, cancel, revoke, screen, sheet, reg, application };
+    }
+    it("restricts the form to assigned teachers and absent periods and hides confidential details", () => {
+      const f = absence();
+      expect(JSON.stringify(f.screen(teacher))).not.toMatch(/Private note|Medical/);
+      expect(JSON.stringify(f.screen(other))).not.toContain("Attendance by period");
+      expect(JSON.stringify(f.screen(faculty))).not.toContain("credit:");
+      expect(() => f.request("0,0")).toThrow();
+      expect(() => f.request("2")).toThrow();
+      f.request();
+      expect(f.screen(teacher).forms.some((q) => q.id.startsWith("credit:"))).toBe(false);
+      expect(f.summary().credited).toBe(0);
+      expect(f.state.attendance!.tickets[0]).toMatchObject({
+        leaveId: f.application.id, changes: { S1: "AP" }, before: { S1: "AA" },
+      });
+      f.review();
+      expect(f.summary()).toMatchObject({ actual: "0.00%", percent: "50.00%" });
+      expect(JSON.stringify(attendance(f.state, s, n))).not.toContain(f.application.id);
+      expect(f.screen(teacher).forms.find((q) => q.id.startsWith("credit:"))!.fields[0].options)
+        .toEqual([["0", f.sheet().periods[0]]]);
+      expect(absence("Actual only").screen(teacher).forms.some((q) => q.id.startsWith("credit:"))).toBe(false);
+    });
+    it("closes pending credits on cancellation without creating a register revision", () => {
+      const f = absence();
+      f.request("0,1");
+      f.cancel();
+      expect(f.table("leave", "Cancellation review")[0].slice(-2)).toEqual(["0", "1"]);
+      f.revoke();
+      expect(f.state.attendance!.tickets[0].status).toBe("Superseded");
+      expect(() => f.review()).toThrow();
+      expect(f.sheet().history).toHaveLength(1);
+      expect(f.summary().credited).toBe(0);
+    });
+    it("retains separate credit, preserves actuals and blocks stale offline changes after withdrawal", () => {
+      const f = absence();
+      f.reg.apply({ ...f.reg.op(), action: "request", adjustment: true, leaveId: f.application.id });
+      expect(f.state.attendance!.tickets[0].leaveId).toBeUndefined();
+      f.review();
+      f.request();
+      f.review();
+      expect(f.summary().credited).toBe(2);
+      Object.assign(f.state, joinState(splitState(f.state, randomBytes(32))));
+      const stale = f.reg.op();
+      f.cancel();
+      expect(f.table("leave", "Cancellation review")[0].slice(-2)).toEqual(["1", "0"]);
+      f.revoke();
+      expect(f.sheet().history.at(-2)?.adjusted).toEqual({ S1: "PP" });
+      expect(f.sheet().history.at(-1)).toMatchObject({ marks: { S1: "AA" }, adjusted: { S1: "PA" } });
+      expect(f.summary()).toMatchObject({ actual: "0.00%", percent: "50.00%", credited: 1 });
+      expect(f.state.audit.some((a) => a.action === "attendance-leave-cancellation")).toBe(true);
+      expect(() => f.reg.apply(stale)).toThrow(/Conflict/);
+    });
+    it("requires a fresh impact review after credit approval and retains credit if cancellation is rejected", () => {
+      const f = absence();
+      f.request("0,1");
+      f.cancel();
+      const stale = f.screen(hod);
+      f.review();
+      expect(() => update(f.state, hod, n, {
+        area: "leave", date: day, version: stale.version, key: crypto.randomUUID(),
+        command: "cancelDecision:" + f.application.id, values: approve,
+      })).toThrow(/page changed/);
+      f.send(hod, "leave", "cancelDecision:", { decision: "Reject", reason });
+      expect(f.summary().credited).toBe(2);
+      f.reg.apply(f.reg.op());
+      f.cancel();
+      f.revoke();
+      expect(f.summary()).toMatchObject({ present: 1, credited: 1 });
+      expect(f.sheet().history.at(-1)?.leaveCredits).toBeUndefined();
+    });
+    it("revalidates the application at approval even for an imported pending request", () => {
+      const f = absence();
+      f.request();
+      f.state.campus!.events.find((e) => e.id === f.application.id)!.v.end = "2026-10-04";
+      expect(() => f.review()).toThrow(/approved application/);
+      expect(f.summary().credited).toBe(0);
+    });
+  });
   describe("Cross-phase audit", () => {
     it("round trips real cross-phase fixtures through linked records without changing reports", () => {
       const key = randomBytes(32);

@@ -342,6 +342,11 @@ export default function Desk({
               }) });
             }} />
           )}
+          {v.area === "leave" && (role === "hod" || role === "faculty") && (
+            <p className="camp-info">
+              <a href="/app/attendance?tab=requests">Open pending attendance requests</a>
+            </p>
+          )}
           {v.tips.map((t) => (
             <p className="camp-info" key={t}>
               {t}

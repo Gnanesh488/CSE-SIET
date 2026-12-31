@@ -3,6 +3,7 @@ import {
   type Event,
   field,
   pick,
+  multi,
   pair,
   amount,
   files,
@@ -17,7 +18,8 @@ import { guardWeeks } from "../timetable/service";
 import { settings } from "../timetable/engine";
 import { stamp } from "@/shared/campus";
 import { attendance, record } from "../attendance/service";
-import { effective } from "@/shared/attendance";
+import { cancellationImpact, withdrawCredits } from "../attendance/leave";
+import { effective, latest } from "@/shared/attendance";
 import { randomUUID } from "node:crypto";
 import type { State } from "../auth/policy";
 import { assigned } from "@/shared/courses";
@@ -266,14 +268,19 @@ export function leave(x: Context) {
         max +
         " days. Longer requests need HOD review.",
     );
+  if (hod || student || faculty)
+    screen.tips.push(
+      "Approved cancellations withdraw linked credits only. Review older or separate credits manually. A new register revision supersedes other open requests for that session.",
+    );
+  const register = hod || faculty || student ? attendance(state, x.a, x.now) : undefined;
+  const lessons = x.lessons();
   for (const e of all("leave")) {
     const v = e.v,
       owner = e.by === uid && self === e.ref,
       p = x.students.find((p) => p.id === e.ref);
     const mentor =
       p && x.role === "mentor" && x.mentor(p)?.grant === x.a.active.id;
-    const affected = x
-      .lessons()
+    const affected = lessons
       .filter(
         (l) => l.teacher === e.ref && l.date >= v.start && l.date <= v.end,
       );
@@ -404,58 +411,82 @@ export function leave(x: Context) {
         request &&
         !last("cancelDecision", request.id) &&
         ["Approve", "Pending"].includes(status)
-      )
+      ) {
+        const impact = cancellationImpact(state, e.id);
+        const warning = v.staff === "no"
+          ? " · Withdraw " + impact.count + " linked periods and close " +
+            impact.pending.length + " pending credit requests"
+          : "";
+        if (v.staff === "no")
+          row("Cancellation review", "Student|Start|Through|Linked periods to withdraw|Pending credits to close", [
+            name(e.ref), v.start, v.end, impact.count, impact.pending.length,
+          ]);
         form(
           "cancelDecision:" + e.id,
-          "Review cancellation · " + request.v.reason,
+          "Review cancellation · " + request.v.reason + warning,
           [choice, reason],
           (d) => {
             add("cancelDecision", request.id, d);
-            if (d.decision === "Approve") add("cancelled", e.id, d);
+            if (d.decision === "Approve") {
+              if (v.staff === "no") withdrawCredits(state, x.a, x.now, e.id);
+              add("cancelled", e.id, d);
+            }
           },
           group,
         );
-    }
-    if (faculty && p && status === "Approve") {
-      for (const s of attendance(state, x.a, x.now).sheets.filter(
-        (s) =>
-          s.date >= v.start &&
-          s.date <= v.end &&
-          s.roster.some((t) => t.id === p.id),
-      )) {
-        const mark = effective(s)[p.id];
-        row(
-          "Approved student absences",
-          "Student|Session|Date|Kind|Recorded / credited",
-          [name(p.id), s.title, s.date, v.type, mark ?? "Pending"],
-        );
-        if (
-          mark?.includes("A") &&
-          s.adjustment === "Separately approved adjustment"
-        )
-          form(
-            "credit:" + e.id + ":" + s.id,
-            "Request attendance credit · " + s.title + " · " + s.date,
-            [reason],
-            (d) => {
-              record(
-                state,
-                x.a,
-                {
-                  key: randomUUID(),
-                  action: "request",
-                  session: s.id,
-                  base: s.base,
-                  adjustment: true,
-                  marks: { ...effective(s), [p.id]: "P".repeat(mark.length) },
-                  reason: v.type + " " + e.id.slice(0, 8) + " " + d.reason,
-                },
-                x.now,
-              );
-            },
-            group,
-          );
       }
+    }
+    if (!register || v.staff !== "no" || status !== "Approve" ||
+        !(hod || owner || (faculty && p))) continue;
+    for (const s of register.sheets) {
+      if (s.date < v.start || s.date > v.end || s.kind === "Cancelled" ||
+          !s.roster.some((t) => t.id === e.ref)) continue;
+      const actual = latest(s)[e.ref];
+      const mark = effective(s)[e.ref];
+      const linked = state.attendance?.records[s.id]?.history.at(-1)?.leaveCredits?.[e.ref];
+      const pending = state.attendance?.tickets.find((t) =>
+        t.leaveId === e.id && t.session === s.id && t.status === "Pending");
+      const allowed = s.adjustment === "Separately approved adjustment";
+      const options: [string, string][] = [];
+      for (const [i, period] of s.periods.entries()) {
+        const awaiting = pending?.changes[e.ref]?.[i] === "P" && mark?.[i] === "A";
+        const label = !actual ? "Awaiting entry"
+          : actual[i] === "P" ? "Present"
+          : linked?.[i] === e.id ? "Linked credit"
+          : mark[i] === "P" ? "Separate credit"
+          : awaiting ? "Awaiting HOD"
+          : !allowed ? "Actual only"
+          : !s.available ? "Unavailable" : "Eligible for review";
+        row("Attendance by period", "Student|Session|Date|Period|Actual|Adjusted|Credit status", [
+          name(e.ref), s.title, s.date, period,
+          !actual ? "—" : actual[i] === "P" ? "Present" : "Absent",
+          !mark ? "—" : mark[i] === "P" ? "Present" : "Absent", label,
+        ]);
+        if (mark?.[i] === "A") options.push([String(i), period]);
+      }
+      if (!faculty || !allowed || !s.available || !options.length || pending ||
+          register.tickets.some((t) => t.session === s.id && t.status === "Pending" && t.base === s.base))
+        continue;
+      form(
+        "credit:" + e.id + ":" + s.id,
+        "Request attendance credit · " + s.title + " · " + s.date + " " + s.start,
+        [multi("periods", "Absent periods to credit", options),
+         field("reason", "Verification reference without personal details")],
+        (d) => {
+          const selected = new Set(d.periods.split(","));
+          const value = Array.from(mark, (ch, i) => selected.has(String(i)) ? "P" : ch).join("");
+          record(state, x.a, {
+            key: randomUUID(),
+            action: "request",
+            session: s.id,
+            base: s.base,
+            adjustment: true,
+            marks: { ...effective(s), [e.ref]: value },
+            reason: d.reason,
+          }, x.now, e.id);
+        },
+        name(e.ref) + " · " + v.start,
+      );
     }
   }
 }

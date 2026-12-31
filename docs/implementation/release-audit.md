@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Leave and attendance · 2.0.0-dev.21
+
+The [period credit workflow](p2-academic-services.md#leave-and-od) links new requests to approved applications. The tests cover a stale cancellation review, a changed application, a pending request, an offline conflict and a mix of linked and independent credits. Older adjustments need manual reconciliation. Institutional policy confirmation remains open.
+
 ## Role verification · 2.0.0-dev.20
 
 The [access review](access-review.md) covers base roles, temporary responsibilities, directory history, session changes and scheduled report authorization in the synthetic workspace. Institutional acceptance and independent security review remain open.

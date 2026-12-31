@@ -197,6 +197,15 @@ export function alerts(
     );
     count(
       "leave",
+      "Leave cancellations",
+      all("leave").filter((e) => {
+        const request = last("cancel", e.id);
+        return request && e.by !== a.account.id && !last("cancelDecision", request.id) &&
+          !last("cancelled", e.id) && last("leaveDecision", e.id)?.v.decision !== "Reject";
+      }).length,
+    );
+    count(
+      "leave",
       "Leave requests",
       all("leave").filter(
         (e) => !last("leaveDecision", e.id) && !last("cancelled", e.id),

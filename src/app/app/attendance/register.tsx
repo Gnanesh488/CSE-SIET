@@ -55,13 +55,21 @@ type Decision = {
 export default function Register({
   initial,
   csrf,
+  requests,
 }: {
+  requests: boolean;
   initial: View;
   csrf: string;
 }) {
   const [v, set] = useState(initial),
     [id, select] = useState(""),
-    [tab, show] = useState(initial.mode === "student" ? "Reports" : "Register");
+    [tab, show] = useState(requests ? "Requests" : initial.mode === "student" ? "Reports" : "Register"),
+    [status, filterStatus] = useState(requests ? "Pending" : "All"),
+    [source, filterSource] = useState("All");
+  const tickets = v.tickets.filter((t) =>
+    (status === "All" || status === t.status) &&
+    (source === "All" || source === (t.leaveId ? "Leave / OD" : t.adjustment ? "Other credit" : "Actual attendance")),
+  );
   const [queue, list] = useState<Draft[]>([]),
     [online, network] = useState(true),
     [busy, working] = useState(false),
@@ -352,8 +360,27 @@ export default function Register({
           <Report v={v} />
         ) : tab === "Requests" ? (
           <>
-            {!v.tickets.length && <p>No requests to review.</p>}
-            {v.tickets
+            <div className="rec-actions">
+              <label>
+                Request status
+                <select value={status} onChange={(e) => filterStatus(e.target.value)}>
+                  {["All", "Pending", "Approved", "Rejected", "Superseded"].map((item) =>
+                    <option key={item}>{item}</option>)}
+                </select>
+              </label>
+              {v.mode !== "student" && (
+                <label>
+                  Request type
+                  <select value={source} onChange={(e) => filterSource(e.target.value)}>
+                    {["All", "Leave / OD", "Other credit", "Actual attendance"].map((item) =>
+                      <option key={item}>{item}</option>)}
+                  </select>
+                </label>
+              )}
+              <span aria-live="polite">{tickets.length} of {v.tickets.length} requests</span>
+            </div>
+            {!tickets.length && <p>{v.tickets.length ? "No matching requests." : "No requests to review."}</p>}
+            {tickets
               .slice()
               .reverse()
               .map((t) => {
@@ -362,20 +389,30 @@ export default function Register({
                   <article className="rec-card" key={t.id}>
                     <h2>
                       {t.status} · {t.by} ·{" "}
-                      {t.adjustment ? "Adjusted credit" : "Actual attendance"}
+                      {t.leaveId ? "Leave / OD credit" : t.adjustment ? "Adjusted credit" : "Actual attendance"}
                     </h2>
                     <p>{describe(s)}</p>
                     <p>
                       {t.reason} · {stamp(t.at)}
                     </p>
-                    {Object.entries(t.changes).map(([id, value]) => (
-                      <p key={id}>
-                        {s.roster.find((p) => p.id === id)?.usn} ·{" "}
-                        {(t.adjustment ? effective(s) : latest(s))[id] ??
-                          "Unmarked"}{" "}
-                        → {value}
-                      </p>
-                    ))}
+                    {Object.entries(t.changes).map(([id, value]) => {
+                      const before = t.before?.[id] ??
+                        (t.base === s.base ? (t.adjustment ? effective(s) : latest(s))[id] : undefined);
+                      return (
+                        <div key={id}>
+                          <strong>{s.roster.find((p) => p.id === id)?.usn}</strong>
+                          {s.periods.map((period, i) => {
+                            if (before?.[i] === value[i]) return null;
+                            const from = before?.[i] === "P" ? "Present" : before?.[i] === "A" ? "Absent" : "Unmarked";
+                            const to = value[i] === "P" ? (t.adjustment ? "Credited" : "Present") : "Absent";
+                            return <p key={period}>{period} · {before === undefined ? "Requested " : from + " → "}{to}</p>;
+                          })}
+                        </div>
+                      );
+                    })}
+                    {t.status === "Pending" && s.base !== t.base && (
+                      <p className="rec-notice">The register changed. Reject this request and ask for a new one.</p>
+                    )}
                     {t.decision && (
                       <p>
                         {t.reviewer} · {t.decision}

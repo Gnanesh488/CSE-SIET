@@ -4,7 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.20 · Role assignments and session checks**
+**2.0.0-dev.21 · Leave, OD and attendance**
+
+[Review and cancel period credits](docs/implementation/p2-academic-services.md#leave-and-od) · [Integration tests](tests/unit/cross-phase.ts)
+
+Teachers can select absent periods for credit after leave approval. The HOD reviews the proposed changes in Attendance. Approving a cancellation withdraws only the credits linked to that application. Original marks remain in the register. Credits created before this version require manual review.
+
+### Role assignments and session checks
 
 [Eight-role access review](docs/implementation/access-review.md) · [Permission tests](tests/unit/role-boundaries.test.ts)
 
