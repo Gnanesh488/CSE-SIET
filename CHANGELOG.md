@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.23 — 2026-12-31
+
+- Added a one-command local department demo and a Windows launcher with fresh credentials, separate storage and a demo-only account picker.
+- Linked two cohorts to 12 classes and four timetable weeks. Added practice attendance, internal marks, submissions, quizzes, full and incomplete results, service records, accreditation examples and report snapshots.
+- Indexed repeated event lookups within each campus view and kept the index current after writes.
+- Added role, transcript, scope and cross-module fixture tests and a mobile Chromium walkthrough.
+
 ## 2.0.0-dev.22 — 2026-12-31
 
 - Added a mobile assignment overview, deadline filters, evaluation reminders and a role-scoped submission report.

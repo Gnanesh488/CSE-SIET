@@ -31,8 +31,10 @@ import { ROLE_LABELS, type PublicSession } from "@/server/auth/domain";
 const subscribe = () => () => {};
 export default function Workspace({
   initial,
+  demo,
   external,
 }: {
+  demo?: boolean;
   initial: PublicSession;
   external: boolean;
 }) {
@@ -116,7 +118,7 @@ export default function Workspace({
           </button>
         </header>
         <div className="workspace-body">
-          <p className="eyebrow dark">WORKSPACE / OVERVIEW</p>
+          <p className="eyebrow dark">{demo ? "LOCAL DEMO / FICTIONAL RECORDS" : "WORKSPACE / OVERVIEW"}</p>
           <h1>Welcome, {session.name}</h1>
           <p className="muted">
             Manage your active role and department context.

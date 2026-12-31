@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession, getStore } from "@/server/auth/runtime";
+import { demoMode, getSession, getStore } from "@/server/auth/runtime";
 import LoginForm from "./login-form";
 export const dynamic = "force-dynamic";
 import {
@@ -50,15 +50,16 @@ export default async function LoginPage() {
       <section className="login-content">
         <div className="login-card">
           <div className="status-chip">
-            <span /> DEVELOPMENT PREVIEW
+            <span /> {demoMode ? "LOCAL DEMO · FICTIONAL RECORDS" : "DEVELOPMENT PREVIEW"}
           </div>
           <h2>Sign in</h2>
           <p className="muted">
-            {store?.external
+            {demoMode ? "Choose a demo account and use the password in your private terminal." : store?.external
               ? "Use your linked Supabase sandbox credentials."
               : "Use your locally generated synthetic identifier and password."}
           </p>
           <LoginForm
+            demo={demoMode}
             enabled={Boolean(store)}
             external={!!store?.external}
           />
@@ -70,7 +71,7 @@ export default async function LoginPage() {
             </span>
           </div>
         </div>
-        <footer>SIET Department Management System · v2.0.0-dev.22</footer>
+        <footer>SIET Department Management System · v2.0.0-dev.23</footer>
       </section>
     </main>
   );

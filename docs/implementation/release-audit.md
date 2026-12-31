@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Interactive demo · 2.0.0-dev.23
+
+The [demonstration](demo.md) exercises connected records across all eight roles. [Synthetic tests](../../tests/unit/demo.test.ts) check account parsing, role-specific views, incomplete work, a full transcript, attendance and submission visibility. [The browser scenario](../../tests/e2e/demo.spec.ts) uses a narrow viewport and an isolated account. These checks do not establish official calculation correctness, real-device reliability, institutional acceptance or production capacity. The 16 review gates remain open or blocked.
+
 ## Coursework and IA · 2.0.0-dev.22
 
 [Coursework checks](../../tests/unit/courses.test.ts) cover corrections after publication, draft and dispute protection, independent feedback, missing work, team privacy, physical deadlines, summary rounding and stale submissions. Confirm local policy for recording physical receipts and reviewing historical feedback before institutional use.

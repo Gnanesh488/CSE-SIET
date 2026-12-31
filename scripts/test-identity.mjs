@@ -1,4 +1,5 @@
 // Runs only in a fresh checkout. No pre-existing development data is overwritten.
+import { prepareDemo, demoEnv } from "./demo/prepare.mjs";
 import { existsSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 if (existsSync("data/private") || existsSync(".env.local")) {
@@ -8,9 +9,10 @@ const node = process.execPath;
 // Each group gets a clean server and fixtures. Running all role logins in one
 // minute can legitimately hit the development server's shared login limit.
 for (const filter of [
-  ["--grep-invert", "(academics|courses).spec.ts"],
+  ["--grep-invert", "(academics|courses|demo).spec.ts"],
   ["courses.spec.ts"],
   ["academics.spec.ts"],
+  ["demo.spec.ts"],
 ]) {
   const setup = spawnSync(
     node,
@@ -22,6 +24,7 @@ for (const filter of [
   if (setup.status !== 0)
     throw new Error("Unable to create disposable test fixtures.");
   try {
+    const demo = filter[0] === "demo.spec.ts" ? await prepareDemo() : undefined;
     const extract = (label) => {
       const value = setup.stdout
         .split("\n")
@@ -41,7 +44,10 @@ for (const filter of [
       {
         stdio: "inherit",
         env: {
-          ...process.env,
+          ...(demo ? demoEnv(demo.session, 3000) : process.env),
+          SIET_TEST_DEMO_PASSWORD: demo?.credentials.find(
+            (c) => c.identifier === "DEMO-FACULTY",
+          )?.password,
           SIET_IDENTITY_MODE: "local",
           SIET_TEST_ADMIN_TOTP: extract(
             "Authenticator setup key for DEMO-ADMIN",

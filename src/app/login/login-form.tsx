@@ -8,9 +8,11 @@ import { ArrowRight, Eye, EyeOff } from "lucide-react";
 const subscribe = () => () => {};
 export default function LoginForm({
   enabled,
+  demo = false,
   external,
 }: {
   enabled: boolean;
+  demo?: boolean;
   external: boolean;
 }) {
   const ready = useSyncExternalStore(
@@ -84,6 +86,27 @@ export default function LoginForm({
   return (
     <form key={mode} className="login-form" onSubmit={submit}>
       {mode !== "login" && <strong>Recover your account</strong>}
+      {demo && mode === "login" && (
+        <fieldset className="demo-accounts" disabled={busy || !ready}>
+          <legend>Demo account</legend>
+          {["Faculty", "Student", "HOD", "Coordinator", "Office", "Lab", "Admin"].map((label) => {
+            const id = "DEMO-" + label.toUpperCase();
+            return <button type="button" key={id} aria-pressed={identifier === id}
+              onClick={(e) => {
+                const form = e.currentTarget.form!;
+                form.reset();
+                change("login");
+                setIdentifier(id);
+                const password = form.elements.namedItem("password") as HTMLInputElement;
+                password.value = "";
+                password.focus();
+              }}>{label}</button>;
+          })}
+          <p>{identifier === "DEMO-HOD" || identifier === "DEMO-ADMIN"
+            ? "Use the authenticator setup key from the terminal for this account."
+            : "For Mentor, sign in as Faculty and switch roles."}</p>
+        </fieldset>
+      )}
       <label htmlFor="identifier">User identifier</label>
       <input
         id="identifier"
@@ -91,7 +114,7 @@ export default function LoginForm({
         autoComplete="username"
         required
         disabled={!ready}
-        defaultValue={identifier}
+        value={identifier}
         onChange={(e) => {
           setIdentifier(e.target.value);
           if (mode === "login") {

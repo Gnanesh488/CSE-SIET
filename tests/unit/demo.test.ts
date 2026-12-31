@@ -1,0 +1,118 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { academicDemo, type Demo } from "../../scripts/demo/academics";
+import { populateCampus } from "../../scripts/demo/campus";
+import { allowed } from "@/shared/campus";
+import { overview } from "@/server/integration/overview";
+import { build, update } from "@/server/campus/service";
+import { context } from "@/server/campus/core";
+import { attendance, record } from "@/server/attendance/service";
+import { assessments } from "@/server/assessments/service";
+import { home } from "@/server/reports/service";
+import { parseAccounts } from "@/server/auth/domain";
+
+describe("Isolated CSE demo", () => {
+  let d: Demo;
+  // A Monday before the normal timetable starts, across an IST year boundary.
+  beforeAll(() => {
+    d = populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
+  }, 120000);
+
+  it("round trips linked accounts without exporting passwords in the state", () => {
+    const raw = JSON.stringify(d.state);
+    const state = JSON.parse(raw);
+    expect(parseAccounts(state.accounts)).toHaveLength(41);
+    expect(d.credentials.some((entry) => raw.includes(entry.password))).toBe(false);
+    expect(new Set(d.credentials.map((entry) => entry.password)).size).toBe(41);
+    expect(d.students).toHaveLength(24);
+    expect(d.faculty).toHaveLength(12);
+    expect(d.classes).toHaveLength(12);
+    expect(d.classes.every((c) => c.offer.seats.length === 12)).toBe(true);
+    expect(d.state.register!.mentoring).toHaveLength(24);
+    expect(Object.keys(d.state.calendar!.weeks)).toHaveLength(4);
+    expect(d.state.campus!.events.filter((e) => e.kind === "publishResult")).toHaveLength(120);
+    expect(home(state, d.hod, d.now).templates).toHaveLength(14);
+    expect(home(state, d.students[0], d.now).templates).toHaveLength(0);
+  });
+
+  it("provides a complete semester transcript, open work and populated service queues", () => {
+    const rows = build(d.state, d.students[12], d.now, "exams").screen.tables
+      .find((t) => t.title === "Academic progress")!.rows;
+    expect(rows.some((row) => row[2] === "5" && +row[3] > 0 && +row[4] > 0 && row[8] === "0")).toBe(true);
+    const count = (kind: string) => d.state.campus!.events.filter((e) => e.kind === kind).length;
+    expect(count("submission")).toBe(142);
+    for (const kind of ["assignment", "material", "quiz", "attempt", "question", "answer",
+      "exam", "project", "club", "company", "internship", "event", "departmentMeeting",
+      "leave", "case", "requestLetter", "purchase", "criterion", "document", "circular", "deptTask"])
+      expect(count(kind), kind).toBeGreaterThanOrEqual(12);
+  });
+
+  it("renders every authorized module across the eight roles without broken table cells", () => {
+    const actors = [d.hod, d.coordinator, d.office, d.lab, d.admin, d.students[0], d.faculty[0]];
+    const roles = new Set<string>();
+    const defects: string[] = [];
+    for (const { account } of actors) for (const active of account.grants) {
+      const actor = { account, active };
+      roles.add(active.role);
+      overview(d.state, actor, d.now);
+      for (const area of allowed(active)) {
+        const { screen } = build(d.state, actor, d.now, area);
+        for (const table of screen.tables) {
+          for (const row of table.rows) {
+            if (row.length !== table.columns.length || row.some((v) => /^(undefined|null|NaN)$/.test(v)))
+              defects.push(active.role + "/" + area + "/" + table.title + "/" +
+                table.columns.filter((_, i) => /^(undefined|null|NaN)$/.test(row[i])).join());
+          }
+        }
+      }
+    }
+    expect([...new Set(defects)]).toEqual([]);
+    expect(roles.size).toBe(8);
+  }, 90000);
+
+  it("leaves a live attendance register and guards student and mentor scope", () => {
+    const { now, faculty, students } = d;
+    const state = structuredClone(d.state);
+    const teacher = faculty[0];
+    const pending = attendance(state, teacher, now).sheets.filter((s) =>
+      s.available && s.opens <= now && !s.locked && !s.history.length);
+    expect(pending).toHaveLength(1);
+    const sheet = pending[0];
+    expect(sheet.roster).toHaveLength(12);
+    record(state, teacher, { base: sheet.base, key: crypto.randomUUID(), session: sheet.id,
+      action: "submit", marks: Object.fromEntries(sheet.roster.map((p) => [p.id, "P"])) }, now);
+    const mine = attendance(state, students[0], now).sheets.find((s) => s.id === sheet.id)!;
+    expect(mine.history[0].marks).toEqual({ [students[0].person.id]: "P" });
+    expect(assessmentIds()).toEqual([students[0].person.id]);
+    function assessmentIds() {
+      return [...new Set(assessments(state, students[0], now).courses.flatMap((c) => c.students.map((s) => s.id)))];
+    }
+    const mentor = { account: teacher.account, active: teacher.account.grants[1] };
+    expect(overview(state, mentor, now).mentees).toHaveLength(2);
+    expect(() => build(state, d.admin, now, "learning")).toThrow();
+  }, 20000);
+
+  it("allows a new submission and shows the assigned teacher the receipt", () => {
+    const state = structuredClone(d.state);
+    const student = d.students[0];
+    const { screen } = build(state, student, d.now, "learning");
+    const command = screen.forms.find((f) => f.id.startsWith("submit:"))!.id;
+    update(state, student, d.now, { command, key: crypto.randomUUID(), date: screen.date,
+      area: "learning", version: screen.version, values: { body: "Practice answer for review" } });
+    const text = (i: number) => JSON.stringify(build(state, d.faculty[i], d.now, "learning").screen);
+    expect(text(0)).toContain("Practice answer for review");
+    expect(text(6)).not.toContain("Practice answer for review");
+  }, 20000);
+
+  it("indexes new events once and keeps lookup results isolated from caller sorting", () => {
+    const x = context({ accounts: [], audit: [] }, d.hod, d.now, "tasks", d.today);
+    expect(x.all("sample")).toEqual([]);
+    const a = x.add("sample", "one", {});
+    const b = x.add("sample", "two", {});
+    x.all("sample").reverse();
+    expect(x.all("sample")).toEqual([a, b]);
+    expect(x.last("sample", "one")).toBe(a);
+    const c = x.add("sample", "one", {});
+    expect(x.last("sample", "one")).toBe(c);
+    expect(x.all("sample", "one")).toEqual([a, c]);
+  });
+});

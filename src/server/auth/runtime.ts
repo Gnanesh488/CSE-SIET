@@ -9,7 +9,8 @@ import { randomUUID } from "node:crypto";
 import { connection, type Connected } from "./connected";
 import { database } from "./persistence";
 import { SyntheticStore } from "./store";
-export const COOKIE = "siet_dev_session";
+export const demoMode = Boolean(process.env.SIET_DEMO_SESSION);
+export const COOKIE = demoMode ? "siet_demo_session" : "siet_dev_session";
 const shared = globalThis as typeof globalThis & {
   sietSyntheticStore?: SyntheticStore;
   sietDatabase?: ReturnType<typeof connection>;
@@ -21,6 +22,9 @@ export function configuredOrigin() {
 export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (!configuredOrigin()) return null;
   const storage = process.env.SIET_STORAGE_MODE ?? "local";
+  const demo = process.env.SIET_DEMO_SESSION;
+  if (demo && (storage !== "local" || process.env.SIET_IDENTITY_MODE !== "local" ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(demo))) return null;
   if (storage === "supabase-preview") {
     if ((process.env.SIET_IDENTITY_MODE ?? "local") !== "local" || shared.sietSyntheticStore)
       throw Error("Incompatible preview storage configuration.");
@@ -59,14 +63,15 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
               ),
             )
           : undefined;
-      const file = resolve("data/private/identity-v2.json");
+      const directory = demo ? resolve("data/private/demos", demo) : resolve("data/private");
+      const file = resolve(directory, "identity-v2.json");
       const state = JSON.parse(readFileSync(file, "utf8"));
       if (!Array.isArray(state.audit)) return null;
       shared.sietSyntheticStore = new SyntheticStore(
         parseAccounts(state.accounts),
         Date.now,
         (next, messages) => {
-          const dir = resolve("data/private/outbox");
+          const dir = resolve(directory, "outbox");
           if (messages.length) mkdirSync(dir, { recursive: true, mode: 0o700 });
           for (const msg of messages) {
             const path = resolve(

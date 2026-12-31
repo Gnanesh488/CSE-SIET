@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.22",
+  "version": "2.0.0-dev.23",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "demo": "node scripts/demo.mjs",
     "setup:synthetic": "node scripts/setup-synthetic.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "backup:synthetic": "node scripts/snapshot.mjs backup",

@@ -4,7 +4,15 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-**2.0.0-dev.22 · Coursework and IA corrections**
+## Interactive demo · 2.0.0-dev.23
+
+[Five-minute walkthrough and accounts](docs/implementation/demo.md) · [Synthetic data checks](tests/unit/demo.test.ts)
+
+Use Node.js 24. Extract the ZIP and double-click `START-DEMO.cmd` on Windows, or run `npm ci` followed by `npm run demo` in the project directory. Wait for **Ready** and open [the local demo](http://127.0.0.1:3001/login). Select **Faculty** and use the password generated in the terminal. Keep the terminal private during screen sharing.
+
+Each run creates a separate fictional department with 24 students, 12 faculty, 12 subjects, attendance, assessments, coursework and 14 saved reports. Each role sees its permitted records. Use only synthetic data.
+
+### Coursework and IA corrections
 
 [Coursework walkthrough](docs/implementation/p2-academic-services.md#coursework-and-resources) · [Integration tests](tests/unit/courses.test.ts)
 
@@ -76,7 +84,7 @@ The [subjects and teaching guide](docs/implementation/p1-courses.md) covers the 
 
 Use the [academic walkthrough](docs/implementation/p1-academics.md) to review teaching calendars, scheme versions, batch assignments and first-year handovers. Use local synthetic accounts to test CSE student and faculty profiles, Excel and CSV import, scoped record changes, independent approval, history and rollback. An optional Supabase sandbox adapter supports linked test identities. Production access remains disabled.
 
-## Run the local preview
+## Run the separate developer preview without the populated demo
 
 ```bash
 npm ci

@@ -162,12 +162,26 @@ export function context(
     ];
   });
   const events = state.campus?.events ?? [];
-  const all = (kind: string, ref?: string) =>
-    events.filter(
-      (e) => e.kind === kind && (ref === undefined || e.ref === ref),
-    );
-  const last = (kind: string, ref: string) =>
-    events.findLast((e) => e.kind === kind && e.ref === ref);
+  // Index each workspace view locally. Commands may append during the same view.
+  const byKind = new Map<string, Event[]>();
+  const byReference = new Map<string, Map<string, Event[]>>();
+  let indexed = 0;
+  function matches(kind: string, ref?: string) {
+    while (indexed < events.length) {
+      const event = events[indexed++];
+      if (!byKind.has(event.kind)) {
+        byKind.set(event.kind, []);
+        byReference.set(event.kind, new Map());
+      }
+      byKind.get(event.kind)!.push(event);
+      const refs = byReference.get(event.kind)!;
+      if (!refs.has(event.ref)) refs.set(event.ref, []);
+      refs.get(event.ref)!.push(event);
+    }
+    return ref === undefined ? byKind.get(kind) : byReference.get(kind)?.get(ref);
+  }
+  const all = (kind: string, ref?: string) => matches(kind, ref)?.slice() ?? [];
+  const last = (kind: string, ref: string) => matches(kind, ref)?.at(-1);
   const screen: Screen = {
     area,
     areas,
@@ -216,7 +230,7 @@ export function context(
     v: Fields,
     attachments: Upload[] = [],
   ) {
-    const archive = (state.campus ??= { events: [], receipts: {} });
+    const archive = (state.campus ??= { events, receipts: {} });
     const e: Event = {
       id: randomUUID(),
       by: uid,
