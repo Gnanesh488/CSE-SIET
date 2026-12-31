@@ -46,9 +46,15 @@ const request = async (path, session, body) => {
   assert.equal(response.status, 200, path + " returned " + response.status);
   return response;
 };
+const handler = [];
 const read = async (session, i) => {
   const start = performance.now();
-  const data = await (await request("overview", session)).json();
+  const response = await request("overview", session);
+  const timing = response.headers.get("server-timing") ?? "";
+  const durations = Array.from(timing.matchAll(/(?:store|dashboard);dur=([0-9.]+)/g),m=>Number(m[1]));
+  assert.equal(durations.length,2);
+  const data = await response.json();
+  handler.push(durations[0]+durations[1]);
   assert.equal(data.students.length, i === 0 ? 1000 : 0);
   assert.ok(data.metrics.length > 0);
   return performance.now() - start;
@@ -91,11 +97,14 @@ try {
   assert.equal(new Set(sessions.map(s => s.cookie)).size, 200);
   await read(sessions[0],0);
   await search();
+  handler.length = 0;
   const dashboards = [], lookups = [];
   for (let round=0; round<3; round++) dashboards.push(...await Promise.all(sessions.map(read)));
   for (let i=0; i<20; i++) lookups.push(await search());
   console.log(JSON.stringify({students:1000,staff:100,concurrentSessions:200,
-    overview:stats(dashboards,3000), search:stats(lookups,2000)}));
+    overview:stats(dashboards,3000), search:stats(lookups,2000),
+    handlerP95Ms:handler.sort((a,b)=>a-b)[Math.ceil(handler.length*0.95)-1],
+    metTargets:dashboards.every(v=>v<=3000)&&lookups.every(v=>v<=2000)}));
 } finally {
   if (child && child.exitCode === null) child.kill("SIGTERM");
   unlinkSync(file);

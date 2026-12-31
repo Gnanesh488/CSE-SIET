@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { academicDemo, type Demo } from "../../scripts/demo/academics";
 import { populateCampus } from "../../scripts/demo/campus";
 import { allowed } from "@/shared/campus";
-import { overview } from "@/server/integration/overview";
+import { dashboardReader, overview } from "@/server/integration/overview";
 import { build, update } from "@/server/campus/service";
 import { context } from "@/server/campus/core";
 import { attendance, record } from "@/server/attendance/service";
@@ -119,11 +119,12 @@ describe("Isolated CSE demo", () => {
   it("renders every authorized module across the eight roles without broken table cells", () => {
     const actors = [d.hod, d.coordinator, d.office, d.lab, d.admin, d.students[0], d.faculty[0]];
     const roles = new Set<string>();
+    const shared = dashboardReader();
     const defects: string[] = [];
     for (const { account } of actors) for (const active of account.grants) {
       const actor = { account, active };
       roles.add(active.role);
-      overview(d.state, actor, d.now);
+      expect(shared(d.state, actor, d.now)).toEqual(overview(d.state, actor, d.now));
       for (const area of allowed(active)) {
         const { screen } = build(d.state, actor, d.now, area);
         for (const table of screen.tables) {
@@ -138,6 +139,23 @@ describe("Isolated CSE demo", () => {
     expect([...new Set(defects)]).toEqual([]);
     expect(roles.size).toBe(8);
   }, 90000);
+
+  it("drops expired mentor links and rebuilds dashboard indexes after a record revision",()=>{
+    const read=dashboardReader(), state=structuredClone(d.state);
+    const student=d.students[0];
+    const link=state.register!.mentoring!.findLast(e=>e.student===student.person.id)!;
+    const grant=state.accounts.flatMap(a=>a.grants).find(g=>g.id===link.grant)!;
+    grant.expires=d.now+500;
+    const before=read(state,student,d.now);
+    expect(before.mentor).toBeTruthy();
+    expect(read(state,student,d.now+500).mentor).toBe("");
+    const revised=structuredClone(state);
+    delete revised.accounts.flatMap(a=>a.grants).find(g=>g.id===link.grant)!.expires;
+    expect(read(revised,student,d.now+501).mentor).toBe(before.mentor);
+    const other=read(revised,d.students[12],d.now+501);
+    expect(other).toEqual(overview(revised,d.students[12],d.now+501));
+    expect(other.progress).not.toEqual(before.progress);
+  },15000);
 
   it("leaves a live attendance register and guards student and mentor scope", () => {
     const { now, faculty, students } = d;

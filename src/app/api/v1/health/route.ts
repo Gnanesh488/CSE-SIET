@@ -7,7 +7,7 @@ export async function GET() {
   return json({
     status: "ok",
     ready: Boolean(store),
-    release: "2.0.0-dev.26",
+    release: "2.0.0-dev.27",
     authentication: store?.external
       ? "supabase-sandbox"
       : store

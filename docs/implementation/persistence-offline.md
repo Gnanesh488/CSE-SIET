@@ -19,7 +19,7 @@ Faculty can opt in to prepare a correction for the selected submitted class. Onl
 
 For dev.17, read the [linked storage and worker guide](data-files-jobs.md) before configuring a bucket or migrating an existing sandbox.
 
-Use a **dedicated empty test project** controlled by the institution. The service credential is privileged. Keep it in the development server environment and out of source control. This adapter uses the existing synthetic login flow. Do not combine it with Supabase sandbox identity verification.
+Use a **dedicated empty test project** controlled by the institution. The service credential is privileged. Keep it in the development server environment and out of source control. This adapter uses the existing synthetic login flow. Keep local identity during initialization. For the optional read-only mode after migration see [linked dashboard setup](dashboard-integration.md#connect-sandbox-identity-to-the-linked-workspace).
 
 1. Use Node 24, run `npm ci` and `npm run setup:synthetic` in a clean checkout. Keep the generated credentials private. Stop the app before importing. Inspect the source data to ensure that it contains only synthetic records.
 2. Apply the SQL files in `supabase/migrations` in numeric order, including [015](../../supabase/migrations/202612300015_preview_storage.sql) and [016](../../supabase/migrations/202612300016_linked_storage.sql). Use the database owner in the dedicated sandbox. The migration creates private tables and grants execution of the three preview functions only to the server service role and owner.

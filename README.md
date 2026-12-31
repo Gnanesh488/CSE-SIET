@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Dashboard performance and identity integration · 2.0.0-dev.27
+
+The workspace now returns the authorized dashboard and timetable updates on the first page load. See [performance measurements and sandbox identity setup](docs/implementation/dashboard-integration.md) to reproduce the checks and configure the optional read-only linked dashboard. The three-second target remains under review.
+
 ## Integration and release checks · 2.0.0-dev.26
 
 [Integration checks and operating instructions](docs/implementation/integration-validation.md) cover the test notification gateway, linked workspace recovery and report verification. Run `npm run check` for the compiled application checks too. Production authentication is disabled. Use `/api/v1/ready` to check workspace availability. A healthy process alone cannot serve the department.

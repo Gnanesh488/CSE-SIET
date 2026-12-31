@@ -52,3 +52,5 @@ The second migration adds roles, permissions, role permissions, department and i
 Run npm run check for linting, types, Vitest and build. For browser and API tests use a **fresh disposable checkout** without .env.local or data/private, run npm ci, npx playwright install chromium and npm run test:identity. The runner creates test fixtures and removes its temporary credentials and data afterward. Use npm run test:e2e for individually configured Playwright runs. Credential-dependent tests skip without the fixture variables. No production deployment is configured.
 
 SDK references [password sign-in](https://supabase.com/docs/reference/javascript/auth-signinwithpassword), [verified user](https://supabase.com/docs/reference/javascript/auth-getuser), [TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp) and [sign-out](https://supabase.com/docs/reference/javascript/auth-signout).
+
+See [read-only linked dashboard verification](dashboard-integration.md#connect-sandbox-identity-to-the-linked-workspace) for the separate storage integration using pinned account IDs.

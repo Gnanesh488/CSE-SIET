@@ -6,7 +6,7 @@ import { build, update } from "../campus/service";
 import { allowed, type Area, type Upload } from "@/shared/campus";
 import { enqueue, processDeliveries } from "../campus/parents";
 import { validateCalendar } from "../campus/staff";
-import { overview, assignMentor } from "../integration/overview";
+import { dashboardReader, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
 import { assessmentAccess } from "@/shared/assessments";
 import { attendance, record } from "../attendance/service";
@@ -154,6 +154,7 @@ export class SyntheticStore {
     gradebook?: State["assessments"],
     campus?: State["campus"],
     reporting?: State["reporting"],
+    private linkedOverview = false,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -186,6 +187,9 @@ export class SyntheticStore {
     save: (state: State, messages: Delivery[]) => Promise<void>,
   ): Promise<T> {
     const draft = new SyntheticStore([], this.clock);
+    // A staged login must use the same provider as the owning store.
+    draft.provider = this.provider;
+    draft.linkedOverview = this.linkedOverview;
     draft.index = this.index;
     draft.state = this.state; // Domain writes clone state before mutations.
     draft.sessions = structuredClone(this.sessions);
@@ -460,10 +464,16 @@ export class SyntheticStore {
     this.commit(next);
     return output;
   }
+  private dashboard = dashboardReader();
   overview(token: string | undefined, csrf: string) {
     const actor = this.find(token);
-    if (!actor || this.provider || actor.session.csrf !== csrf) return null;
-    return overview(this.state, actor, this.clock());
+    if (!actor || (this.provider && !this.linkedOverview) || actor.session.csrf !== csrf) return null;
+    const result = this.dashboard(this.state, actor, this.clock());
+    if (!this.provider) return result;
+    // A linked identity is for read-only dashboard verification. Directory
+    // rows, mentor lists, account provisioning, and module links stay local.
+    return {...result, students:[], mentors:[], unlinked:[], mentees:[], tasks:[],
+      progress:actor.active.role === "student" ? result.progress : []};
   }
   updateOverview(
     token: string | undefined,

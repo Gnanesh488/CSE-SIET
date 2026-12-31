@@ -57,6 +57,7 @@ export function attendance(
   state: State,
   a: Actor,
   now: number,
+  summary?: typeof duties,
 ): AttendanceView {
   const mode = attendanceAccess(a.active);
   check(mode);
@@ -71,11 +72,11 @@ export function attendance(
   const sheets: Sheet[] = [],
     ledger = state.attendance;
   if (mode !== "hod" && !me) return { mode, now, sheets, tickets: [] };
-  const byId = new Map(people.map((p) => [p.id, p]));
+  let byId: Map<string, (typeof people)[number]> | undefined;
   for (const [week, versions] of Object.entries(state.calendar?.weeks ?? {})) {
     const version = versions.findLast((x) => x.status === "published");
     if (!version) continue;
-    const refs = duties(state, week),
+    const refs = (summary ?? duties)(state, week),
       periods = spans(version.plan);
     for (const l of version.snapshot ?? []) {
       const id = idOf(l),
@@ -84,20 +85,24 @@ export function attendance(
         teacher = ref?.staff.get(l.date);
       if (mode === "faculty" && (!teacher || teacher !== me!.data.identifier))
         continue;
-      const offer = state.courses?.offers.find((o) => o.id === ref?.offer);
-      const subject = state.courses?.subjects.find(
-        (s) => s.id === offer?.subject,
-      );
-      const rule = state.academics?.entries.find(
-        (e) => e.id === subject?.scheme,
-      )?.data;
+      if (mode === "student" && (saved
+        ? !saved.meeting.roster.some(p=>p.id===me!.id)
+        : !ref?.students.has(me!.id))) continue;
       let meeting = saved?.meeting;
       if (!meeting) {
+        const offer = state.courses?.offers.find((o) => o.id === ref?.offer);
+        const subject = state.courses?.subjects.find(
+          (s) => s.id === offer?.subject,
+        );
+        const rule = state.academics?.entries.find(
+          (e) => e.id === subject?.scheme,
+        )?.data;
         if (!offer || !ref || !rule) continue;
+        const directory = byId ??= new Map(people.map(p=>[p.id,p]));
         const roster = offer.seats
           .filter((x) => ref.students.has(x.student))
           .map((x) => {
-            const p = byId.get(x.student)!;
+            const p = directory.get(x.student)!;
             return {
               id: p.id,
               name: p.data.name,
@@ -138,7 +143,8 @@ export function attendance(
         !!roster.length &&
         meeting.periods.length > 0 &&
         meeting.roster.every((p) => ref.students.has(p.id));
-      const base = digest([
+      // Read-only dashboard projections never leave this process as editable registers.
+      const base = summary ? "" : digest([
         version.id,
         meeting,
         history.length,

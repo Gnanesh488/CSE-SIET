@@ -2,6 +2,8 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import type { Overview } from "@/server/integration/overview";
+import type { Notice } from "@/shared/timetable";
 import OverviewPanel from "./overview";
 import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
@@ -31,11 +33,15 @@ import { ROLE_LABELS, type PublicSession } from "@/server/auth/domain";
 const subscribe = () => () => {};
 export default function Workspace({
   initial,
+  dashboard,
+  notices,
   demo,
   external,
 }: {
   demo?: boolean;
   initial: PublicSession;
+  dashboard: Overview | null;
+  notices: Notice[];
   external: boolean;
 }) {
   const ready = useSyncExternalStore(
@@ -218,8 +224,10 @@ export default function Workspace({
               </Link>
             )}
           </nav>
-          {!external && (
+          {dashboard && (
             <OverviewPanel
+              initial={dashboard}
+              readOnly={external}
               key={"overview-" + session.active.id}
               csrf={session.csrf}
               role={session.active.role}
@@ -227,14 +235,14 @@ export default function Workspace({
           )}{" "}
           {!external &&
             ["student", "faculty"].includes(session.active.role) && (
-              <ScheduleUpdates key={"schedule-" + session.active.id} />
+              <ScheduleUpdates initial={notices} csrf={session.csrf} key={"schedule-" + session.active.id} />
             )}
           <div className="preview-banner">
             <CircleCheck size={23} />
             <div>
               <strong>
                 {external
-                  ? "Supabase sandbox session · 5 minutes"
+                  ? dashboard ? "Read-only linked sandbox · 5 minutes" : "Supabase sandbox session · 5 minutes"
                   : "Local synthetic session active"}
               </strong>
               <p>

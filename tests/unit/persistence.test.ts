@@ -1,3 +1,4 @@
+import { linkedIdentity, type Provider } from "@/server/auth/supabase";
 import { academicDemo } from "../../scripts/demo/academics";
 import { populateCampus } from "../../scripts/demo/campus";
 import { render } from "@/server/reports/files";
@@ -183,6 +184,82 @@ describe("linked storage", () => {
   beforeEach(async () => {
     await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
   });
+  it("shares overlapping revision checks, orders them after writes and recovers after a failed read",async()=>{
+    await initialize();
+    let reads=0, fail=false;
+    const connect=connection(repository(async(method,args)=>{
+      if(method==="read"){
+        reads++;
+        if(fail) throw Error("Unavailable");
+      }
+      return rpc(method,args);
+    },key));
+    const apps=await Promise.all(Array.from({length:200},()=>connect()));
+    expect(reads).toBe(1);
+    expect(new Set(apps).size).toBe(1);
+    const app=apps[0];
+    const before=connect();
+    const writing=app.login("SYN001",password,undefined,replacement);
+    const after=connect();
+    expect(before).not.toBe(after);
+    const [,user,current]=await Promise.all([before,writing,after]);
+    if(!user || typeof user==="string") throw Error("Expected sign-in");
+    expect(reads).toBe(3);
+    expect(current.read(user.token)?.identifier).toBe("SYN001");
+    fail=true;
+    const failed=await Promise.allSettled([connect(),connect(),connect()]);
+    expect(failed.every(r=>r.status==="rejected")).toBe(true);
+    expect(reads).toBe(4);
+    fail=false;
+    expect((await connect()).read(user.token)?.identifier).toBe("SYN001");
+    expect(reads).toBe(5);
+  },20000);
+
+  it("connects a pinned sandbox identity to a read-only dashboard without accepting local credentials",async()=>{
+    const state=structuredClone(seed);
+    state.accounts[0].temporary=false;
+    state.accounts[0].grants.push({id:"g2",role:"hod",department:CSE});
+    state.register={batches:[],events:[],people:[{kind:"student",id:"s",owner:"p1",revision:1,
+      data:{identifier:"SYN001",name:"Test student",status:"active",semester:"3"},history:[]}]};
+    const db=repository(rpc,key);
+    await db.read();
+    await db.save(state,[]);
+    const binding={accountId:"p1",identifier:"SYN001",email:"test@example.invalid",subject:crypto.randomUUID()};
+    const verify=vi.fn<Provider>(async(_,pass,mfa,code)=>{
+      if(pass!==replacement) return null;
+      return mfa && code!=="123456" ? "mfa" : "verified";
+    });
+    expect(()=>linkedIdentity([{...binding,accountId:undefined}],verify)).toThrow();
+    const unbound=await connection(repository(rpc,key),linkedIdentity([{...binding,accountId:"other"}],verify))();
+    expect(await unbound.login("SYN001",replacement,"123456")).toBeNull();
+    expect(verify).not.toHaveBeenCalled();
+    const connect=connection(repository(rpc,key),linkedIdentity([binding],verify));
+    const app=await connect();
+    expect(app.external).toBe(true);
+    expect(await app.login("SYN001",password)).toBeNull();
+    expect(await app.login("SYN001",replacement)).toBe("mfa");
+    const user=await app.login("SYN001",replacement,"123456");
+    if(!user || typeof user==="string") throw Error("Expected provider sign-in");
+    const {token,session}=user;
+    expect(session.expires-Date.now()).toBeLessThanOrEqual(300000);
+    expect(app.overview(token,"invalid")).toBeNull();
+    expect(app.overview(token,session.csrf)?.metrics.length).toBeGreaterThan(0);
+    const hod=await app.switch(token,session.csrf,"g2");
+    expect(app.overview(token,session.csrf)).toBeNull();
+    const summary=app.overview(token,hod!.csrf);
+    expect(summary).toMatchObject({students:[],unlinked:[],mentors:[],tasks:[],progress:[]});
+    expect(summary?.metrics).toContainEqual({label:"Active students",value:1});
+    expect(app.records(token)).toBeNull();
+    expect(app.directory(token)).toBeNull();
+    await expect(app.updateOverview(token,hod!.csrf,{})).rejects.toThrow();
+    await app.requestRecovery("SYN001");
+    expect(await db.read()).toBeUndefined();
+    state.accounts[0].disabled=true;
+    await db.save(state,[]);
+    expect((await connect()).read(token)).toBeNull();
+    expect(await (await connect()).login("SYN001",replacement,"123456")).toBeNull();
+  },20000);
+
   it("restores the populated department and opens every saved report in four formats", async()=>{
     const d=populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
     const state: State = JSON.parse(JSON.stringify(d.state));

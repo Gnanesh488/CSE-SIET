@@ -1,3 +1,4 @@
+import type { LinkedIdentity } from "./supabase";
 import { parseAccounts } from "./domain";
 import type { repository } from "./persistence";
 import { SyntheticStore } from "./store";
@@ -16,7 +17,8 @@ export type Connected = Omit<SyntheticStore, Writer | "staged" | "adoptWorkerRev
     Promise<Awaited<ReturnType<SyntheticStore[K]>>>;
 };
 
-export function connection(db: ReturnType<typeof repository>) {
+export function connection(db: ReturnType<typeof repository>, identity?: LinkedIdentity) {
+  let reading: Promise<Connected> | undefined;
   let live: Connected | undefined;
   let owner: SyntheticStore | undefined;
   let tail = Promise.resolve();
@@ -25,38 +27,56 @@ export function connection(db: ReturnType<typeof repository>) {
     tail = result.then(() => {}, () => {});
     return result;
   }
-  return () => serial(async () => {
-    const previous = db.revision;
-    const state = await db.read();
-    if (state === undefined && live) return live;
-    if (live && state && db.revision === previous + 1 && owner?.adoptWorkerRevision(state, previous))
-      return live;
-    // Any other external commit invalidates existing sessions and in-flight forms.
-    live = undefined;
-    if (!state) throw Error("Initialize the dedicated preview database first.");
-    const store = new SyntheticStore(
-      parseAccounts(state.accounts), Date.now,
-      () => { throw Error("Unstaged database write."); },
-      state.audit, undefined, state.register, state.academics, state.courses,
-      state.calendar, state.attendance, state.assessments, state.campus, state.reporting,
-    );
-    const wrapped = new Proxy(store, {
-      get(target, key) {
-        if (writers.includes(key as Writer)) {
-          return (...args: unknown[]) => serial(async () => {
-            if (live !== wrapped) throw Error("The database revision changed.");
-            return target.staged(
-              draft => Reflect.apply(draft[key as Writer], draft, args),
-              db.save,
-            );
-          });
-        }
-        const value = Reflect.get(target, key);
-        return typeof value === "function" ? value.bind(target) : value;
-      },
-    }) as unknown as Connected;
-    owner = store;
-    live = wrapped;
-    return wrapped;
-  });
+  function refresh(): Promise<Connected> {
+    return serial(async () => {
+      const previous = db.revision;
+      const state = await db.read();
+      if (state === undefined && live) return live;
+      if (live && state && db.revision === previous + 1 && owner?.adoptWorkerRevision(state, previous))
+        return live;
+      // Any other external commit invalidates existing sessions and in-flight forms.
+      live = undefined;
+      if (!state) throw Error("Initialize the dedicated preview database first.");
+      const accounts = parseAccounts(state.accounts);
+      if (identity && !db.linked) throw Error("Linked preview storage required.");
+      const store = new SyntheticStore(
+        accounts, Date.now,
+        () => { throw Error("Unstaged database write."); },
+        state.audit, identity?.bind(accounts), state.register, state.academics, state.courses,
+        state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity,
+      );
+      const wrapped = new Proxy(store, {
+        get(target, key) {
+          if (writers.includes(key as Writer)) {
+            return (...args: unknown[]) => {
+              // A read issued after a queued mutation must wait behind that mutation.
+              reading = undefined;
+              return serial(async () => {
+                if (live !== wrapped) throw Error("The database revision changed.");
+                return target.staged(
+                  draft => Reflect.apply(draft[key as Writer], draft, args),
+                  db.save,
+                );
+              });
+            };
+          }
+          const value = Reflect.get(target, key);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      }) as unknown as Connected;
+      owner = store;
+      live = wrapped;
+      return wrapped;
+    });
+  }
+  // Share only overlapping revision probes. A later request always rechecks
+  // the database, even after an outage. Session checks stay per request.
+  return () => {
+    if (reading) return reading;
+    const pending: Promise<Connected> = refresh().finally(() => {
+      if (reading === pending) reading = undefined;
+    });
+    reading = pending;
+    return pending;
+  };
 }

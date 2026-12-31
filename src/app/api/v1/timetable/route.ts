@@ -21,7 +21,12 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams,
       store = await getStore(),
       token = await sessionToken();
-    if (params.has("updates")) return json(store?.weekUpdates(token) ?? []);
+    if (params.has("updates")) {
+      const csrf = request.headers.get("x-csrf-token");
+      const session = store?.read(token);
+      if (!session || (csrf !== null && session.csrf !== csrf)) return json({error:"Refresh your session."},403);
+      return json(store?.weekUpdates(token) ?? []);
+    }
     const v = store?.schedule(token, params.get("week"));
     if (!v) return json({ error: "Access denied." }, 403);
     if (!params.has("xlsx")) return json(v);

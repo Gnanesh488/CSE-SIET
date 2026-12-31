@@ -26,13 +26,10 @@ export function duties(state: State, week: string) {
   const result = new Map<string, Duty>(),
     c = state.courses;
   if (!c) return result;
-  const people = new Map(
-    state.register?.people
-      .filter((p) => !p.archived)
-      .map((p) => [p.id, p.data]),
-  );
+  const people = new Map(state.register?.people.filter(p=>!p.archived).map(p=>[p.id,p]));
+  const endOfWeek = addDays(week,6);
   for (const o of c.offers) {
-    if (o.closed || o.start > addDays(week, 6) || o.end < week) continue;
+    if (o.closed || o.start > endOfWeek || o.end < week) continue;
     const calendar = state.academics?.entries.find((e) => e.id === o.year);
     const s = c.subjects.find((x) => x.id === o.subject);
     if (!s || !calendar) continue;
@@ -47,13 +44,13 @@ export function duties(state: State, week: string) {
           ),
       );
     const roster = o.seats.filter((x) =>
-      fits(state, c, o, x.student, x.backlog, o.start > week ? o.start : week),
+      fits(state, c, o, x.student, x.backlog, o.start > week ? o.start : week, people),
     );
     o.duties.forEach((d, index) => {
-      const teacher = people.get(d.faculty);
+      const teacher = people.get(d.faculty)?.data;
       const staff = new Map<string, string>();
       for (const day of dates) {
-        const f = people.get(assigned(o, index, c.covers, day));
+        const f = people.get(assigned(o, index, c.covers, day))?.data;
         if (f && f.status === "active" && f.joined <= day)
           staff.set(day, f.identifier);
       }

@@ -311,15 +311,11 @@ export function fits(
   student: string,
   backlog: boolean,
   today: string,
+  index?: ReadonlyMap<string, import("../records/register").Stored>,
 ) {
-  const p = state.register?.people.find(
-    (x) =>
-      x.kind === "student" &&
-      x.id === student &&
-      !x.archived &&
-      x.data.status === "active",
-  );
-  if (!p || +p.data.semester < 3) return false;
+  const p = index ? index.get(student) : state.register?.people.find(x=>x.id===student);
+  if (!p || p.id !== student || p.kind !== "student" || p.archived ||
+      p.data.status !== "active" || +p.data.semester < 3) return false;
   const d = p.data;
   const s = c.subjects.find((s) => s.id === o.subject)!;
   const b = source(state, "batch", o.batch),

@@ -2,28 +2,36 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Notice } from "@/shared/timetable";
-export function ScheduleUpdates() {
-  const [updates, set] = useState<Notice[]>([]);
+export function ScheduleUpdates({initial,csrf}:{initial:Notice[];csrf:string}) {
+  const [updates, set] = useState(initial);
   useEffect(() => {
     let live = true;
+    let pending = false;
     async function read() {
+      if (pending || !live || document.hidden || !navigator.onLine) return;
+      pending = true;
       try {
         const res = await fetch("/api/v1/timetable?updates=1", {
           cache: "no-store",
+          headers: {"x-csrf-token":csrf},
+          signal: AbortSignal.timeout(10000),
         });
         const items = res.ok ? await res.json() : [];
         if (live) set(items);
       } catch {
-        if (live) set([]);
-      }
+        // Retain the last known publication until the next successful refresh.
+      } finally { pending=false; }
     }
-    void read();
+    window.addEventListener("online", read);
+    document.addEventListener("visibilitychange", read);
     const timer = setInterval(read, 15000);
     return () => {
       live = false;
+      window.removeEventListener("online", read);
+      document.removeEventListener("visibilitychange", read);
       clearInterval(timer);
     };
-  }, []);
+  }, [csrf]);
   return (
     <div role="status">
       {updates.map((u) => (

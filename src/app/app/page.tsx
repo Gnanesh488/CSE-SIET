@@ -1,9 +1,15 @@
 import { redirect } from "next/navigation";
-import { demoMode, getSession, getStore } from "@/server/auth/runtime";
+import { demoMode, getStore, sessionToken } from "@/server/auth/runtime";
 import Workspace from "./workspace";
 export const dynamic = "force-dynamic";
+
 export default async function WorkspacePage() {
-  const session = await getSession();
-  if (!session) redirect("/login");
-  return <Workspace demo={demoMode} initial={session} external={!!(await getStore())?.external} />;
+  const store = await getStore();
+  const token = await sessionToken();
+  const session = store?.read(token);
+  if (!store || !session) redirect("/login");
+  const dashboard = store.overview(token, session.csrf);
+  const notices = store.weekUpdates(token) ?? [];
+  return <Workspace demo={demoMode} initial={session} external={store.external}
+    dashboard={dashboard} notices={notices} />;
 }

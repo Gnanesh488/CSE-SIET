@@ -37,6 +37,7 @@ function display(
   actor: Actor,
   week: string,
   now: number,
+  summary?: typeof duties,
 ): Timetable {
   const mode = timetableAccess(actor.active);
   check(mode);
@@ -63,7 +64,8 @@ function display(
       p.kind === mode,
   );
   if (!manage && !me) return data;
-  const refs = duties(state, week);
+  if (summary && !live) return data;
+  const refs = (summary ?? duties)(state, week);
   for (const slot of live?.snapshot ?? []) {
     const ref = refs.get(slot.duty);
     if (!ref) continue;
@@ -76,7 +78,7 @@ function display(
     )
       data.lessons.push({ ...slot, teacher });
   }
-  if (manage) {
+  if (manage && !summary) {
     data.versions = versions;
     data.revision = versions.length;
     data.choices = [...refs.values()].map((d) => ({
@@ -107,6 +109,11 @@ function display(
     }
   }
   return data;
+}
+// A dashboard only needs the visible published lessons. Skip preparing the
+// editor, cloning old versions and running timetable conflict analysis.
+export function publishedLessons(state:State, actor:Actor, today:string, now:number, lookup:typeof duties) {
+  return display(state, actor, weekOf(today,now), now, lookup).lessons;
 }
 export function timetable(
   state: State,

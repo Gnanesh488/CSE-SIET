@@ -9,7 +9,8 @@ import {
   type Stored,
 } from "../records/register";
 import { localDay } from "../academics/catalogue";
-import { timetable } from "../timetable/service";
+import { publishedLessons } from "../timetable/service";
+import { duties } from "../timetable/engine";
 import { monday, timetableAccess } from "@/shared/timetable";
 import { attendance } from "../attendance/service";
 import { reports, attendanceAccess, forecast } from "@/shared/attendance";
@@ -201,7 +202,40 @@ export function mentorProgress(state: State, p: Stored) {
   }
   return rows;
 }
-export function overview(state: State, a: Actor, now: number) {
+// One reader per store. Only share source indexes for the current committed
+// state. Never cache a user's response, credentials, or authorization result.
+export function dashboardReader() {
+  let source: State | undefined;
+  let index: ReturnType<typeof directory> | undefined;
+  let since = 0, until = 0;
+  const weeks = new Map<string,ReturnType<typeof duties>>();
+  const lookup: typeof duties = (state,week) => {
+    const prior = weeks.get(week);
+    if (prior) return prior;
+    const refs = duties(state,week);
+    if (weeks.size < 64) weeks.set(week,refs);
+    return refs;
+  };
+  return (state:State, actor:Actor, now:number) => {
+    if (source !== state) {
+      source = state;
+      weeks.clear();
+      index = undefined;
+    }
+    if (actor.active.department?.id !== CSE.id) return overview(state,actor,now);
+    if (!index || now < since || now >= until) {
+      since = now;
+      until = Infinity;
+      for (const account of state.accounts)
+        for (const grant of account.grants)
+          if (grant.expires && grant.expires > now) until = Math.min(until,grant.expires);
+      index = directory(state,now);
+    }
+    return overview(state,actor,now,index,lookup);
+  };
+}
+export function overview(state: State, a: Actor, now: number,
+  shared?: ReturnType<typeof directory>, lookup: typeof duties = duties) {
   const g = a.active,
     role = g.role,
     today = localDay(now);
@@ -256,7 +290,7 @@ export function overview(state: State, a: Actor, now: number) {
       );
     return result;
   }
-  const { people, mentors, links } = directory(state, now);
+  const { people, mentors, links } = shared ?? directory(state, now);
   alerts(state, a, now, task);
   const learners = people.filter((p) => p.kind === "student");
   if (role === "mentor") {
@@ -345,8 +379,8 @@ export function overview(state: State, a: Actor, now: number) {
     );
   }
   if (timetableAccess(g)) {
-    const week = timetable(state, a, today, now);
-    for (const l of week.lessons
+    const lessons = publishedLessons(state, a, today, now, lookup);
+    for (const l of lessons
       .filter((l) => l.date === today && l.kind !== "Cancelled")
       .sort((x, y) => x.start.localeCompare(y.start)))
       schedule.push({
@@ -354,7 +388,7 @@ export function overview(state: State, a: Actor, now: number) {
         title: [l.title, l.section, l.lab].filter(Boolean).join(" · "),
         room: l.room,
       });
-    if (role === "hod" || week.mode === "plan")
+    if (role === "hod" || timetableAccess(g) === "plan")
       task(
         "Weeks awaiting review",
         Object.values(state.calendar?.weeks ?? {}).filter(
@@ -406,8 +440,8 @@ export function overview(state: State, a: Actor, now: number) {
   }
   const personal = new Map<string, Progress>();
   if (attendanceAccess(g)) {
-    const v = attendance(state, a, now),
-      summary = reports(v).summary;
+    const v = attendance(state, a, now, lookup),
+      summary = reports(v,undefined,false).summary;
     if (role !== "student")
       task(
         "Missing registers",

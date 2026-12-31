@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.27 — 2026-12-31
+
+- Render the dashboard and timetable notices on the server. Skip overlapping refreshes and protect pending actions.
+- Reuse directory and duty indexes while a workspace revision is current. Share concurrent storage probes and invalidate after writes.
+- Added read-only linked Supabase identity verification with account ID checks and no local password fallback.
+- Added eight-role workload measurements, request timing, linked database tests and browser coverage for first render.
+
 ## 2.0.0-dev.26 — 2026-12-31
 
 - Added an opt-in HTTP sandbox adapter with idempotent submissions, receipt polling, bounded retries and consent checks. Only a fixed test template leaves the worker.

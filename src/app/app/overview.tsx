@@ -155,29 +155,39 @@ function Selection({
 }
 export default function OverviewPanel({
   csrf,
+  initial,
+  readOnly,
   role,
 }: {
   csrf: string;
+  initial: Overview;
+  readOnly: boolean;
   role: string;
 }) {
-  const [data, set] = useState<Overview>(),
+  const [data, set] = useState<Overview | undefined>(initial),
     [notice, say] = useState(""),
     [filter, search] = useState("");
   const serial = useRef(0);
+  const inFlight = useRef<"read" | "write" | null>(null);
   const load = useCallback(
     async (body?: Record<string, unknown>) => {
+      // A user action supersedes a refresh. Automatic reads never supersede
+      // a pending assignment or provisioning confirmation.
+      if (inFlight.current === "write" || (!body && inFlight.current)) return false;
+      inFlight.current = body ? "write" : "read";
       const id = ++serial.current;
       try {
         const r = await fetch("/api/v1/overview", {
           method: body ? "POST" : "GET",
           cache: "no-store",
+          signal: AbortSignal.timeout(body ? 60000 : 20000),
           headers: { "x-csrf-token": csrf, "content-type": "application/json" },
           body: body ? JSON.stringify(body) : undefined,
         });
+        if ((r.status === 401 || r.status === 403) && id === serial.current) set(undefined);
         const v = await r.json();
         if (id !== serial.current) return false;
         if (!r.ok) {
-          if (r.status === 403) set(undefined);
           say(v.error ?? "Unable to refresh.");
           return false;
         }
@@ -192,23 +202,26 @@ export default function OverviewPanel({
         return true;
       } catch {
         if (id === serial.current) {
-          set(undefined);
-          say("Overview unavailable. Reconnect to refresh.");
+          say(body ? "Update unconfirmed. Refresh to check before retrying." :
+            "Refresh failed. Previously loaded records may be out of date.");
         }
         return false;
+      } finally {
+        if (id === serial.current) inFlight.current = null;
       }
     },
     [csrf],
   );
   useEffect(() => {
     const refresh = () => {
-      if (!document.hidden) void load();
+      if (!document.hidden && navigator.onLine) void load();
     };
-    const start = setTimeout(refresh, 0),
-      timer = setInterval(refresh, 60000);
+    // Stagger refreshes while keeping the maximum interval at one minute.
+    const timer = setInterval(refresh, 55000 + Math.floor(Math.random()*5000));
+    window.addEventListener("online", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
-      clearTimeout(start);
+      window.removeEventListener("online", refresh);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
@@ -312,7 +325,7 @@ export default function OverviewPanel({
               </div>
             </section>
           )}
-          {role === "hod" && (
+          {!readOnly && role === "hod" && (
             <div className="hub-controls">
               <Selection mode="provision" data={data} update={load} />
               <Selection mode="mentor" data={data} update={load} />

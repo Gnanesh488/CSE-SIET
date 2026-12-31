@@ -1,5 +1,7 @@
+import type { NextRequest } from "next/server";
 import {
   checkOrigin,
+  COOKIE,
   getStore,
   json,
   readBody,
@@ -9,12 +11,20 @@ import { RecordError } from "@/server/records/register";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const denied = () => json({ error: "Refresh your session." }, 403);
-export async function GET(request: Request) {
-  const s = (await getStore())?.overview(
-    await sessionToken(),
+export async function GET(request: NextRequest) {
+  const began = performance.now();
+  const store = await getStore();
+  const loaded = performance.now();
+  const s = store?.overview(
+    request.cookies.get(COOKIE)?.value,
     request.headers.get("x-csrf-token") ?? "",
   );
-  return s ? json(s) : denied();
+  if (!s) return denied();
+  const response = json(s);
+  response.headers.set("Server-Timing",
+    "store;dur=" + (loaded-began).toFixed(2) +
+    ", dashboard;dur=" + (performance.now()-loaded).toFixed(2));
+  return response;
 }
 export async function POST(request: Request) {
   const store = await getStore(),

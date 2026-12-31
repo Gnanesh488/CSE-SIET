@@ -6,12 +6,26 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   test.setTimeout(120000);
   page.setDefaultTimeout(30000);
   await page.setViewportSize({ width: 390, height: 844 });
+  const requests:string[]=[];
+  page.on("request",request=>{
+    const url=new URL(request.url());
+    if(url.pathname==="/api/v1/overview" || url.searchParams.has("updates")) requests.push(url.pathname);
+  });
   await page.goto("/login");
   await page.getByRole("button", { name: "Faculty", exact: true }).click();
   await expect(page.getByLabel("User identifier")).toHaveValue("DEMO-FACULTY");
   await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("LOCAL DEMO / FICTIONAL RECORDS")).toBeVisible({ timeout: 30000 });
+  const summary=page.getByRole("region",{name:"Live overview"});
+  await expect(summary.getByText("Weekly teaching hours")).toBeVisible();
+  expect(requests).toEqual([]);
+  const next=page.waitForResponse(r=>r.url().endsWith("/api/v1/overview"));
+  await summary.getByRole("button",{name:"Refresh",exact:true}).click();
+  expect((await next).status()).toBe(200);
+  const html=await (await page.request.get("/app")).text();
+  expect(html).toContain("Weekly teaching hours");
+  expect(html).not.toContain("Loading records…");
   await page.goto("/app/campus?area=learning");
   const panel = page.getByRole("region", { name: "Assignment overview" });
   await expect(panel).toContainText("Data Structures practice");

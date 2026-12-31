@@ -1,4 +1,4 @@
-import { fromSandbox } from "./supabase";
+import { fromSandbox, linkedIdentity } from "./supabase";
 import "server-only";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,10 +14,16 @@ export const COOKIE = demoMode ? "siet_demo_session" : "siet_dev_session";
 const shared = globalThis as typeof globalThis & {
   sietSyntheticStore?: SyntheticStore;
   sietDatabase?: ReturnType<typeof connection>;
+  sietDatabaseMode?: string;
 };
 export function configuredOrigin() {
   const origin = process.env.SIET_DEV_ORIGIN;
   return syntheticEnabled(process.env) && validOrigin(origin) ? origin : null;
+}
+function sandbox() {
+  const rows = JSON.parse(readFileSync(resolve("data/private/sandbox-bindings.json"), "utf8"));
+  const verify = fromSandbox(process.env.SIET_SUPABASE_URL, process.env.SIET_SUPABASE_PUBLISHABLE_KEY, rows);
+  return {rows,verify};
 }
 export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (!configuredOrigin()) return null;
@@ -29,10 +35,16 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (demo && (storage !== "local" || process.env.SIET_IDENTITY_MODE !== "local" ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(demo))) return null;
   if (storage === "supabase-preview") {
-    if ((process.env.SIET_IDENTITY_MODE ?? "local") !== "local" || shared.sietSyntheticStore)
+    const mode = process.env.SIET_IDENTITY_MODE ?? "local";
+    const linked = mode === "supabase-dashboard";
+    if ((!linked && mode !== "local") || shared.sietSyntheticStore ||
+        (linked && process.env.SIET_REPORT_WORKER !== "external") ||
+        (shared.sietDatabase && shared.sietDatabaseMode !== mode))
       throw Error("Incompatible preview storage configuration.");
     if (!shared.sietDatabase) {
-      const connect = connection(database(process.env));
+      const auth = linked ? sandbox() : undefined;
+      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify) : undefined);
+      shared.sietDatabaseMode = mode;
       shared.sietDatabase = connect;
       if (process.env.SIET_REPORT_WORKER === "external") return connect();
       const timer = setInterval(async () => {
@@ -53,19 +65,7 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
     )
       return null;
     if (!shared.sietSyntheticStore) {
-      const provider =
-        mode === "supabase-sandbox"
-          ? fromSandbox(
-              process.env.SIET_SUPABASE_URL,
-              process.env.SIET_SUPABASE_PUBLISHABLE_KEY,
-              JSON.parse(
-                readFileSync(
-                  resolve("data/private/sandbox-bindings.json"),
-                  "utf8",
-                ),
-              ),
-            )
-          : undefined;
+      const provider = mode === "supabase-sandbox" ? sandbox().verify : undefined;
       const directory = demo ? resolve("data/private/demos", demo) : resolve("data/private");
       const file = resolve(directory, "identity-v2.json");
       const state = JSON.parse(readFileSync(file, "utf8"));

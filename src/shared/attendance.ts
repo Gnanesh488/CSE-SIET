@@ -139,7 +139,7 @@ export type Filters = {
   student: string;
 };
 export const all: Filters = { from: "", to: "", offer: "", student: "" };
-export function reports(v: AttendanceView, f = all) {
+export function reports(v: AttendanceView, f = all, includeAbsences = true) {
   const groups = new Map<
     string,
     {
@@ -181,7 +181,7 @@ export function reports(v: AttendanceView, f = all) {
           (s.history.at(-1)?.adjusted?.[child.id] ?? value).split("P").length -
           1;
         row.present += value.split("P").length - 1;
-        s.periods.forEach((period, i) => {
+        if (includeAbsences) s.periods.forEach((period, i) => {
           if (value[i] === "A")
             absences.push([
               s.date,
@@ -199,10 +199,11 @@ export function reports(v: AttendanceView, f = all) {
   }
   return {
     absences,
-    summary: Array.from(groups.values(), (r) => ({
-      ...r,
-      ...forecast(r.sheet, r.credited, r.total, r.future),
-      actual: forecast(r.sheet, r.present, r.total, r.future).percent,
-    })),
+    summary: Array.from(groups.values(), (r) => {
+      const adjusted = forecast(r.sheet, r.credited, r.total, r.future);
+      const actual = r.present === r.credited ? adjusted.percent :
+        forecast(r.sheet, r.present, r.total, r.future).percent;
+      return { ...r, ...adjusted, actual };
+    }),
   };
 }

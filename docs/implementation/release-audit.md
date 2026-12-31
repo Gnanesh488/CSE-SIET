@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Dashboard performance and identity integration · 2.0.0-dev.27
+
+The [dashboard measurements](dashboard-integration.md) separate synthetic application processing from concurrent HTTP refreshes. The identity test uses a simulated provider and linked PGlite database. Complete live verification, supported-device checks, hosted capacity testing and institutional acceptance before opening production access.
+
 ## Integration and release checks · 2.0.0-dev.26
 
 [Repeat the integration checks](integration-validation.md) to exercise HTTP acknowledgement recovery, SQL restart, linked workspace restoration, exported reports and the disabled production login. Tests use synthetic records, local HTTP and isolated PostgreSQL. No live delivery, hosted migration or production authorization was exercised. All 16 gates remain open or blocked.
