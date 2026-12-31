@@ -32,10 +32,11 @@ const valid = (p: Stored) =>
   (p.kind === "faculty" || Number(p.data.semester) >= 3);
 export function directory(state: State, now: number) {
   const people = (state.register?.people ?? []).filter(valid);
+  const byId = new Map(state.accounts.map((a) => [a.id, a]));
   const mentors = new Map<string, { label: string; person: Stored }>();
   for (const p of people) {
     if (p.kind !== "faculty" || !p.owner) continue;
-    const account = state.accounts.find((a) => a.id === p.owner);
+    const account = byId.get(p.owner);
     if (!account) continue;
     const roles = current(account, now).filter(
       (g) => g.department?.id === CSE.id,
@@ -304,12 +305,13 @@ export function overview(state: State, a: Actor, now: number) {
           p.data.section,
         mentor: mentors.get(links.get(p.id) ?? "")?.label ?? "Unassigned",
       }));
+    const identifiers = new Set(state.accounts.map((a) => a.identifier));
     result.unlinked = people
       .filter(
         (p) =>
           !p.pending &&
           !p.owner &&
-          !state.accounts.some((a) => a.identifier === p.data.identifier),
+          !identifiers.has(p.data.identifier),
       )
       .map((p) => ({
         id: p.id,

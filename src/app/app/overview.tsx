@@ -16,6 +16,7 @@ function Selection({
   const [query, search] = useState(""),
     [selected, select] = useState<string[]>([]),
     [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(50);
   const create = mode === "provision",
     limit = create ? 25 : 250;
   const rows = create ? data.unlinked : data.students;
@@ -76,14 +77,14 @@ function Selection({
                 type="search"
                 value={query}
                 placeholder="Name, identifier or class"
-                onChange={(e) => search(e.target.value)}
+                onChange={(e) => { search(e.target.value); setShown(50); }}
               />
             </label>
             <div className="hub-tools">
               <button
                 type="button"
                 className="text-action"
-                onClick={() => select(visible.slice(0, limit).map((x) => x.id))}
+                onClick={() => { setShown(Math.max(limit, shown)); select(visible.slice(0, limit).map((x) => x.id)); }}
               >
                 Select first {Math.min(visible.length, limit)}
               </button>
@@ -97,7 +98,7 @@ function Selection({
               <span>{selected.length} selected</span>
             </div>
             <div className="hub-pick">
-              {visible.map((r) => (
+              {visible.slice(0, shown).map((r) => (
                 <label key={r.id}>
                   <input
                     type="checkbox"
@@ -118,6 +119,11 @@ function Selection({
                 </label>
               ))}
             </div>
+            {visible.length > shown && (
+              <button type="button" className="text-action" onClick={() => setShown(shown + 50)}>
+                Show more · {shown} of {visible.length}
+              </button>
+            )}
             {!create && (
               <label>
                 Assigned mentor

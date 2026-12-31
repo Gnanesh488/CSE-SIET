@@ -4,13 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-## Interactive demo · 2.0.0-dev.23
+## Directory capacity and database recovery · 2.0.0-dev.24
 
-[Five-minute walkthrough and accounts](docs/implementation/demo.md) · [Synthetic data checks](tests/unit/demo.test.ts)
+[Measurements and recovery procedure](docs/implementation/capacity-recovery.md) · [Identity tests](tests/unit/identity.test.ts) · [Database tests](tests/unit/persistence.test.ts)
 
-Use Node.js 24. Extract the ZIP and double-click `START-DEMO.cmd` on Windows, or run `npm ci` followed by `npm run demo` in the project directory. Wait for **Ready** and open [the local demo](http://127.0.0.1:3001/login). Select **Faculty** and use the password generated in the terminal. Keep the terminal private during screen sharing.
+Account management now searches and pages authorized accounts. A local HTTP test exercised 200 signed-in sessions against a directory of 1,000 students and 100 staff. Database archives include private uploads. Restores require a separate empty project and independent readback. Hosted validation remains open.
 
-Each run creates a separate fictional department with 24 students, 12 faculty, 12 subjects, attendance, assessments, coursework and 14 saved reports. Each role sees its permitted records. Use only synthetic data.
+[Local walkthrough](docs/implementation/demo.md) · [Developer setup](#run-the-separate-developer-preview-without-the-populated-demo)
 
 ### Confidential feedback
 

@@ -3,7 +3,7 @@ import { TOTP, Secret } from "otpauth";
 import { describe, expect, it } from "vitest";
 import { SyntheticStore, type Login } from "@/server/auth/store";
 import { CSE, type Delivery } from "@/server/auth/policy";
-import type { Account, Role } from "@/server/auth/domain";
+import { DIRECTORY_LIMIT, parseAccounts, type Account, type Role } from "@/server/auth/domain";
 const password = randomBytes(25).toString("hex"),
   salt = randomBytes(16).toString("hex");
 const hash = scryptSync(password, salt, 64).toString("hex");
@@ -260,5 +260,56 @@ describe("identity lifecycle", () => {
     expect(store.recover("hod", inbox[0].value, replacement, code())).toBe(
       true,
     );
+  });
+});
+
+describe("Department directory capacity", () => {
+  function cohort(count: number) {
+    return Array.from({length:count}, (_, n): Account => ({
+      id: "id" + n, identifier: "CSE-" + n, name: "Learner " + n, salt, hash,
+      grants: [{ id:"grant" + n, role:"student", department:CSE }],
+    }));
+  }
+  it("validates the future cohort and checks duplicates at the tail", () => {
+    const people = cohort(10100);
+    expect(parseAccounts(people)).toHaveLength(10100);
+    people.at(-1)!.identifier = people[0].identifier;
+    expect(() => parseAccounts(people)).toThrow();
+    expect(() => parseAccounts(Array(DIRECTORY_LIMIT + 1))).toThrow();
+  });
+  it("filters before paging and never counts another department's records", async () => {
+    const people = cohort(1102);
+    people[0].grants[0].role = "hod";
+    people[0].totp = auth.secret.base32;
+    people[1].grants[0].department = {...CSE, id:"foreign"};
+    people.at(-1)!.grants[0].expires = Date.now()+86400000;
+    const store = new SyntheticStore(people);
+    const {token} = success(await store.login("CSE-0",password,auth.generate()));
+    const find = (query:string, page=1, ending=false) => store.directory(token, {query,page,ending})!;
+    expect(find("")).toMatchObject({total:1100, pages:22, page:1});
+    expect(find("").accounts).toHaveLength(50);
+    expect(find("",999).accounts.at(-1)!.identifier).toBe("CSE-1101");
+    expect(find(" learner 1101 ").accounts[0].identifier).toBe("CSE-1101");
+    expect(find("cse-1").accounts.some(a => a.identifier === "CSE-1")).toBe(false);
+    expect(find("",1,true).total).toBe(1);
+    expect(JSON.stringify(find(""))).not.toContain(hash);
+  });
+  it("isolates successful sessions and retains the failed and per-user limits", async () => {
+    let now = 1800000000000;
+    const accounts = cohort(1100);
+    const store = new SyntheticStore(accounts, () => now, undefined, [], async () => "verified");
+    for (let i=0;i<200;i++) {
+      const {token} = success(await store.login("CSE-"+i,password));
+      expect(store.read(token)?.identifier).toBe("CSE-"+i);
+    }
+    expect(await store.login("CSE-201", password)).toBe("rate-limit");
+    now += 300001;
+    for (let i=0;i<12;i++) success(await store.login("CSE-201",password));
+    expect(await store.login("CSE-201",password)).toBe("rate-limit");
+    success(await store.login("CSE-202",password));
+    for (let i=0;i<11;i++) expect(await store.login(null,null)).toBeNull();
+    expect(await store.login("CSE-203",password)).toBe("rate-limit");
+    now += 60001;
+    success(await store.login("CSE-203",password));
   });
 });

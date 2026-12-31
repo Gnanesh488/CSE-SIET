@@ -94,7 +94,10 @@ export function directoryHistory(audit: Audit[], viewer: Grant) {
       e.role !== "admin" && e.role !== "hod")
   )).slice(-20).reverse();
 }
-export type Directory = {
+export type DirectoryFilter = { page: number; query: string; ending: boolean };
+export type Directory = DirectoryFilter & {
+  total: number;
+  pages: number;
   asOf: number;
   accounts: {
     identifier: string;

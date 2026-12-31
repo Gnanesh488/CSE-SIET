@@ -77,8 +77,11 @@ export function validOrigin(value: string | undefined): boolean {
     return false;
   }
 }
+// Includes inactive accounts retained for history. This is an input ceiling,
+// separate from the measured operating capacity of a deployment.
+export const DIRECTORY_LIMIT = 12000;
 export function parseAccounts(raw: unknown): Account[] {
-  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 100)
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > DIRECTORY_LIMIT)
     throw new Error("Invalid fixture");
   const accounts = raw as Account[];
   const identifiers = new Set<string>(),

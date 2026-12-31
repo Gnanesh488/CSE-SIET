@@ -5,6 +5,8 @@ const loader = createJiti(import.meta.url);
 const { database } = await loader.import("../src/server/auth/persistence.ts");
 const { parseAccounts, validOrigin } = await loader.import("../src/server/auth/domain.ts");
 
+const { reconcile } = await loader.import("../src/server/auth/recovery.ts");
+const { isDeepStrictEqual } = await import("node:util");
 async function run() {
   const [action, arg] = process.argv.slice(2);
   if (process.env.SIET_SYNTHETIC_DEV !== "1" ||
@@ -19,18 +21,22 @@ async function run() {
     const local = JSON.parse(readFileSync("data/private/identity-v2.json","utf8"));
     parseAccounts(local.accounts);
     if (!Array.isArray(local.audit)) throw Error("Missing audit records.");
+    const counts = reconcile(local);
     await db.save(local, []);
     const check = await database(process.env).read();
-    if (!check || Object.keys(local).some(k => JSON.stringify(local[k]) !== JSON.stringify(check[k])))
+    if (!check || !isDeepStrictEqual(counts, reconcile(check)) || !isDeepStrictEqual(local, check))
       throw Error("Readback did not match. Stop and review the database.");
+    console.log("Verified import", counts);
   } else if (action === "migrate") {
     if (!state || arg !== "--synthetic-only" || !db.linkedCapable)
       throw Error("An initialized synthetic workspace and migration 016 are required.");
     parseAccounts(state.accounts);
+    const counts = reconcile(state);
     await db.save(state, []);
     const verified = await database(process.env).read();
-    if (!verified || Object.keys(state).some(k => JSON.stringify(verified[k]) !== JSON.stringify(state[k])))
+    if (!verified || !isDeepStrictEqual(counts, reconcile(verified)) || !isDeepStrictEqual(state, verified))
       throw Error("Migration readback did not match.");
+    console.log("Verified migration", counts);
   } else if (action === "export" || action === "delivery") {
     if (!state) throw Error("Database not initialized.");
     const data = action === "export" ? state : await db.delivery(Number(arg));

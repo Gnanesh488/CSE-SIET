@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.23",
+  "version": "2.0.0-dev.24",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -20,10 +20,14 @@
     "setup:synthetic": "node scripts/setup-synthetic.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "backup:synthetic": "node scripts/snapshot.mjs backup",
+    "backup:database": "node --env-file=.env.local scripts/database-backup.mjs backup",
+    "verify:database": "node --env-file=.env.local scripts/database-backup.mjs verify",
+    "restore:database": "node --env-file=.env.local scripts/database-backup.mjs restore",
     "backup:daily": "node scripts/daily-backup.mjs",
     "restore:synthetic": "node scripts/snapshot.mjs restore",
     "jobs:once": "node --env-file=.env.local scripts/run-jobs.mjs",
     "jobs:worker": "node --env-file=.env.local scripts/run-jobs.mjs --watch",
+    "test:capacity": "node scripts/check-capacity.mjs",
     "test:identity": "node scripts/test-identity.mjs"
   },
   "dependencies": {

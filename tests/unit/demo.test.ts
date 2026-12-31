@@ -8,6 +8,7 @@ import { context } from "@/server/campus/core";
 import { attendance, record } from "@/server/attendance/service";
 import { assessments } from "@/server/assessments/service";
 import { home } from "@/server/reports/service";
+import { reconcile } from "@/server/auth/recovery";
 import { parseAccounts } from "@/server/auth/domain";
 
 describe("Isolated CSE demo", () => {
@@ -21,6 +22,7 @@ describe("Isolated CSE demo", () => {
     const raw = JSON.stringify(d.state);
     const state = JSON.parse(raw);
     expect(parseAccounts(state.accounts)).toHaveLength(41);
+    expect(reconcile(state)).toMatchObject({accounts:41,people:36,students:24,offers:12,gradebooks:12,reports:14});
     expect(d.credentials.some((entry) => raw.includes(entry.password))).toBe(false);
     expect(new Set(d.credentials.map((entry) => entry.password)).size).toBe(41);
     expect(d.students).toHaveLength(24);

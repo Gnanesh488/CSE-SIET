@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { normalizeIdentifier } from "./domain";
+import { DIRECTORY_LIMIT, normalizeIdentifier } from "./domain";
 
 export type Provider = (
   identifier: string,
@@ -10,7 +10,7 @@ export type Provider = (
 type Binding = { identifier: string; subject: string; email: string };
 type Client = Pick<SupabaseClient, "auth">;
 export function bindings(raw: unknown): Binding[] {
-  if (!Array.isArray(raw) || !raw.length || raw.length > 100)
+  if (!Array.isArray(raw) || !raw.length || raw.length > DIRECTORY_LIMIT)
     throw Error("Invalid sandbox directory");
   const identifiers = new Set(),
     subjects = new Set(),
@@ -40,8 +40,9 @@ export function sandboxProvider(
   rows: Binding[],
   client: () => Client,
 ): Provider {
+  const byId = new Map(rows.map((b) => [b.identifier, b]));
   return async (identifier, password, needsMfa, code) => {
-    const binding = rows.find((b) => b.identifier === identifier);
+    const binding = byId.get(identifier);
     if (!binding) return null;
     const auth = client().auth;
     try {

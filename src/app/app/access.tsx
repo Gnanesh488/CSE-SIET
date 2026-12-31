@@ -2,13 +2,15 @@
 import { useState, type FormEvent } from "react";
 import { availableResponsibilities, expiryIST, responsibilityLabel } from "@/shared/responsibilities";
 import { ROLE_LABELS, type Role } from "@/server/auth/domain";
-import type { Directory } from "@/server/auth/policy";
+import type { Directory, DirectoryFilter } from "@/server/auth/policy";
 
 export function Access({ csrf }: { csrf: string }) {
   const [data, setData] = useState<Directory>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [ending, setEnding] = useState(false);
   const [selected, setSelected] = useState("");
   const [action, setAction] = useState("grant");
   const target = data?.accounts.find((a) => a.identifier === selected);
@@ -30,11 +32,11 @@ export function Access({ csrf }: { csrf: string }) {
   const removable =
     target?.roles.filter((g) => g.role !== "student" && g.role !== "faculty") ??
     [];
-  async function update(event?: FormEvent<HTMLFormElement>) {
+  async function update(event?: FormEvent<HTMLFormElement>, filter?: DirectoryFilter) {
     event?.preventDefault();
     const form = event?.currentTarget;
     const input = form ? Object.fromEntries(new FormData(form)) : undefined;
-    const body = input && {
+    const body = filter ? { action: "search", ...filter } : input && {
       ...input,
       action: target ? action : "provision",
       revision: target?.revision,
@@ -58,6 +60,13 @@ export function Access({ csrf }: { csrf: string }) {
         return;
       }
       setData(payload);
+      setQuery(payload.query);
+      setEnding(payload.ending);
+      if (filter) {
+        setSelected("");
+        setRole(undefined);
+        setAction("grant");
+      }
       if (
         !form &&
         selected &&
@@ -83,7 +92,7 @@ export function Access({ csrf }: { csrf: string }) {
     <section className="info-card release-card access">
       <div className="access-heading">
         <h2>Access management</h2>
-        <button className="secondary" disabled={busy} onClick={() => update()}>
+        <button className="secondary" disabled={busy} onClick={() => update(undefined, data ? {query:data.query, page:data.page, ending:data.ending} : undefined)}>
           {data ? "Refresh" : "Open directory"}
         </button>
       </div>
@@ -99,8 +108,31 @@ export function Access({ csrf }: { csrf: string }) {
             Privileged changes require an administrator sign-in within the last
             five minutes.
           </p>
+          <form role="search" onSubmit={e => {
+            e.preventDefault();
+            void update(undefined, { page: 1, query, ending });
+          }}>
+            <label htmlFor="directory-search">Find by name or identifier</label>
+            <input type="search" id="directory-search" maxLength={100} value={query}
+              disabled={busy} onChange={e => setQuery(e.target.value)} />
+            <label>
+              <input type="checkbox" disabled={busy} checked={ending}
+                onChange={e => setEnding(e.target.checked)} /> Roles ending within 7 days
+            </label>
+            <button className="secondary" disabled={busy}>Search directory</button>
+            <button className="secondary" type="button" disabled={busy}
+              onClick={() => update(undefined, { page: 1, query: "", ending: false })}>Clear filters</button>
+          </form>
+          <p role="status">{data.total} matching {data.total === 1 ? "account" : "accounts"} · Page {data.page} of {data.pages}</p>
+          {data.pages > 1 && <div>
+            {[-1, 1].map(delta => <button key={delta} type="button" className="secondary"
+              disabled={busy || data.page + delta < 1 || data.page + delta > data.pages}
+              onClick={() => update(undefined, { page: data.page + delta, query: data.query, ending: data.ending })}>
+              {delta < 0 ? "Previous page" : "Next page"}
+            </button>)}
+          </div>}
           {expiring.length > 0 && <details>
-            <summary>Assignments ending within 7 days ({expiring.length})</summary>
+            <summary>Assignments ending within 7 days on this page ({expiring.length})</summary>
             <ul>
               {expiring.map(({person,grant,expires}) => <li key={grant.id}>
                 <button type="button" className="secondary" disabled={busy}

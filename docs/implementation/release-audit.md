@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Capacity and recovery · 2.0.0-dev.24
+
+The [local capacity check and recovery procedure](capacity-recovery.md) cover 200 active sessions, a 1,100-profile directory and application-level restoration including private files. The timing run used a directory-only workload. Recovery used PGlite and simulated object storage. Hosted load, fault and restore rehearsals are still required. No institutional release gate has been signed off.
+
 ## Interactive demo · 2.0.0-dev.23
 
 The [demonstration](demo.md) exercises connected records across all eight roles. [Synthetic tests](../../tests/unit/demo.test.ts) check account parsing, role-specific views, incomplete work, a full transcript, attendance, submission visibility and confidential survey summaries. [The browser scenario](../../tests/e2e/demo.spec.ts) uses a narrow viewport and an isolated account. These checks do not establish official calculation correctness, real-device reliability, institutional acceptance or production capacity. The 16 review gates remain open or blocked.
@@ -48,7 +52,7 @@ The [approved register](../requirements-register.csv) contains 1,244 distinct ID
 
 | Phase | Rows | Remaining work identified in the preview |
 | --- | ---: | --- |
-| [P1 · Core records and academics](audit/p1.csv) | 599 | The [local directory](../../src/server/auth/store.ts) caps accounts at 100. Transition academic data from single-process JSON to hosted relational storage and private file storage. Rehearse load with 1,000 students, 100 staff and 200 concurrent users. [The dev.18 preview](persistence-offline.md) supports weekly timetable snapshots, encrypted attendance drafts and review of offline diary notes. Verify institutional device policy and recovery across browsers. |
+| [P1 · Core records and academics](audit/p1.csv) | 599 | The [local directory](../../src/server/auth/store.ts) accepts up to 12,000 entries. The local directory workload covered 200 signed-in sessions. Transition academic data from single-process JSON to hosted relational storage and private file storage. Rehearse load with 1,000 students, 100 staff and 200 concurrent users. [The dev.18 preview](persistence-offline.md) supports weekly timetable snapshots, encrypted attendance drafts and review of offline diary notes. Verify institutional device policy and recovery across browsers. |
 | [P2 · Academic services](audit/p2.csv) | 186 | Obtain the official university workbook and rule examples. Verify the [dev.19 GPA policies and exclusion workflow](academic-calculations.md) against applicable schemes and approved SIET examples. Verify first-year transfers and transcript completeness. Prove consent and delivery with actual approved providers. |
 | [P3 · Student services](audit/p3.csv) | 123 | Validate counselling confidentiality and anonymous feedback in the hosted environment. Review multi-question survey privacy and local vocabulary-based project comparison. Recheck R03 on hosted storage. |
 | [P4 · Administration](audit/p4.csv) | 123 | Confirm signature and seal authority, event issuance policy, staff-only loans, financial year, and one-final-invoice-per-purchase handling. Verify institution-approved formats and revocation across modules. |

@@ -517,10 +517,10 @@ id,requirement,scenario,review_location,preview_scope,finding,review_note
 13-TECH-016,Cloud hosting,SC-TECH-01,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
 13-TECH-017,Free-tier where possible,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
 13-TECH-018,Institution-owned infrastructure,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
-13-TECH-019,"1,000 initial students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
-13-TECH-020,100 staff,SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
-13-TECH-021,200 concurrent users,SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
-13-TECH-022,"10,000 future students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local directory limit is 100 total accounts. Verify on hosted infrastructure.
+13-TECH-019,"1,000 initial students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local input limit 12000. HTTP exercise covered 1100 profiles and 200 sessions. Future-scale and hosted testing remain open.
+13-TECH-020,100 staff,SC-TECH-03,docs/design/technical + package.json,Review target,,Local input limit 12000. HTTP exercise covered 1100 profiles and 200 sessions. Future-scale and hosted testing remain open.
+13-TECH-021,200 concurrent users,SC-TECH-03,docs/design/technical + package.json,Review target,,Local input limit 12000. HTTP exercise covered 1100 profiles and 200 sessions. Future-scale and hosted testing remain open.
+13-TECH-022,"10,000 future students",SC-TECH-03,docs/design/technical + package.json,Review target,,Local input limit 12000. HTTP exercise covered 1100 profiles and 200 sessions. Future-scale and hosted testing remain open.
 13-TECH-023,India hosting preferred,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
 13-TECH-024,Public repository; code and synthetic data only,SC-TECH-02,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
 13-TECH-025,Dashboard 3s target,SC-TECH-03,docs/design/technical + package.json,Review target,,Validate the proposed stack and targets in a representative staging environment.
@@ -583,9 +583,9 @@ id,requirement,scenario,review_location,preview_scope,finding,review_note
 15-AC-006,No nonfunctional buttons or incomplete workflows,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,Walk every control and error path on supported devices. Recheck R03 with hosted document storage.
 15-AC-007,Required reports correct,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Confirm R01 and R02 with institutional examples. Validate required formats, fonts and official templates."
 15-AC-008,Offline sync reliable,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Test offline restart, queue expiry, lock conflicts and reconnect on real devices. Reopening covers one prepared faculty roster."
-15-AC-009,Backup and restore tested,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,X09 covers a local snapshot only. Rehearse full hosted database and attachment recovery with recorded RPO and RTO.
+15-AC-009,Backup and restore tested,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,Local and PGlite workspace recovery tested with simulated object storage. Rehearse hosted recovery with recorded RPO and RTO.
 15-AC-010,Mobile and desktop work,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Complete the browser, screen reader, keyboard, tablet and low-bandwidth matrix with representative users."
-15-AC-011,Performance targets validated,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,The 100-account directory cannot demonstrate the target cohort. Measure concurrent loads and response times on staging.
+15-AC-011,Performance targets validated,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,Local directory tested with 1100 profiles and 200 active sessions. Repeat with full academic workloads and hosted services.
 15-AC-012,Data migration verified,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Rehearse authorized imports and rollback. Obtain row, attachment, history and total reconciliations from owners."
 15-AC-013,Integrations or approved alternatives operational,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Test approved live providers or obtain alternative sign-off. Demonstrate retries, delivery receipts and outage recovery."
 15-AC-014,UAT complete,SC-AC-01,docs/implementation/audit/gates.csv,Review target,,"Collect role-specific SIET user acceptance results, defect retests and sign-off."

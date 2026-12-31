@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.24 — 2026-12-31
+
+- Added scoped directory search, temporary duty filters and 50-account pages. Indexed account lookups and reduced repeated scans in the department dashboard.
+- Set a shared 12,000-account input ceiling and retained the login budget for unsuccessful and unfinished verification. Successful sign-ins release their shared slot.
+- Added a repeatable local HTTP capacity check for 200 active sessions and 1,100 profiles.
+- Added encrypted linked database backups with private attachments, independent verification and recovery into an empty destination. Added migration reconciliation and recovery tests.
+
 ## 2.0.0-dev.23 — 2026-12-31
 
 - Added a one-command local department demo and a Windows launcher with fresh credentials, separate storage and a demo-only account picker.

@@ -53,6 +53,7 @@ import {
 } from "node:crypto";
 import { Secret, TOTP } from "otpauth";
 import {
+  DIRECTORY_LIMIT,
   normalizeIdentifier,
   type Account,
   type PublicSession,
@@ -67,6 +68,7 @@ import {
   privileged,
   type State,
   type Directory,
+  type DirectoryFilter,
   type Delivery,
   type Audit,
 } from "./policy";
@@ -127,6 +129,17 @@ export class SyntheticStore {
   private resets = new Map<string, { hash: string; expires: number }>();
   private limits = new Map<string, { count: number; until: number }>();
   private state: State;
+  private index?: { source: Account[]; ids: Map<string, Account>; identifiers: Map<string, Account> };
+  private accounts() {
+    // The store replaces its account array on commit, rollback or external reload.
+    const source = this.state.accounts;
+    if (this.index?.source !== source) this.index = {
+      source,
+      ids: new Map(source.map((a) => [a.id, a])),
+      identifiers: new Map(source.map((a) => [a.identifier, a])),
+    };
+    return this.index;
+  }
   constructor(
     accounts: Account[],
     private clock = () => Date.now(),
@@ -173,6 +186,7 @@ export class SyntheticStore {
     save: (state: State, messages: Delivery[]) => Promise<void>,
   ): Promise<T> {
     const draft = new SyntheticStore([], this.clock);
+    draft.index = this.index;
     draft.state = this.state; // Domain writes clone state before mutations.
     draft.sessions = structuredClone(this.sessions);
     draft.resets = structuredClone(this.resets);
@@ -183,6 +197,7 @@ export class SyntheticStore {
     const output = await work(draft);
     if (pending) await save(pending.state, pending.messages);
     this.state = draft.state;
+    this.index = draft.index;
     this.sessions = draft.sessions;
     this.resets = draft.resets;
     this.previews = draft.previews;
@@ -216,7 +231,17 @@ export class SyntheticStore {
     code?: unknown,
     replacement?: unknown,
   ): Promise<Login> {
+    // Reserve a slot before any asynchronous verification. Failed, incomplete
+    // and in-flight attempts share the original one-minute budget.
     if (this.limited("login")) return "rate-limit";
+    const reservation = this.limits.get("login")!;
+    const result = await this.authenticate(identifier, password, code, replacement);
+    if (result && typeof result !== "string") reservation.count--;
+    return result;
+  }
+  private async authenticate(
+    identifier: unknown, password: unknown, code?: unknown, replacement?: unknown,
+  ): Promise<Login> {
     const normalized = normalizeIdentifier(identifier);
     if (
       !normalized ||
@@ -225,9 +250,8 @@ export class SyntheticStore {
       password.length > 128
     )
       return null;
-    const candidate = this.state.accounts.find(
-      (a) => a.identifier === normalized,
-    );
+    const candidate = this.accounts().identifiers.get(normalized);
+    if (candidate && this.limited("user/" + candidate.id)) return "rate-limit";
     if (this.provider) {
       if (!candidate || candidate.temporary) return null;
       const grants = current(candidate, this.clock());
@@ -239,7 +263,7 @@ export class SyntheticStore {
     }
     const computed = await derive(password, candidate?.salt ?? "0".repeat(32));
     // Recheck current state after asynchronous password verification.
-    const account = this.state.accounts.find((a) => a.id === candidate?.id);
+    const account = candidate && this.accounts().ids.get(candidate.id);
     const now = this.clock();
     if (
       !account ||
@@ -306,7 +330,7 @@ export class SyntheticStore {
     const key = digest(token),
       session = this.sessions.get(key);
     if (!session) return null;
-    const account = this.state.accounts.find((a) => a.id === session.accountId);
+    const account = this.accounts().ids.get(session.accountId);
     const grants = account ? current(account, this.clock()) : [];
     const active = grants.find((g) => g.id === session.grantId);
     if (
@@ -475,8 +499,8 @@ export class SyntheticStore {
         "Give the verification reason.",
       );
       requireThat(
-        next.accounts.length + records.length <= 100,
-        "The local test directory supports 100 accounts.",
+        next.accounts.length + records.length <= DIRECTORY_LIMIT,
+        "This operation would exceed the directory limit of " + DIRECTORY_LIMIT + " accounts.",
       );
       for (const r of records) {
         requireThat(r && typeof r === "object");
@@ -736,9 +760,7 @@ export class SyntheticStore {
   }
   requestRecovery(identifier: unknown) {
     if (this.provider || this.limited("recovery", 6)) return;
-    const account = this.state.accounts.find(
-      (a) => a.identifier === normalizeIdentifier(identifier),
-    );
+    const account = this.accounts().identifiers.get(normalizeIdentifier(identifier) ?? "");
     const now = this.clock();
     if (!account || !current(account, now).length) return;
     const value = opaque();
@@ -796,7 +818,7 @@ export class SyntheticStore {
     this.invalidate(account.id);
     return true;
   }
-  directory(token: string | undefined): Directory | null {
+  directory(token: string | undefined, filter?: DirectoryFilter): Directory | null {
     const auth = this.find(token);
     if (
       this.provider ||
@@ -806,8 +828,17 @@ export class SyntheticStore {
     )
       return null;
     const now = this.clock();
-    const accounts = this.state.accounts
-      .filter((a) => manages(auth.active, a, now))
+    const query = filter?.query.trim() ?? "";
+    const needle = query.toLowerCase();
+    const ending = filter?.ending ?? false;
+    const matches = this.state.accounts.filter((a) =>
+      manages(auth.active, a, now) &&
+      (!needle || a.identifier.toLowerCase().includes(needle) || a.name.toLowerCase().includes(needle)) &&
+      (!ending || current(a, now).some(g => g.expires !== undefined && g.expires <= now + 7 * 86400000))
+    );
+    const size = 50, total = matches.length, pages = Math.max(1, Math.ceil(total / size));
+    const page = Math.min(pages, Math.max(1, filter?.page ?? 1));
+    const accounts = matches.slice((page - 1) * size, page * size)
       .map((a) => {
         const editable = a.id !== auth.account.id && !a.disabled;
         return {
@@ -821,7 +852,7 @@ export class SyntheticStore {
         };
       });
     const audit = directoryHistory(this.state.audit, auth.active);
-    return { asOf: now, accounts, audit };
+    return { asOf: now, accounts, audit, total, page, pages, query, ending };
   }
   manage(
     token: string | undefined,
@@ -860,7 +891,7 @@ export class SyntheticStore {
     if (action === "provision") {
       if (
         target ||
-        next.accounts.length >= 100 ||
+        next.accounts.length >= DIRECTORY_LIMIT ||
         typeof input.name !== "string" ||
         !input.name.trim() ||
         input.name.length > 80 ||

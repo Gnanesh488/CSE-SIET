@@ -3,6 +3,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { repository, database } from "@/server/auth/persistence";
+import { capture, verifyArchive, recoverWorkspace, reconcile } from "@/server/auth/recovery";
 import { connection } from "@/server/auth/connected";
 import { CSE, type State } from "@/server/auth/policy";
 
@@ -174,6 +175,61 @@ describe("linked storage", () => {
   beforeEach(async () => {
     await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
   });
+  it("recovers private files and linked records under fresh keys without replaying deliveries", async () => {
+    const source = bucket(), dest = bucket();
+    const open = () => repository(rpc,key,source.provider);
+    const db = open();
+    await db.read();
+    const state = attached();
+    await db.save(state,[{kind:"temporary",identifier:"SYN001",value:"never-replay"}]);
+    await db.save(state,[]);
+    const password = randomBytes(32).toString("hex");
+    const result = await capture(open, "source", password);
+    expect(result.revision).toBe(2);
+    expect(result.totals).toMatchObject({photos:1,attachments:2,people:1,accounts:1,events:1});
+    expect(result.bytes.includes(Buffer.from("SYN001"))).toBe(false);
+    expect(verifyArchive(result.bytes,password).totals).toEqual(result.totals);
+    await expect(recoverWorkspace(result.bytes,password,open,"source")).rejects.toThrow(/separate/);
+    await expect(recoverWorkspace(result.bytes,password,open,"another")).rejects.toThrow(/empty/);
+    source.files.clear();
+    await expect(capture(open,"source",password)).rejects.toThrow(/Missing/);
+
+    // Simulate loss of both stores, then restore to a clean target.
+    await pg.exec("reset role; truncate app_private.preview_entities, app_private.preview_deliveries; update app_private.preview_head set linked=false,revision=0,manifest=''; set role service_role;");
+    const fresh = randomBytes(32).toString("hex");
+    const target = () => repository(rpc,fresh,dest.provider);
+    const damaged = Buffer.from(result.bytes);
+    damaged[damaged.length-1] ^= 1;
+    await expect(recoverWorkspace(damaged,password,target,"dest")).rejects.toThrow();
+    await expect(recoverWorkspace(result.bytes,password+"x",target,"dest")).rejects.toThrow();
+    expect(dest.files.size).toBe(0);
+    const outcome = await recoverWorkspace(result.bytes,password,target,"dest");
+    expect(outcome.restoredRevision).toBe(1);
+    expect(dest.files.size).toBe(2);
+    expect(await target().read()).toEqual(state);
+    expect(await target().delivery(1)).toEqual([]);
+    await expect(recoverWorkspace(result.bytes,password,target,"dest")).rejects.toThrow(/empty/);
+  }, 30000);
+
+  it("refuses missing account links, damaged reference sets and incomplete attachment writes", async () => {
+    const state = attached();
+    state.register!.people[0].owner = "missing";
+    expect(() => reconcile(state)).toThrow(/directory/);
+    const external = bucket();
+    const open = () => repository(rpc,key,external.provider);
+    const original = open();
+    await original.read();
+    await original.save(attached(),[]);
+    const pass = randomBytes(32).toString("hex");
+    const saved = await capture(open,"source",pass);
+    await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false,revision=0,manifest=''; set role service_role;");
+    const dest = bucket();
+    dest.provider.put = async () => {throw Error("Upload failed");};
+    const target = () => repository(rpc,key,dest.provider);
+    await expect(recoverWorkspace(saved.bytes,pass,target,"dest")).rejects.toThrow();
+    expect(await target().read()).toBeNull();
+  }, 15000);
+
   it("migrates a real 015 snapshot and rewrites only the changed receipt row", async () => {
     await pg.exec("reset role");
     await pg.query("update app_private.preview_head set revision=1,manifest=$1",[legacy.manifest]);

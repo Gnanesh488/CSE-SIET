@@ -57,6 +57,6 @@ The standalone JSON backup script reads the local file only. It does not back up
 
 ### Remaining deployment work
 
-Migration 016 adds encrypted entity rows and optional private file references. Migrations 001–014 define the normalized destination. Verified normalized imports, live provider identity, distributed sessions, capacity tests and hosted recovery are outstanding. The current 100-account synthetic limit still applies. Test the provider request size and timeout with representative approved synthetic volumes before any wider use.
+Migration 016 adds encrypted entity rows and optional private file references. Migrations 001–014 define the normalized destination. Verified normalized imports, live provider identity, distributed sessions, capacity tests and hosted recovery are outstanding. The [capacity and recovery guide](capacity-recovery.md) records local measurements and the 12,000-account input ceiling. Test the provider request size and timeout with representative approved synthetic volumes before any wider use.
 
 [Database tests](../../tests/unit/persistence.test.ts) exercise the SQL functions in isolated PGlite, including stale writers, rollback, encrypted readback, restart, role restrictions, failed credentials updates and lost responses. The HTTP gateway and live provider configuration require a separately provisioned sandbox. [Browser coverage](../../tests/e2e/courses.spec.ts) exercises offline opening, unlock, marking, queue encryption and replay.

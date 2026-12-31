@@ -38,6 +38,10 @@ test("administrator onboarding, forced password change and recovery", async ({
   await page.getByLabel("Reason").fill("Test admission");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(/Change recorded/)).toBeVisible();
+  await page.getByLabel("Find by name or identifier").fill("demo-faculty");
+  await page.getByRole("button", { name: "Search directory" }).click();
+  await expect(page.getByText("1 matching account · Page 1 of 1")).toBeVisible();
+  await expect(page.getByLabel("Account", {exact:true}).locator("option")).toHaveCount(2);
   await page.getByLabel("Account", {exact:true}).selectOption("DEMO-FACULTY");
   await page.getByRole("combobox",{name:"Role",exact:true}).selectOption("coordinator");
   const responsibility = page.getByRole("combobox",{name:"Responsibility",exact:true});
