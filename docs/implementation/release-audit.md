@@ -2,6 +2,10 @@
 
 **31 December 2026 · Production release blocked · Synthetic CSE data only**
 
+## Offline attendance recovery · 2.0.0-dev.25
+
+The [offline register](persistence-offline.md) supports weekly preparation, draft recovery, correction review and independent submission retries. The browser tests use synthetic data and simulated disconnections. Gate 08 remains blocked until faculty rehearse device restarts, expiry, storage eviction and conflict resolution on supported devices.
+
 ## Capacity and recovery · 2.0.0-dev.24
 
 The [local capacity check and recovery procedure](capacity-recovery.md) cover 200 active sessions, a 1,100-profile directory and application-level restoration including private files. The timing run used a directory-only workload. Recovery used PGlite and simulated object storage. Hosted load, fault and restore rehearsals are still required. No institutional release gate has been signed off.

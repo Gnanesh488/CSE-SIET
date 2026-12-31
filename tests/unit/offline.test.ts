@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { AttendanceView, Sheet } from "@/shared/attendance";
-import { offlineWeek } from "@/shared/offline";
+import { correctionPreview, offlineWeek } from "@/shared/offline";
 
 function sheet(id: string, options: Partial<Sheet> = {}): Sheet {
   return { id, duty:"d", date:"2026-10-05", title:"Theory", section:"A", room:"R1",
@@ -34,4 +34,18 @@ it("projects a read-only timetable for students without identity, grades or rost
 it("does not prepare departmental or expired views",()=>{
   expect(()=>prepare("hod")).toThrow();
   expect(()=>prepare("faculty",12)).toThrow();
+});
+
+it("prepares only an opted-in correction and merges it against the exact online revision",()=>{
+  const s=sheet("prior",{locked:true,due:11,periods:["p1","p2"],
+    history:[{at:5,by:"F",reason:"private",marks:{s:"PA"}}]});
+  const prepare=(mode:AttendanceView["mode"], include:boolean, pending=new Set<string>())=>
+    offlineWeek({mode,sheets:[s],now:12,tickets:[]},s,40,12,pending,z=>z.title,include).lessons[0];
+  expect(prepare("faculty",true)).toMatchObject({correction:true,roster:[{id:"s"}]});
+  expect(JSON.stringify(prepare("faculty",true))).not.toMatch(/private|history|marks|backlog/);
+  expect(prepare("student",true)).not.toHaveProperty("roster");
+  expect(prepare("faculty",false)).not.toHaveProperty("roster");
+  expect(prepare("faculty",true,new Set(["prior"]))).not.toHaveProperty("roster");
+  expect(correctionPreview(s,"v1",{s:"-P"})).toEqual({s:"PP"});
+  expect(correctionPreview(s,"other",{s:"-P"})).toBeUndefined();
 });

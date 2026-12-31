@@ -23,3 +23,74 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   await expect(page.locator(".card-value").first()).toHaveText("Mentor");
   expect((await page.request.get("/api/v1/attendance")).status()).toBe(403);
 });
+
+test("offline restart isolates damaged drafts and holds a competing register for review", async ({ page, browser }) => {
+  const password = process.env.SIET_TEST_DEMO_PASSWORD;
+  test.skip(!password, "Requires isolated faculty records.");
+  test.setTimeout(120000);
+  page.setDefaultTimeout(30000);
+  const origin = "http://127.0.0.1:3000";
+  const second = await browser.newContext({ baseURL: origin });
+  const credentials = { identifier:"DEMO-FACULTY", password };
+  for (const context of [page.context(),second]) {
+    const result = await context.request.post("/api/v1/auth/login", {headers:{origin},data:credentials});
+    expect(result.status()).toBe(200);
+  }
+  const session = await (await second.request.get("/api/v1/auth/session")).json();
+  const view = await (await second.request.get("/api/v1/attendance")).json();
+  const sheet = view.sheets.find((s: {available:boolean;history:unknown[];opens:number;locked:boolean}) =>
+    s.available && !s.history.length && s.opens <= view.now && !s.locked);
+  expect(sheet.roster).toHaveLength(12);
+  await page.goto("/app/attendance");
+  await page.getByText("Prepare for offline use", {exact:true}).click();
+  const phrase = crypto.randomUUID();
+  await page.getByLabel(/Offline passphrase/).fill(phrase);
+  await page.getByRole("button", {name:"Save offline roster"}).click();
+  await expect(page.getByText(/Offline register ready/)).toBeVisible({timeout:30000});
+  await page.context().setOffline(true);
+  await page.goto("/offline-attendance/index.html");
+  await page.getByLabel("Offline passphrase").fill(phrase);
+  await page.getByRole("button",{name:"Unlock register"}).click();
+  await page.getByRole("button",{name:"Mark all present"}).click();
+  await page.getByRole("button",{name:"Queue attendance"}).click();
+  await expect(page.getByRole("status")).toContainText("Attendance queued");
+  // A competing device posts different marks. Replay must not overwrite them.
+  const result = await second.request.post("/api/v1/attendance", {
+    headers:{origin,"x-csrf-token":session.csrf},
+    data:{session:sheet.id,action:"submit",key:crypto.randomUUID(),base:sheet.base,
+      marks:Object.fromEntries(sheet.roster.map((p:{id:string}) => [p.id,"A".repeat(sheet.periods.length)]))},
+  });
+  expect(result.status()).toBe(200);
+  await page.evaluate(() => new Promise<void>((resolve,reject) => {
+    const request = indexedDB.open("siet-attendance-v1");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("queue","readwrite");
+      tx.objectStore("queue").add({id:"damaged",cipher:new ArrayBuffer(4),iv:new Uint8Array(12),expires:Date.now()+120000});
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(page.locator("#pending")).toContainText("2 local attendance items");
+  await page.context().setOffline(false);
+  await expect(page).toHaveURL(/\/app\/attendance$/, {timeout:30000});
+  await expect(page.getByText(/protected item.*could not be opened/)).toBeVisible();
+  await expect(page.getByText("Needs review", {exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Review draft"}).click();
+  await expect(page.getByText(/The record changed/)).toBeVisible();
+  const current = await (await second.request.get("/api/v1/attendance")).json();
+  const recorded = current.sheets.find((s:{id:string})=>s.id===sheet.id);
+  expect(recorded.history).toHaveLength(1);
+  expect(recorded.history[0].marks[sheet.roster[0].id]).toMatch(/^A+$/);
+  await page.goto("/app");
+  const warned = page.waitForEvent("dialog");
+  const switching = page.getByLabel("Role context").selectOption({ label:"Mentor · CSE" });
+  const dialog = await warned;
+  expect(dialog.message()).toContain("clears local attendance");
+  await dialog.dismiss();
+  await switching;
+  await expect(page.locator(".card-value").first()).toHaveText("Faculty");
+  await second.close();
+});

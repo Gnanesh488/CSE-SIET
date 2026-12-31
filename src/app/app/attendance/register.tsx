@@ -10,7 +10,8 @@ import {
   type Operation,
 } from "@/shared/attendance";
 import { vault, onClear, clearAttendance, type Draft } from "./vault";
-import { offlineWeek } from "@/shared/offline";
+import { acknowledgement, drain, EndedSession } from "@/shared/attendance-sync";
+import { correctionPreview, offlineWeek } from "@/shared/offline";
 import Report from "./report";
 const api = "/api/v1/attendance";
 const stamp = (ms: number) =>
@@ -70,6 +71,8 @@ export default function Register({
     (status === "All" || status === t.status) &&
     (source === "All" || source === (t.leaveId ? "Leave / OD" : t.adjustment ? "Other credit" : "Actual attendance")),
   );
+  const [unreadable, warn] = useState<string[]>([]);
+  const ended = useRef(false);
   const [queue, list] = useState<Draft[]>([]),
     [online, network] = useState(true),
     [busy, working] = useState(false),
@@ -91,74 +94,78 @@ export default function Register({
     [csrf],
   );
   const exit = useCallback(() => {
+    if (ended.current) return;
+    ended.current = true;
     expire(true);
     list([]);
     void clearAttendance();
   }, []);
+  const active = useCallback(() => !ended.current && Date.now() < initial.expires, [initial.expires]);
+  const scan = useCallback(async () => {
+    const snapshot = await cache.scan();
+    if (!active()) throw new EndedSession();
+    list(snapshot.items);
+    warn(snapshot.unreadable);
+    return snapshot.items;
+  }, [cache, active]);
   const refresh = useCallback(async () => {
-    const r = await fetch(api, { cache: "no-store" });
-    if (r.status === 403) return exit();
+    const r = await fetch(api, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+    if (r.status === 401 || r.status === 403) return exit();
     if (!r.ok) throw Error();
     const view: View = await r.json();
-    if (view.mode !== initial.mode || view.expires !== initial.expires)
-      return expire(true);
+    if (!active() || view.mode !== initial.mode || view.expires !== initial.expires)
+      return exit();
     set(view);
-  }, [exit, initial.mode, initial.expires]);
+  }, [exit, initial.mode, initial.expires, active]);
   const send = useCallback(
     async (op: Operation | Decision) => {
+      if (!active()) throw new EndedSession();
       const r = await fetch(api, {
         method: "POST",
         headers,
+        signal: AbortSignal.timeout(20000),
         body: JSON.stringify(op),
       });
-      if (r.status === 403) {
-        exit();
-        throw Error();
-      }
-      if (r.status >= 500 || [408, 425, 429].includes(r.status)) throw Error();
-      const data = await r.json();
-      if (!r.ok) return String(data.error);
-      set(data.view);
+      const result = await acknowledgement(r, initial);
+      if (typeof result === "string") return result;
+      if (!active()) throw new EndedSession();
+      set(result);
       return "";
     },
-    [exit, headers],
+    [active, headers, initial],
   );
   const sync = useCallback(async () => {
-    if (running.current) return;
+    if (running.current || ended.current) return;
     running.current = true;
     working(true);
     try {
-      const items = await cache.list();
-      list(items);
-      if (!navigator.onLine) {
-        say("Offline. Saved items stay on this device until session expiry.");
-        return;
-      }
-      let completed = 0,
-        held = 0;
-      for (const d of items.filter((d) => d.send)) {
-        const error = await send(d.op);
-        if (error) {
-          held++;
-          await cache.put({ ...d, send: false, error });
-        } else {
-          completed++;
-          await cache.remove(d.op.key);
+      const flush = async () => {
+        const items = await scan();
+        if (!navigator.onLine) {
+          say("Offline. Saved items stay on this device until session expiry.");
+          return;
         }
-      }
-      list(await cache.list());
-      if (held || completed)
-        say(completed + " synced · " + held + " need review.");
-      await refresh();
-    } catch {
-      say(
-        "Sync unavailable. Check your connection and browser storage, then retry.",
-      );
+        const { completed, held, retry } = await drain(items, send, cache, active);
+        await scan();
+        if (retry || held || completed) {
+          const summary = completed + " synced · " + held + " need review.";
+          say(retry ? "Sync unavailable for " + retry + ". " + summary +
+            " Unconfirmed items stay queued. Retry now or wait one minute." : summary);
+        }
+        await refresh();
+      };
+      // Only one tab drains the queue at a time. Server receipts also protect
+      // retries on browsers without Web Locks or after a lost response.
+      if (navigator.locks) await navigator.locks.request("siet-attendance-sync", () => flush());
+      else await flush();
+    } catch (err) {
+      if (err instanceof EndedSession) return exit();
+      say("Sync unavailable. Check your connection and browser storage, then retry.");
     } finally {
       running.current = false;
       working(false);
     }
-  }, [cache, send, refresh]);
+  }, [cache, scan, active, exit, send, refresh]);
   useEffect(() => {
     if (expired) return;
     const reconnect = () => {
@@ -185,7 +192,11 @@ export default function Register({
     }, 0);
     const expiry = setTimeout(exit, Math.max(0, initial.expires - Date.now()));
     const retry = setInterval(check, 60000);
-    const unsubscribe = onClear(() => expire(true));
+    const unsubscribe = onClear(() => {
+      ended.current = true;
+      list([]);
+      expire(true);
+    });
     window.addEventListener("online", reconnect);
     window.addEventListener("offline", offline);
     return () => {
@@ -239,7 +250,8 @@ export default function Register({
         edit(undefined);
       }
       say("Request updated.");
-    } catch {
+    } catch (err) {
+      if (err instanceof EndedSession) return exit();
       say("Unable to confirm. Refresh before retrying.");
     } finally {
       working(false);
@@ -300,6 +312,19 @@ export default function Register({
           <div role="status" aria-live="polite">
             {msg && <p className="rec-notice">{msg}</p>}
           </div>
+          {unreadable.length > 0 && (
+            <aside className="rec-card">
+              <p role="alert">{unreadable.length} protected item(s) could not be opened.
+                Other entries can still sync. Check the published register before discarding anything.</p>
+              <button className="secondary" disabled={busy} onClick={async () => {
+                if (!confirm("Discard only the unreadable local copies? This cannot be undone.")) return;
+                try {
+                  for (const id of unreadable) await cache.remove(id);
+                  await scan();
+                } catch { say("Could not discard local copies. Check browser storage."); }
+              }}>Discard unreadable copies</button>
+            </aside>
+          )}
           {queue.map((d) => {
             const sheet = v.sheets.find((x) => x.id === d.op.session);
             return (
@@ -313,6 +338,8 @@ export default function Register({
                 </strong>{" "}
                 · {d.label}
                 {d.error && <p role="alert">{d.error}</p>}
+                {!sheet && <p>This session is no longer available to you. Contact the department before discarding your local copy.</p>}
+                {sheet && d.op.base !== sheet.base && !d.send && <p>Compare the saved marks with the current register before making a correction.</p>}
                 <div className="rec-actions">
                   {sheet && !d.send && (
                     <button
@@ -336,9 +363,11 @@ export default function Register({
                           "Discard this local copy? Synced records are unaffected.",
                         )
                       ) {
-                        await cache.remove(d.op.key);
-                        list(await cache.list());
-                        edit(undefined);
+                        try {
+                          await cache.remove(d.op.key);
+                          await scan();
+                          edit(undefined);
+                        } catch { say("Could not discard this copy. Check browser storage."); }
                       }
                     }}
                   >
@@ -502,16 +531,17 @@ export default function Register({
                 <details className="rec-card no-print">
                   <summary>Prepare for offline use</summary>
                   <p>Save the selected week’s published timetable on a private device. Use a separate passphrase. Access expires at {stamp(initial.expires)} IST.</p>
-                  {v.mode === "faculty" && <p>Includes unsubmitted classes that start before expiry. Pending, cancelled and locked classes are view only. Reconnect to sync before each deadline.</p>}
+                  {v.mode === "faculty" && <p>Includes unsubmitted classes that start before expiry. Pending and cancelled classes are view only. Locked corrections require HOD approval. Reconnect to sync before each deadline.</p>}
                   <form onSubmit={async (e) => {
                     e.preventDefault();
                     const form = e.currentTarget;
-                    const passphrase = String(new FormData(form).get("passphrase") ?? "");
+                    const input = new FormData(form);
+                    const passphrase = String(input.get("passphrase") ?? "");
                     form.reset();
                     working(true);
                     try {
                       const week = offlineWeek(v, current, initial.expires, Date.now(),
-                        new Set((await cache.list()).map(d => d.op.session)), describe);
+                        new Set((await cache.list()).map(d => d.op.session)), describe, input.has("correction"));
                       if (await cache.prepare(week, passphrase)) {
                         const count = week.lessons.filter(l => "roster" in l).length;
                         say("Offline register ready. " + week.lessons.length + " scheduled, " + count + " available for marking. Bookmark the offline link.");
@@ -520,6 +550,13 @@ export default function Register({
                       say("Could not prepare this class. Check browser storage, connectivity and the 12-character passphrase requirement.");
                     } finally { working(false); }
                   }}>
+                    {v.mode === "faculty" && current.history.length > 0 && current.available && (
+                      <label key={current.id}>
+                        <input name="correction" type="checkbox" />
+                        Include this submitted class for a correction draft. Only the roster is saved.
+                        Review changes online before submission.
+                      </label>
+                    )}
                     <label>Offline passphrase (12 or more characters)
                       <input name="passphrase" type="password" required minLength={12} autoComplete="new-password" />
                     </label>
@@ -575,7 +612,9 @@ function Editor({
 }) {
   const stale = draft && draft.op.base !== s.base;
   const [marks, mark] = useState<Marks>(
-      !stale && draft ? draft.op.marks : latest(s),
+      !stale && draft ? draft.correction
+        ? correctionPreview(s, draft.op.base, draft.op.marks) ?? latest(s)
+        : draft.op.marks : latest(s),
     ),
     [reason, explain] = useState(!stale && draft ? draft.op.reason : "");
   const [adjustment, adjust] = useState(!!(!stale && draft?.op.adjustment));
@@ -637,6 +676,9 @@ function Editor({
       )}
       {blocked && (
         <p>Review or sync the saved item above before making another entry.</p>
+      )}
+      {draft?.correction && !stale && (
+        <p role="status">Check the proposed changes against the recorded attendance. Unedited periods keep their original marks.</p>
       )}
       {stale && (
         <p role="alert">

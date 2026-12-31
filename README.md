@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Offline attendance recovery · 2.0.0-dev.25
+
+[Prepare a teaching week](docs/implementation/persistence-offline.md#try-offline-attendance) and wait for the saved indicator before closing the offline page. Return to Attendance in the same session to confirm synchronization. Changes to a submitted class and drafts transferred after the deadline require online review. [Review conflicts and corrections](docs/implementation/p1-attendance.md#test-offline-and-retry).
+
 ## Directory capacity and database recovery · 2.0.0-dev.24
 
 [Measurements and recovery procedure](docs/implementation/capacity-recovery.md) · [Identity tests](tests/unit/identity.test.ts) · [Database tests](tests/unit/persistence.test.ts)

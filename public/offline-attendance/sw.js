@@ -1,5 +1,5 @@
 // Cache the public shell only. Never intercept application or API requests.
-const cacheName = "siet-offline-register-2";
+const cacheName = "siet-offline-register-3";
 const files = ["index.html", "register.js", "style.css"].map(
   file => new URL(file, self.registration.scope).href,
 );

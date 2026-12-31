@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.25 — 2026-12-31
+
+- Autosave encrypted offline marks and diary notes. Detect concurrent edits and restore the local item count after reopening.
+- Require a confirmed receipt before removing a submission. Retry lost replies with the original key, isolate unreadable entries and warn before session changes.
+- Support offline correction drafts and transfer missed deadlines for online review. Never apply a correction draft automatically.
+
 ## 2.0.0-dev.24 — 2026-12-31
 
 - Added scoped directory search, temporary duty filters and 50-account pages. Indexed account lookups and reduced repeated scans in the department dashboard.

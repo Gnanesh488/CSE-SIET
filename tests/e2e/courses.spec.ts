@@ -307,12 +307,20 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(offlinePage.locator("fieldset")).toHaveCount(0);
   await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
   await click(offlinePage, "Unlock register");
+  const staleTab = await faculty.context().newPage();
+  await staleTab.goto(origin + "/offline-attendance/index.html");
+  await staleTab.getByLabel("Offline passphrase").fill(passphrase);
+  await click(staleTab, "Unlock register");
+  await expect(staleTab.getByText("Weekly timetable")).toBeVisible();
   await click(offlinePage, "Mark all present");
   await expect(offlinePage.getByText("Weekly timetable")).toBeVisible();
   await offlinePage.getByLabel("Hours taught").fill("1");
   await offlinePage.getByLabel("Topics taught").fill("Synthetic offline topic");
-  await click(offlinePage, "Save draft");
+  // Let autosave finish without pressing Save draft. A stale second tab cannot overwrite it.
   await expect(offlinePage.getByRole("status")).toContainText("Draft saved");
+  await staleTab.locator("fieldset select").first().selectOption("A");
+  await expect(staleTab.getByRole("status")).toContainText("Register changed");
+  await staleTab.close();
   await offlinePage.reload();
   await expect(offlinePage.locator("fieldset")).toHaveCount(0);
   await offlinePage.getByLabel("Offline passphrase").fill(passphrase);
@@ -325,6 +333,8 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await click(offlinePage, "Unlock register");
   await expect(offlinePage.locator("#timing")).toContainText("Queued on this device");
   await expect(offlinePage.getByRole("button", {name:"Queue attendance"})).toBeHidden();
+  await offlinePage.reload();
+  await expect(offlinePage.locator("#pending")).toContainText("1 local attendance item");
   await offlinePage.close();
   expect(
     (await (await student.request.get("/api/v1/attendance")).json()).sheets[0]
@@ -376,6 +386,32 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   });
   await expect(faculty.getByText("Waiting to sync")).toHaveCount(0);
   await expect(faculty.getByText("Revision history · 1")).toBeVisible();
+  const optIn = faculty.locator("input[name=correction]");
+  if (!(await optIn.isVisible()))
+    await faculty.getByText("Prepare for offline use", { exact: true }).click();
+  await optIn.check();
+  await faculty.getByLabel(/Offline passphrase/).fill(passphrase);
+  faculty.once("dialog", d => d.accept());
+  await click(faculty, "Save offline roster");
+  await expect(faculty.getByText(/Offline register ready/)).toBeVisible({timeout:30000});
+  await faculty.context().setOffline(true);
+  const correction = await faculty.context().newPage();
+  await correction.goto(origin + "/offline-attendance/index.html");
+  await correction.getByLabel("Offline passphrase").fill(passphrase);
+  await click(correction, "Unlock register");
+  await expect(correction.locator("fieldset select").first()).toHaveValue("");
+  await correction.locator("fieldset select").first().selectOption("A");
+  await correction.getByLabel("Reason for correction").fill("Practice correction");
+  await click(correction, "Transfer correction for review");
+  await expect(correction.getByRole("status")).toContainText("Draft transferred");
+  await correction.close();
+  await faculty.context().setOffline(false);
+  await expect(faculty.getByText("Needs review",{exact:true})).toBeVisible({timeout:20000});
+  await click(faculty,"Review draft");
+  await expect(faculty.getByLabel("Reason for change")).toHaveValue("Practice correction");
+  faculty.once("dialog",d=>d.accept());
+  await click(faculty,"Discard local copy");
+  await expect(faculty.getByText("Needs review",{exact:true})).toHaveCount(0);
   const notes = await faculty.context().newPage();
   await notes.goto(origin + "/app/campus?area=diary");
   await expect(notes.getByText("Synthetic offline topic")).toBeVisible();

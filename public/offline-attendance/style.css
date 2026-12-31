@@ -22,3 +22,9 @@ select { max-width:100% }
 #diary { display:grid; gap:.6rem; margin:1rem 0; min-width:0 }
 #diary label { min-width:0 }
 textarea { padding:.65rem; font:inherit; border:1px solid #69849c; border-radius:.45rem; width:100%; resize:vertical }
+
+#late, #pending { padding: .9rem 1rem; border-left: 4px solid #b36212; background: #fff3d6 }
+#progress { font-weight: 600; color: #005d6a }
+#timing, #progress { font-variant-numeric: tabular-nums }
+
+#diary[hidden] { display:none }

@@ -11,7 +11,7 @@ import { attendanceAccess } from "@/shared/attendance";
 import { assessmentAccess } from "@/shared/assessments";
 import { notifySessionChange } from "./session-events";
 import { responsibilityLabel } from "@/shared/responsibilities";
-import { clearAttendance } from "./attendance/vault";
+import { clearAttendance, hasOfflineWork } from "./attendance/vault";
 import { courseAccess } from "@/shared/courses";
 import { academicAccess } from "@/shared/academics";
 import { access } from "@/shared/records";
@@ -51,6 +51,10 @@ export default function Workspace({
     setBusy(true);
     setError("");
     try {
+      const pending = await hasOfflineWork().catch(() => true);
+      if (pending && !window.confirm(
+        "Changing roles or signing out clears local attendance and diary drafts. Cancel to sync or review them first. Continue and clear local work?",
+      )) return;
       const response = await fetch("/api/v1/auth/" + path, {
         method: "POST",
         headers: {
