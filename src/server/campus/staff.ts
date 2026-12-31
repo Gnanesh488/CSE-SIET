@@ -414,8 +414,9 @@ export function leave(x: Context) {
       ) {
         const impact = cancellationImpact(state, e.id);
         const warning = v.staff === "no"
-          ? " · Withdraw " + impact.count + " linked periods and close " +
-            impact.pending.length + " pending credit requests"
+          ? " · Withdraw " + impact.count + " linked " + (impact.count === 1 ? "period" : "periods") +
+            " and close " + impact.pending.length + " pending credit " +
+            (impact.pending.length === 1 ? "request" : "requests")
           : "";
         if (v.staff === "no")
           row("Cancellation review", "Student|Start|Through|Linked periods to withdraw|Pending credits to close", [

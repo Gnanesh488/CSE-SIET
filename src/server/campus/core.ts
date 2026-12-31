@@ -333,7 +333,7 @@ export function inputs(fields: Input[], values: unknown, uploads: Upload[]) {
           parts.length <= 250 &&
           new Set(parts).size === parts.length &&
           parts.every((part) => f.options?.some(([id]) => id === part)),
-        "Check recipients or select at most 250.",
+        f.key === "periods" ? "Select at least one listed absence, once per period." : "Check recipients or select at most 250.",
       );
       v[f.key] = raw;
       continue;

@@ -384,7 +384,8 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await expect(notes.getByText("Synthetic offline topic")).toHaveCount(0);
   await notes.close();
   await student.goto("/app/attendance");
-  await expect(student.getByText("100.00%")).toBeVisible();
+  await expect(student.getByText("100.00%", { exact: true })).toBeVisible();
+  await expect(student.getByText(/Adjusted 100\.00%/)).toBeVisible();
   expect(
     await student.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
