@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.32",
+  "version": "2.0.0-dev.33",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -27,6 +27,7 @@
     "backup:daily": "node scripts/daily-backup.mjs",
     "restore:synthetic": "node scripts/snapshot.mjs restore",
     "test:stack": "node scripts/check-stack.mjs",
+    "check:providers": "node --env-file-if-exists=.env.providers.local scripts/check-providers.mjs",
     "check:notices": "node --env-file=.env.local scripts/check-notices.mjs",
     "check:hosted": "node --env-file=.env.local scripts/check-hosted.mjs",
     "check:identity-links": "node --env-file=.env.local scripts/check-identity-links.mjs",

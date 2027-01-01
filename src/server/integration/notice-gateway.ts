@@ -82,12 +82,34 @@ export async function deliverSandbox(state: State, now: number, gateway?: Gatewa
   if (!gateway) throw Error("Sandbox notices require the configured notice worker.");
   // Bound each tick to one group of requests. Retain attempts in source order.
   const replies = await Promise.allSettled(batch.map(({message,info}) => gateway(message,info.receipt)));
+  // A receipt identifies exactly one message across worker restarts. Examine
+  // every reply before accepting any of them so ordering cannot decide a tie.
+  const owners = new Map<string,string>();
+  for (const event of events) {
+    const receipt = event.v.receipt;
+    if (event.kind !== "delivery" || event.v.transport !== "sandbox" || !receipt) continue;
+    if (owners.has(receipt) && owners.get(receipt) !== event.ref)
+      throw Error("Ambiguous delivery history.");
+    owners.set(receipt,event.ref);
+  }
+  const conflicts = new Set<string>();
+  for (const [i,reply] of replies.entries()) {
+    if (reply.status !== "fulfilled") continue;
+    const {receipt}=reply.value;
+    const owner=owners.get(receipt);
+    if (owner && owner !== batch[i].message.id) conflicts.add(receipt);
+    owners.set(receipt,batch[i].message.id);
+  }
   for (const [i,reply] of replies.entries()) {
     const {message,info} = batch[i];
     const result = reply.status === "fulfilled" ? reply.value : undefined;
-    const receipt = result?.receipt ?? info.receipt;
+    const ambiguous = !!result && conflicts.has(result.receipt);
+    const receipt = ambiguous ? info.receipt : result?.receipt ?? info.receipt;
     let status: string;
-    if (result?.status === "delivered") {
+    if (ambiguous) {
+      totals.review++;
+      status = "Needs review";
+    } else if (result?.status === "delivered") {
       totals.confirmed++;
       status = "Sandbox confirmed";
     } else if (result?.status === "failed" || info.cycle + 1 >= (receipt ? 6 : 3)) {

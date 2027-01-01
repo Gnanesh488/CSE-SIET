@@ -9,7 +9,8 @@ import { randomUUID } from "node:crypto";
 
 const version = JSON.parse(readFileSync("package.json","utf8")).version;
 // Inspect files that can be served publicly, without loading private config.
-const serverOnly = ["SIET_STORAGE_SERVICE_KEY","SIET_STORAGE_KEY_HEX","SIET_NOTICE_TOKEN",
+const serverOnly = ["SIET_RESEND_KEY","SIET_TWILIO_KEY_SECRET","SIET_TWILIO_KEY_SID",
+  "SIET_WHATSAPP_NUMBER","SIET_SMS_NUMBER",".env.providers.local","SIET_STORAGE_SERVICE_KEY","SIET_STORAGE_KEY_HEX","SIET_NOTICE_TOKEN",
   "SIET_BACKUP_PASSPHRASE","SIET_RESTORE_KEY_HEX","SIET_RESTORE_SERVICE_KEY",
   "sandbox-bindings.json","identity-v2.json"];
 let assetsChecked = 0;
@@ -116,7 +117,7 @@ async function exercise(identity, linked = false) {
       await check(api+"reports",403,"POST",{action});
     await check("/app/reports?tab=history",307);
     await check("/app/campus?area=parents",307);
-    for (const path of ["/.env.local","/data/private/sandbox-bindings.json",
+    for (const path of ["/.env.local","/.env.providers.local","/data/private/sandbox-bindings.json",
       "/data/private/identity-v2.json","/backups/database/sample.siet"])
       await check(path,404);
     await check("/offline-attendance/sw.js",200);

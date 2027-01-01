@@ -106,7 +106,8 @@ async function isolated(work) {
 
 async function run() {
   const data = populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
-  const state = JSON.parse(JSON.stringify(data.state));
+  let state = JSON.parse(JSON.stringify(data.state));
+  let mail;
   state.register.people[0].photo = "data:image/png;base64,"+randomBytes(48).toString("base64");
   const password = secret();
   const archive = await isolated(async({id,open,client,admin,bucket})=>{
@@ -160,10 +161,14 @@ async function run() {
     ensure(await app.login(users[1].identifier,users[1].password) === "mfa");
     await wait(31000 - Date.now()%30000);
     await verifySession(app,{...users[1],code:generator.generate()});
-    stage("capture and verify encrypted backup");
+    const {checkMailWorker} = await import("./stack-mail.mjs");
+    mail = await checkMailWorker(open,data.now+1000,stage);
+    stage("capture and verify encrypted backup after worker restart");
+    const updated = await inspectWorkspace(open(),true);
+    state = await open().read();
     const saved = await capture(open,id,password);
-    ensure(saved.revision === before.revision);
-    ensure(isDeepStrictEqual(verifyArchive(saved.bytes,password).totals,before.totals));
+    ensure(saved.revision === updated.revision && saved.revision > before.revision);
+    ensure(isDeepStrictEqual(verifyArchive(saved.bytes,password).totals,updated.totals));
     return saved;
   });
   const restored = await isolated(async({id,open})=>{
@@ -176,7 +181,7 @@ async function run() {
     return {restoreMs:Date.now()-start,students:result.totals.students,reports:result.totals.reports};
   });
   console.log(JSON.stringify({scope:"ephemeral-supabase",student:true,hodMfa:true,privateStorage:true,
-    restore:true,...restored,productionReady:false}));
+    restore:true,...mail,...restored,productionReady:false}));
 }
 try { await run(); }
 catch (error) {

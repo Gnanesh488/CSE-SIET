@@ -561,6 +561,10 @@ describe("linked storage", () => {
     expect(()=>reconcile(state)).toThrow(/receipt/);
     events.at(-1)!.v={...receipt.v,status:"Sandbox confirmed"};
     expect(()=>reconcile(state)).not.toThrow();
+    events.push({...notice,id:"other",v:{...notice.v,key:"other-key"}},
+      {...receipt,id:"duplicate-receipt",ref:"other"});
+    expect(()=>reconcile(state)).toThrow(/receipt was reused/);
+    events.splice(-2);
     events.push({...receipt,id:"delivery-3"});
     expect(()=>reconcile(state)).toThrow(/completed/);
   });

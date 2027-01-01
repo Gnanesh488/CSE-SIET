@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.33 — 2027-01-01
+
+- Added read-only Resend domain, Twilio SMS number and WhatsApp sender checks with redacted output.
+- Extended the disposable Supabase test with Mailpit capture, consent withdrawal, conflicting database writes, gateway restart and receipt recovery.
+- Flagged duplicate receipts for review and rejected conflicting receipt histories during backup verification.
+- Extended public asset and private configuration checks to the operator settings.
+
 ## 2.0.0-dev.32 — 2027-01-01
 
 - Added a disposable Supabase integration test for synthetic sign-in, HOD MFA, private files and recovery into a fresh project.

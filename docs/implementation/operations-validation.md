@@ -1,6 +1,6 @@
 # Operator checks for delivery and reporting
 
-Version 2.0.0-dev.32 · Synthetic environments only
+Version 2.0.0-dev.33 · Synthetic environments only
 
 ## Check a linked workspace without running jobs
 
@@ -26,7 +26,7 @@ The output excludes recipients, message bodies, receipt identifiers and file pat
 
 ## Verify the compiled app
 
-Run `npm run check` on a clean checkout. The production test starts three disposable loopback servers in sequence. It checks 61 responses per configuration in dev.32, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test checks the package version on the sign-in page, offline worker cache policy and four private paths. It also inspects public and compiled static files for a defined list of private configuration names and file types. This limited check cannot identify arbitrary secrets. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
+Run `npm run check` on a clean checkout. The production test starts three disposable loopback servers in sequence. It checks 62 responses per configuration in dev.33, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test checks the package version on the sign-in page, offline worker cache policy and five private paths. It also inspects public and compiled static files for a defined list of private configuration names and file types. This limited check cannot identify arbitrary secrets. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
 
 | Configuration | Expected behavior |
 | --- | --- |

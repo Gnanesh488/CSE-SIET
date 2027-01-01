@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Notification delivery and recovery · 2.0.0-dev.33
+
+[Check provider settings and delivery recovery](docs/implementation/notification-validation.md). The optional operator command checks sender configuration without sending messages. The GitHub validation workflow uses an isolated inbox to exercise worker retries and consent withdrawal.
+
 ## Supabase and notification checks · 2.0.0-dev.32
 
 [Provider validation](docs/implementation/provider-validation.md) covers disposable Supabase services in CI, a separate hosted sign-in check and sandbox receipt checks across five channels and three languages. Hosted checks need a private SIET test environment.

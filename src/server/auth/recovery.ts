@@ -70,6 +70,7 @@ export function reconcile(state: State) {
   const messages = new Map<string, string>();
   const keys = new Set<string>();
   const receipts = new Map<string, string>();
+  const receiptOwners = new Map<string,string>();
   const finished = new Set<string>();
   let attachments = 0;
   for (const event of events) {
@@ -93,7 +94,12 @@ export function reconcile(state: State) {
               (!receipt && ["Awaiting receipt","Sandbox confirmed"].includes(status)) ||
               (prior && prior !== receipt) || (receipt && !/^[a-zA-Z0-9_-]{8,96}$/.test(receipt)))
             throw Error("Inconsistent sandbox receipt.");
-          if (receipt) receipts.set(event.ref, receipt);
+          if (receipt) {
+            if (receiptOwners.has(receipt) && receiptOwners.get(receipt) !== event.ref)
+              throw Error("A sandbox receipt was reused for another notice.");
+            receiptOwners.set(receipt,event.ref);
+            receipts.set(event.ref, receipt);
+          }
         } else if (transport || receipt || !["Simulated sent","Failed"].includes(status))
           throw Error("Invalid simulated delivery.");
         if (status === "Simulated sent" || status === "Sandbox confirmed") finished.add(event.ref);

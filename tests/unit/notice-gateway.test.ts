@@ -69,7 +69,7 @@ describe("isolated notification gateway",()=>{
   it("bounds batches and suppresses withdrawn contacts before checking receipts",async()=>{
     const state=families();
     enqueue(state,10,"sandbox");
-    const gateway=vi.fn(async()=>pending);
+    const gateway=vi.fn(async(message:{id:string})=>({...pending,receipt:"test_"+message.id}));
     expect((await deliverSandbox(state,10,gateway)).awaiting).toBe(10);
     expect((await deliverSandbox(state,11,gateway)).awaiting).toBe(2);
     state.register!.people[0].contact!.guardianPhone="1111111111";
@@ -77,6 +77,23 @@ describe("isolated notification gateway",()=>{
     expect((await deliverSandbox(state,60011,gateway)).awaiting).toBe(10);
     expect(gateway).toHaveBeenCalledTimes(22);
     await expect(deliverSandbox(state,500000)).rejects.toThrow(/worker/);
+  });
+
+  it("quarantines shared receipts within a batch and across worker restarts",async()=>{
+    const state=families(12);
+    enqueue(state,10,"sandbox");
+    const shared=async()=>({status:"delivered" as const,receipt:"shared_receipt"});
+    expect(await deliverSandbox(state,10,shared)).toMatchObject({review:10,confirmed:0});
+    expect(state.campus!.events.filter(e=>e.kind==="delivery").every(e=>
+      e.v.status==="Needs review" && !e.v.receipt)).toBe(true);
+    const second=families(12);
+    enqueue(second,10,"sandbox");
+    let id=0;
+    const batch=async()=>({status:"delivered" as const,receipt:"receipt_"+(++id)});
+    expect((await deliverSandbox(second,10,batch)).confirmed).toBe(10);
+    id=0;
+    const restarted=structuredClone(second);
+    expect(await deliverSandbox(restarted,11,batch)).toMatchObject({confirmed:0,review:2});
   });
 
   it("does not promote bad, mismatched, redirected or oversized replies to success",async()=>{
