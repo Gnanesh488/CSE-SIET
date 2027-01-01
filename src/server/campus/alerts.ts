@@ -1,7 +1,7 @@
 import { projectMarks, reviewScores } from "./project-marks";
 import { coursework, assignmentTeams } from "./coursework";
 import { exclusionState, recordsFor } from "./transcript";
-import { deliveryIndex } from "./parents";
+import { deliverySummary } from "./parents";
 import {
   calendarEntries,
   meetingAccess,
@@ -244,13 +244,11 @@ export function alerts(
           last("accept", e.id)?.v.decision !== "Reject",
       ).length,
     );
-    const delivery = deliveryIndex(state);
-    count("parents", "Deliveries needing review",
-      all("message").filter(e => delivery(e).status === "Needs review").length);
-    count("parents", "Awaiting sandbox receipts",
-      all("message").filter(e => delivery(e).status === "Awaiting receipt").length);
-    count("parents", "Delivery retries scheduled",
-      all("message").filter(e => delivery(e).status === "Retry scheduled").length);
+    const { totals } = deliverySummary(state, now);
+    count("parents", "Deliveries needing review", totals.review);
+    count("parents", "Awaiting sandbox receipts", totals.awaiting);
+    count("parents", "Delivery retries scheduled", totals.retries);
+    count("parents", "Overdue delivery checks", totals.overdue);
   }
   if (faculty) {
     let waiting = 0, reviews = 0;

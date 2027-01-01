@@ -67,11 +67,38 @@ export function reconcile(state: State) {
       throw Error("Invalid assessment link.");
   }
   const events = state.campus?.events ?? [];
-  const messages=new Set(events.filter(e=>e.kind==="message").map(e=>e.id));
+  const messages = new Map<string, string>();
+  const keys = new Set<string>();
+  const receipts = new Map<string, string>();
+  const finished = new Set<string>();
   let attachments = 0;
   for (const event of events) {
-    if ((event.kind==="delivery" || event.kind==="retryDelivery") && !messages.has(event.ref))
-      throw Error("Orphaned notice receipt.");
+    if (event.kind === "message") {
+      if (!event.id || !event.v.key || messages.has(event.id) || keys.has(event.v.key) ||
+          (event.v.transport && event.v.transport !== "sandbox"))
+        throw Error("Invalid or duplicate notice.");
+      messages.set(event.id, event.v.transport || "simulate");
+      keys.add(event.v.key);
+    }
+    if (event.kind === "delivery" || event.kind === "retryDelivery") {
+      const mode = messages.get(event.ref);
+      if (!mode) throw Error("Orphaned notice receipt.");
+      if (finished.has(event.ref)) throw Error("Notice already completed.");
+      if (event.kind === "delivery") {
+        const {status, receipt, transport} = event.v;
+        if (mode === "sandbox") {
+          const prior = receipts.get(event.ref);
+          if (transport !== "sandbox" ||
+              !["Awaiting receipt","Sandbox confirmed","Retry scheduled","Needs review"].includes(status) ||
+              (!receipt && ["Awaiting receipt","Sandbox confirmed"].includes(status)) ||
+              (prior && prior !== receipt) || (receipt && !/^[a-zA-Z0-9_-]{8,96}$/.test(receipt)))
+            throw Error("Inconsistent sandbox receipt.");
+          if (receipt) receipts.set(event.ref, receipt);
+        } else if (transport || receipt || !["Simulated sent","Failed"].includes(status))
+          throw Error("Invalid simulated delivery.");
+        if (status === "Simulated sent" || status === "Sandbox confirmed") finished.add(event.ref);
+      }
+    }
     for (const upload of event.files) {
       if (typeof upload.bytes !== "string" || !upload.bytes) throw Error("Missing attachment.");
       attachments++;

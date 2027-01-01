@@ -1,5 +1,6 @@
 import { type Actor, requireThat as check } from "../records/register";
 import { activeGrant, CSE, type State } from "../auth/policy";
+import { deliveryColumns, deliverySummary } from "../campus/parents";
 import { overview } from "../integration/overview";
 import { context, hash } from "../campus/core";
 import { build } from "../campus/service";
@@ -45,6 +46,8 @@ export function sources(a: Actor) {
   const g = a.active;
   add("overview", "Role summary");
   add("tasks", "Reminders and actions");
+  if (g.role === "hod" && g.department?.id === CSE.id)
+    add("delivery-summary", "Delivery summary", "Parent communication");
   if (allowed(g).includes("calendar")) add("dates", "Academic calendar");
   if (attendanceAccess(g)) {
     add("attendance", "Attendance by class", "Academics");
@@ -75,6 +78,7 @@ function data(s: State, a: Actor, n: number, id: string, view?: ReturnType<typeo
     columns: labels.split("|"),
     rows: rows.map(r => r.map(String))
   });
+  if (id === "delivery-summary") return simple(deliveryColumns, deliverySummary(s, n).rows);
   if (id === "dates") return simple("Date|Time IST|Category|Title", dates(s, a, n).map(t => [t.when.slice(0, 10), t.when.slice(11), t.kind, t.title]));
   if (["overview", "tasks", "progress"].includes(id)) {
     const v = view ?? overview(s, a, n);
@@ -210,7 +214,7 @@ function buildPreview(s: State, a: Actor, n: number, value: unknown, view?: Retu
   const result = selected.map(r => columns.map(c => r[fields.indexOf(c)] ?? ""));
   const totals: string[] = [];
   columns.forEach((c, i) => {
-    if (!/^(Present|Credited|Absent|Held|Missing|Periods|Count|Score|Hours|Amount|Actual|Adjusted|Combined|Value|Total|Verified|Maximum|Marks|Direct|Indirect|Gap pp)$/i.test(c)) return;
+    if (!/^(Present|Credited|Absent|Held|Missing|Periods|Count|Overdue|Score|Hours|Amount|Actual|Adjusted|Combined|Value|Total|Verified|Maximum|Marks|Direct|Indirect|Gap pp)$/i.test(c)) return;
     const vals = result.map(r => r[i]).filter(v => /^-?\d+(\.\d+)?%?$/.test(v));
     if (!vals.length || c === "Value" && src.id === "overview") return;
     const percent = vals[0].endsWith("%");

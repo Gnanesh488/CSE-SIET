@@ -49,6 +49,10 @@ export function repository(rpc: Rpc, secret?: string, storage?: ObjectStorage) {
   const files = objectMapper(key, seal, open, storage);
   let linkedCapable = false, linked = false;
   return {
+    async assertPrivateStorage() {
+      if (!storage) throw Error("Private object storage required.");
+      await storage.assertPrivate();
+    },
     get linked() { return linked; },
     get linkedCapable() { return linkedCapable; },
     get revision() { return revision; },

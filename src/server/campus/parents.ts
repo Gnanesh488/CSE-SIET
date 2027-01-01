@@ -189,8 +189,48 @@ export function deliveryIndex(state: State) {
       cycle >= 3 ? "Needs review" : cycle ? "Retry scheduled" : "Queued";
     const next = cycle && (status === "Retry scheduled" || status === "Awaiting receipt")
       ? record!.last!.at + 60000 * 2 ** (cycle - 1) : 0;
-    return { status, attempts, next, receipt, cycle };
+    // A manual restart starts a new waiting period, even for an old notice.
+    const dueAt = status === "Queued" ? (record?.last?.at ?? message.at) : next;
+    return { status, attempts, next, receipt, cycle, dueAt };
   };
+}
+
+export const deliveryColumns = "Date|Channel|Transport|Topic|Status|Count|Overdue";
+export const deliveryGrace = 5 * 60000;
+
+// Only fixed labels and counts may enter the reporting and monitoring paths.
+// The grouping date refers to queue insertion in IST, not the receipt date.
+export function deliverySummary(state: State, now: number, lookup = deliveryIndex(state)) {
+  const groups = new Map<string, { labels: string[]; count: number; overdue: number }>();
+  const totals = { queued:0, retries:0, awaiting:0, review:0, overdue:0, pendingSandbox:0, invalid:0 };
+  for (const message of state.campus?.events ?? []) {
+    if (message.kind !== "message" || message.at > now) continue;
+    const info = lookup(message);
+    const {channel, topic, transport} = message.v;
+    const route = !transport ? "Simulation" : transport === "sandbox" ? "Sandbox" : "Unknown";
+    const status = ["Queued", "Retry scheduled", "Awaiting receipt", "Needs review",
+      "Suppressed", "Sandbox confirmed", "Simulated sent"].includes(info.status) ? info.status : "Unknown";
+    const labels = [localDay(message.at), channels.includes(channel) ? channel : "Unknown", route,
+      topics.includes(topic) ? topic : "Unknown", status];
+    if (labels.includes("Unknown")) totals.invalid++;
+    const key = JSON.stringify(labels);
+    const group = groups.get(key) ?? { labels, count:0, overdue:0 };
+    group.count++;
+    if (status === "Queued") totals.queued++;
+    if (status === "Retry scheduled") totals.retries++;
+    if (status === "Awaiting receipt") totals.awaiting++;
+    if (status === "Needs review") totals.review++;
+    if (["Queued","Retry scheduled","Awaiting receipt"].includes(status)) {
+      if (route === "Sandbox") totals.pendingSandbox++;
+      if (now - info.dueAt >= deliveryGrace) {
+        group.overdue++;
+        totals.overdue++;
+      }
+    }
+    groups.set(key, group);
+  }
+  const rows = Array.from(groups.values(),g => [...g.labels, String(g.count), String(g.overdue)]);
+  return { totals, rows };
 }
 
 export function processDeliveries(state: State, now: number,
@@ -239,6 +279,11 @@ export function parents(x: Context) {
   screen.tips.push(
     "No family contacts are used. Sandbox confirmation refers only to a test template. Consent must be renewed after a guardian contact change. Language is a routing preference. Failed attempts retry after one and two minutes. Pending sandbox receipts are checked up to six times including submission.",
   );
+  if (hod) {
+    screen.tips.push("Delivery summary groups notices by their original queue date in IST. Overdue means at least five minutes past the next scheduled check. Sandbox and simulation results do not confirm contact with a family.");
+    for (const cells of deliverySummary(x.state, x.now, delivery).rows)
+      row("Delivery summary", deliveryColumns, cells);
+  }
   const targets = students.filter(
     (p) =>
       manager ||

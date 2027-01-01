@@ -134,6 +134,8 @@ it("recognizes a committed write after a lost acknowledgement without duplicatin
 
 import type { ObjectStorage } from "@/server/auth/objects";
 import { hash } from "@/server/campus/core";
+import { inspectWorkspace, jobHealth } from "@/server/reports/monitor";
+import { enqueue } from "@/server/campus/parents";
 import { runJobs } from "@/server/reports/worker";
 import { change, home } from "@/server/reports/service";
 import { preview } from "@/server/reports/sources";
@@ -448,6 +450,70 @@ describe("linked storage", () => {
     await expect(db.save(attached(),[])).rejects.toThrow(/Missing/);
     expect(await repository(rpc,key).read()).toBeNull();
   });
+  it("checks storage and the outstanding queue without calling a provider or mutating the workspace", async()=>{
+    const state = {...families(12),accounts:seed.accounts};
+    enqueue(state,10,"sandbox");
+    const {provider} = bucket();
+    const db=repository(rpc,key,provider);
+    await db.read();
+    await db.save(state,[]);
+    const readOnly = vi.fn(async(method:string,args:Record<string,unknown>)=>{
+      if(method!=="read") throw Error("Unexpected write");
+      return rpc(method,args);
+    });
+    const checked = await inspectWorkspace(repository(readOnly,key,provider),false,20);
+    expect(checked).toMatchObject({revision:1,totals:{students:12},
+      health:{attention:true,transportMismatch:true,notices:{queued:12,pendingSandbox:12}}});
+    expect(JSON.stringify(checked)).not.toMatch(/child-|0000000000|Private synthetic|guardian|SYN001/);
+    expect(readOnly).toHaveBeenCalledTimes(2);
+    expect(await db.read()).toBeUndefined();
+    await expect(inspectWorkspace(db,true)).rejects.toThrow(/new storage/);
+    await expect(inspectWorkspace(repository(rpc,key),true)).rejects.toThrow(/Private object/);
+    provider.assertPrivate=async()=>{throw Error("Public bucket");};
+    await expect(inspectWorkspace(repository(rpc,key,provider),true)).rejects.toThrow(/Public bucket/);
+  },20000);
+  it("rejects a moving snapshot during read-only validation",async()=>{
+    const {provider} = bucket();
+    const db=repository(rpc,key,provider);
+    await db.read();
+    await db.save(seed,[]);
+    let reads=0;
+    const racing=repository(async(method,args)=>{
+      if(method==="read" && ++reads===2) await db.save(seed,[]);
+      return rpc(method,args);
+    },key,provider);
+    await expect(inspectWorkspace(racing,false)).rejects.toThrow(/changed during/);
+  },20000);
+  it("counts earlier failed deliveries even if the worker has nothing left to retry",async()=>{
+    const state={...families(1),accounts:seed.accounts};
+    const db=repository(rpc,key);
+    await db.read();
+    await db.save(state,[]);
+    for (const n of [10,60010,180010])
+      await runJobs(repository(rpc,key),n,{SIET_SIMULATED_UNAVAILABLE_CHANNELS:"SMS"});
+    const idle=await runJobs(repository(rpc,key),900000,{});
+    expect(idle).toMatchObject({exhausted:0,simulated:0,health:{attention:true,notices:{review:1}}});
+  },20000);
+  it("rejects duplicate notices, inconsistent receipt chains and transport switches before recovery",()=>{
+    const state={...families(1),accounts:seed.accounts};
+    enqueue(state,10,"sandbox");
+    const events=state.campus!.events, notice=events.at(-1)!;
+    events.push({...notice,id:"duplicate"});
+    expect(()=>reconcile(state)).toThrow(/duplicate/);
+    events.pop();
+    const receipt={...notice,id:"delivery-1",ref:notice.id,kind:"delivery",
+      v:{transport:"sandbox",receipt:"test_123456",status:"Awaiting receipt"}};
+    events.push(receipt);
+    expect(()=>reconcile(state)).not.toThrow();
+    events.push({...receipt,id:"delivery-2",v:{...receipt.v,status:"Sandbox confirmed",receipt:"test_changed"}});
+    expect(()=>reconcile(state)).toThrow(/receipt/);
+    events.at(-1)!.v={status:"Simulated sent"};
+    expect(()=>reconcile(state)).toThrow(/receipt/);
+    events.at(-1)!.v={...receipt.v,status:"Sandbox confirmed"};
+    expect(()=>reconcile(state)).not.toThrow();
+    events.push({...receipt,id:"delivery-3"});
+    expect(()=>reconcile(state)).toThrow(/completed/);
+  });
   it("reuses the sandbox operation after a failed SQL commit and resumes receipt polling after restart",async()=>{
     const state = {...structuredClone(seed),...families(1),accounts:seed.accounts};
     const db = repository(rpc,key);
@@ -521,6 +587,8 @@ describe("linked storage", () => {
     const session = await (await connect()).login("SYN001",password);
     if (!session || typeof session === "string") throw Error("Login failed");
     const tomorrow = n + 86400000;
+    expect(jobHealth(state,tomorrow,false).reports).toMatchObject({due:1,overdue:0});
+    expect(jobHealth(state,tomorrow+86400000,false)).toMatchObject({attention:true,reports:{due:1,overdue:1}});
     const attempts = await Promise.allSettled([1,2].map(() => runJobs(repository(rpc,key),tomorrow)));
     expect(attempts.some(r => r.status === "fulfilled" && r.value.checked === 1)).toBe(true);
     expect((await connect()).read(session.token)?.identifier).toBe("SYN001");

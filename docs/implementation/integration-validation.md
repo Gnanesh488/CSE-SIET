@@ -19,7 +19,7 @@ npm test -- tests/unit/notice-gateway.test.ts tests/unit/persistence.test.ts --r
 
 ### Production build
 
-After building, `npm run test:production` starts the compiled app on a temporary loopback port and checks 37 responses. It deliberately sets synthetic-development flags and checks that they remain ineffective in production. It checks anonymous reads, writes, sign-in, password recovery, session state, private page redirects, cache controls, response headers and a sentinel value in the response bodies. It closes the server in a finally block.
+After building, `npm run test:production` starts the compiled app on a temporary loopback port and checks 37 responses in dev.26. See [the expanded validation procedure](operations-validation.md) for dev.30 and later. It deliberately sets synthetic-development flags and checks that they remain ineffective in production. It checks anonymous reads, writes, sign-in, password recovery, session state, private page redirects, cache controls, response headers and a sentinel value in the response bodies. It closes the server in a finally block.
 
 | Path | What to expect |
 | --- | --- |

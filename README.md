@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Delivery monitoring and production checks · 2.0.0-dev.30
+
+The HOD dashboard highlights overdue notice checks. Parent communication and Reports now share a delivery summary without contact details or message text. Operators can [check linked storage and queued work](docs/implementation/operations-validation.md) without running a delivery or generating a report. The compiled application is tested under three configurations. Production access stays disabled.
+
 ## Project reviews and internal assessment · 2.0.0-dev.29
 
 The dashboard links panel reviews, approvals and transfers to Projects. The [project marks guide](docs/implementation/p3-student-services.md#projects) explains how to check a team transfer against the current IA register. Ten synthetic panel reviews are included in a fresh populated workspace.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.30 — 2027-01-01
+
+- Added HOD delivery counts grouped by IST queue date, transport, channel, topic and status. Included overdue checks in the dashboard.
+- Added read-only linked workspace inspection and persistent worker backlog reporting. Backup verification checks for duplicate notices and inconsistent receipts.
+- Expanded compiled application isolation tests to 165 requests across three configurations. Check coverage against the built application route list.
+
 ## 2.0.0-dev.29 — 2027-01-01
 
 - Compare approved project scores with current IA marks on the project page and in the report centre. Show students only their own IA row.

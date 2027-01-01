@@ -71,7 +71,7 @@ export default async function LoginPage() {
             </span>
           </div>
         </div>
-        <footer>SIET Department Management System · v2.0.0-dev.29</footer>
+        <footer>SIET Department Management System · v2.0.0-dev.30</footer>
       </section>
     </main>
   );

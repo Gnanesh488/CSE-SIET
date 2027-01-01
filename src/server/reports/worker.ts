@@ -1,3 +1,4 @@
+import { jobHealth } from "./monitor";
 import { deliverSandbox, noticeGateway } from "../integration/notice-gateway";
 import { enqueue, processDeliveries } from "../campus/parents";
 import { parseAccounts } from "../auth/domain";
@@ -35,6 +36,7 @@ export async function runJobs(db: Database, now = Date.now(), env: Record<string
     await db.save(state, []);
   }
   return {
+    health: jobHealth(state, now, !!gateway),
     revision: db.revision, checked: jobs.length, notifications, ...outcomes,
     retrying: jobs.filter(j => j.status === "Retrying").length,
     stopped: jobs.filter(j => j.status === "Stopped").length,
