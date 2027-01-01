@@ -36,14 +36,17 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(demo))) return null;
   if (storage === "supabase-preview") {
     const mode = process.env.SIET_IDENTITY_MODE ?? "local";
-    const linked = mode === "supabase-dashboard";
+    const attendance = mode === "supabase-attendance";
+    const linked = mode === "supabase-dashboard" || attendance;
+    if (attendance && (!process.env.SIET_STORAGE_BUCKET || process.env.SIET_NOTICE_TOKEN ||
+        process.env.SIET_NOTICE_URL)) throw Error("Use a private bucket and separate notice worker.");
     if ((!linked && mode !== "local") || shared.sietSyntheticStore ||
         (linked && process.env.SIET_REPORT_WORKER !== "external") ||
         (shared.sietDatabase && shared.sietDatabaseMode !== mode))
       throw Error("Incompatible preview storage configuration.");
     if (!shared.sietDatabase) {
       const auth = linked ? sandbox() : undefined;
-      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify,process.env.SIET_LINKED_STUDENT_PROGRESS === "1") : undefined);
+      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify,process.env.SIET_LINKED_STUDENT_PROGRESS === "1",attendance) : undefined);
       shared.sietDatabaseMode = mode;
       shared.sietDatabase = connect;
       if (process.env.SIET_REPORT_WORKER === "external") return connect();

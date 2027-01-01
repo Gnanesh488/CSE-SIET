@@ -57,7 +57,9 @@ export default function Register({
   initial,
   csrf,
   requests,
+  linked,
 }: {
+  linked: boolean;
   requests: boolean;
   initial: View;
   csrf: string;
@@ -290,6 +292,7 @@ export default function Register({
           </button>
         </div>
         <div className="no-print">
+          {linked && <p role="note">Linked sandbox · Changes are saved to the synthetic database.</p>}
           <p>
             {online ? (
               "Online"

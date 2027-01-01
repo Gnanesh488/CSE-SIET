@@ -23,6 +23,9 @@ The archive covers application records and files. Supabase Auth users, factor en
 
 ## Hosted identity
 
+For the optional [linked attendance mode](linked-attendance.md), the same command accepts a pinned faculty account in addition to student and HOD accounts. It verifies the initial role's register, checks the student semester record when enabled, then verifies logout. The disposable project workflow also exercises writes. The hosted command only reads academic data.
+
+
 1. Follow the [linked sandbox setup](dashboard-integration.md) and [binding checks](student-progress.md). Use synthetic accounts approved for testing. Keep notice credentials out of the web process. The service key and storage key stay in private configuration.
 2. Enable the student view for the test. Choose a linked student with at least one subject and a separate HOD with a verified TOTP factor. Each account's initial role must match the one being checked.
 3. Run `npm run check:hosted -- --synthetic-only` once per account. Pipe one JSON object from a local secret manager through standard input. Use fields `identifier`, `password` and `role` (student or hod). Include `code` as a six-character string for the HOD and for any student using MFA. Supply a fresh code for each attempt. Avoid shell history, command arguments, chat, public CI and committed credential files.

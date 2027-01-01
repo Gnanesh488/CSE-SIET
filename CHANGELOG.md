@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.34 — 2027-01-01
+
+- Added an optional linked attendance mode with explicit account and grant bindings, scoped register access and a private bucket requirement.
+- Extended the hosted read check and linked identity inspection to attendance.
+- Added a lost-acknowledgement rehearsal, student discrepancy and independent HOD decision to the disposable Supabase workflow. Added a fourth production isolation profile.
+
 ## 2.0.0-dev.33 — 2027-01-01
 
 - Added read-only Resend domain, Twilio SMS number and WhatsApp sender checks with redacted output.

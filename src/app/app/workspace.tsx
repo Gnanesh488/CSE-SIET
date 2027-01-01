@@ -9,7 +9,6 @@ import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
 import { allowed,qualityAreas } from "@/shared/campus";
-import { attendanceAccess } from "@/shared/attendance";
 import { assessmentAccess } from "@/shared/assessments";
 import { notifySessionChange } from "./session-events";
 import { responsibilityLabel } from "@/shared/responsibilities";
@@ -35,6 +34,7 @@ export default function Workspace({
   initial,
   dashboard,
   studentProgress,
+  attendanceEnabled,
   notices,
   demo,
   external,
@@ -43,6 +43,7 @@ export default function Workspace({
   initial: PublicSession;
   dashboard: Overview | null;
   studentProgress: boolean;
+  attendanceEnabled: boolean;
   notices: Notice[];
   external: boolean;
 }) {
@@ -209,7 +210,7 @@ export default function Workspace({
                 Internal assessments
               </Link>
             )}
-            {!external && attendanceAccess(session.active) && (
+            {attendanceEnabled && (
               <Link
                 className="secondary"
                 style={{ width: "fit-content", marginTop: 12 }}
@@ -248,7 +249,7 @@ export default function Workspace({
             <div>
               <strong>
                 {external
-                  ? dashboard ? "Read-only linked sandbox · 5 minutes" : "Supabase sandbox session · 5 minutes"
+                  ? attendanceEnabled ? "Linked attendance sandbox · 5 minutes" : dashboard ? "Read-only linked sandbox · 5 minutes" : "Supabase sandbox session · 5 minutes"
                   : "Local synthetic session active"}
               </strong>
               <p>

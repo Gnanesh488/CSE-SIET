@@ -2,12 +2,14 @@ import { parseAccounts } from "../auth/domain";
 import { current, CSE, privileged, type State } from "../auth/policy";
 import { pinnedBindings } from "../auth/supabase";
 import type { repository } from "../auth/persistence";
+import { attendancePins, permittedAttendance } from "./attendance-links";
 import { studentRecord } from "./student-progress";
 
 export function identitySummary(state: State, raw: unknown, now: number) {
   const accounts = new Map(parseAccounts(state.accounts).map(a => [a.identifier, a]));
   const pins = pinnedBindings(raw);
-  const totals = {bindings:pins.size, unmatched:0, unavailable:0, privileged:0,
+  const attendance=attendancePins(raw);
+  const totals = {attendancePins:attendance.size, invalidAttendancePins:0, bindings:pins.size, unmatched:0, unavailable:0, privileged:0,
     studentProfiles:0, invalidStudentLinks:0};
   for (const [identifier, id] of pins) {
     const account = accounts.get(identifier);
@@ -20,13 +22,15 @@ export function identitySummary(state: State, raw: unknown, now: number) {
       totals.unavailable++;
       continue;
     }
+    if (attendance.has(account.id) && !grants.some(g=>permittedAttendance(state,attendance,account,g,now)))
+      totals.invalidAttendancePins++;
     if (grants.some(g => privileged(g.role))) totals.privileged++;
     if (grants.some(g => g.role === "student" && g.department?.id === CSE.id)) {
       if (studentRecord(state,account.id)) totals.studentProfiles++;
       else totals.invalidStudentLinks++;
     }
   }
-  const ok = !totals.unmatched && !totals.unavailable && !totals.invalidStudentLinks;
+  const ok = !totals.invalidAttendancePins && !totals.unmatched && !totals.unavailable && !totals.invalidStudentLinks;
   return {ok,totals};
 }
 

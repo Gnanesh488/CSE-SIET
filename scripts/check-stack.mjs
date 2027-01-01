@@ -107,7 +107,7 @@ async function isolated(work) {
 async function run() {
   const data = populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
   let state = JSON.parse(JSON.stringify(data.state));
-  let mail;
+  let mail, attendance;
   state.register.people[0].photo = "data:image/png;base64,"+randomBytes(48).toString("base64");
   const password = secret();
   const archive = await isolated(async({id,open,client,admin,bucket})=>{
@@ -130,13 +130,14 @@ async function run() {
     stage("create synthetic student and HOD identities");
     const pins = [];
     const users = [];
-    for (const actor of [data.students[0],data.hod]) {
+    for (const actor of [data.students[0],data.hod,data.faculty[0]]) {
       const {identifier,id:accountId} = actor.account;
       const email = randomUUID()+"@example.com";
       const pass = secret();
       const added = await admin.auth.admin.createUser({email,password:pass,email_confirm:true});
       ensure(!added.error && added.data.user);
-      pins.push({identifier,accountId,email,subject:added.data.user.id});
+      pins.push({identifier,accountId,email,subject:added.data.user.id,
+        attendance:{grantId:actor.active.id,role:actor.active.role}});
       users.push({identifier,password:pass,role:actor.active.role});
     }
     const directory = await inspectIdentityLinks(open(),pins);
@@ -161,6 +162,13 @@ async function run() {
     ensure(await app.login(users[1].identifier,users[1].password) === "mfa");
     await wait(31000 - Date.now()%30000);
     await verifySession(app,{...users[1],code:generator.generate()});
+    stage("prepare linked attendance with a fresh privileged code");
+    const {attendanceDrill}=await j.import("./demo/linked-attendance.ts");
+    const attendanceIdentity=linkedIdentity(pins,sandboxProvider(pins,client),true,true);
+    const writer=await connection(open(),attendanceIdentity,()=>data.now)();
+    await wait(31000 - Date.now()%30000);
+    users[1].code=generator.generate();
+    attendance=await attendanceDrill(writer,users,open,stage);
     const {checkMailWorker} = await import("./stack-mail.mjs");
     mail = await checkMailWorker(open,data.now+1000,stage);
     stage("capture and verify encrypted backup after worker restart");
@@ -181,7 +189,7 @@ async function run() {
     return {restoreMs:Date.now()-start,students:result.totals.students,reports:result.totals.reports};
   });
   console.log(JSON.stringify({scope:"ephemeral-supabase",student:true,hodMfa:true,privateStorage:true,
-    restore:true,...mail,...restored,productionReady:false}));
+    restore:true,...attendance,...mail,...restored,productionReady:false}));
 }
 try { await run(); }
 catch (error) {

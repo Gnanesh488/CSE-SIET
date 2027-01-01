@@ -1,3 +1,4 @@
+import { attendancePins, type AttendancePins } from "../integration/attendance-links";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { DIRECTORY_LIMIT, normalizeIdentifier, type Account } from "./domain";
 
@@ -8,7 +9,7 @@ export type Provider = (
   code?: unknown,
 ) => Promise<"verified" | "mfa" | null>;
 type Binding = { identifier: string; subject: string; email: string };
-export type LinkedIdentity = { studentProgress?: boolean; bind: (accounts: Account[]) => Provider };
+export type LinkedIdentity = { attendance?:AttendancePins; studentProgress?: boolean; bind: (accounts: Account[]) => Provider };
 export function pinnedBindings(raw: unknown) {
   const rows = bindings(raw) as (Binding & {accountId?:string})[];
   const pins = new Map(rows.map(r=>[r.identifier,r.accountId]));
@@ -17,9 +18,11 @@ export function pinnedBindings(raw: unknown) {
     throw Error("Pin each sandbox subject to a distinct synthetic account ID.");
   return pins;
 }
-export function linkedIdentity(raw: unknown, verify: Provider, studentProgress = false): LinkedIdentity {
+export function linkedIdentity(raw: unknown, verify: Provider, studentProgress = false, enableAttendance = false): LinkedIdentity {
   const pins = pinnedBindings(raw);
-  return {studentProgress, bind(accounts) {
+  const attendance=enableAttendance ? attendancePins(raw) : undefined;
+  if (attendance && !attendance.size) throw Error("No pinned attendance grant.");
+  return {studentProgress, attendance, bind(accounts) {
     const matched = new Set(accounts.filter(a=>pins.get(a.identifier)===a.id).map(a=>a.identifier));
     return (identifier,password,mfa,code) => matched.has(identifier)
       ? verify(identifier,password,mfa,code) : Promise.resolve(null);

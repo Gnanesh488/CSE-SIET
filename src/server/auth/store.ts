@@ -11,6 +11,7 @@ import { dashboardReader, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
 import { assessmentAccess } from "@/shared/assessments";
 import { attendance, record } from "../attendance/service";
+import { permittedAttendance, type AttendancePins } from "../integration/attendance-links";
 import { attendanceAccess } from "@/shared/attendance";
 import { timetableAccess, type Calendar } from "@/shared/timetable";
 import {
@@ -157,6 +158,7 @@ export class SyntheticStore {
     reporting?: State["reporting"],
     private linkedOverview = false,
     private linkedStudentProgress = false,
+    private linkedAttendance?: AttendancePins,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -193,6 +195,7 @@ export class SyntheticStore {
     draft.provider = this.provider;
     draft.linkedOverview = this.linkedOverview;
     draft.linkedStudentProgress = this.linkedStudentProgress;
+    draft.linkedAttendance = this.linkedAttendance;
     draft.index = this.index;
     draft.state = this.state; // Domain writes clone state before mutations.
     draft.sessions = structuredClone(this.sessions);
@@ -484,7 +487,8 @@ export class SyntheticStore {
       result.tasks.push(...reportTasks(this.state, actor, now));
       return result;
     }
-    // A linked identity is for read-only dashboard verification. Directory
+    // Linked dashboards omit personal directory data. The attendance register
+    // requires its own binding and permission checks. Directory
     // rows, mentor lists, account provisioning, and module links stay local.
     return {...result, students:[], mentors:[], unlinked:[], mentees:[], tasks:[],
       progress:actor.active.role === "student" ? result.progress : []};
@@ -594,9 +598,20 @@ export class SyntheticStore {
     this.commit(next);
     return this.assessments(token);
   }
-  attendance(token: string | undefined) {
+  private attendanceActor(token: string | undefined) {
     const actor = this.find(token);
-    if (!actor || this.provider || !attendanceAccess(actor.active)) return null;
+    if (!actor || !attendanceAccess(actor.active)) return null;
+    if (this.provider && (!this.linkedOverview || !this.linkedAttendance ||
+        !permittedAttendance(this.state,this.linkedAttendance,actor.account,actor.active,this.clock())))
+      return null;
+    return actor;
+  }
+  hasAttendance(token: string | undefined) {
+    return !!this.attendanceActor(token);
+  }
+  attendance(token: string | undefined) {
+    const actor = this.attendanceActor(token);
+    if (!actor) return null;
     return {
       ...attendance(this.state, actor, this.clock()),
       expires: Math.min(
@@ -610,8 +625,8 @@ export class SyntheticStore {
     csrf: string,
     body: Record<string, unknown>,
   ) {
-    const actor = this.find(token);
-    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const actor = this.attendanceActor(token);
+    requireThat(actor && actor.session.csrf === csrf);
     const next = structuredClone(this.state);
     const result = record(next, actor, body, this.clock());
     if (result === "applied") this.commit(next);

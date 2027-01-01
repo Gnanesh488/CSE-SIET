@@ -15,13 +15,14 @@ try {
   if (process.argv.length !== 2 || env.NODE_ENV === "production" ||
       env.SIET_SYNTHETIC_DEV !== "1" || !validOrigin(env.SIET_DEV_ORIGIN) ||
       env.SIET_STORAGE_MODE !== "supabase-preview" || !env.SIET_STORAGE_BUCKET ||
-      env.SIET_REPORT_WORKER !== "external" || env.SIET_IDENTITY_MODE !== "supabase-dashboard")
+      env.SIET_REPORT_WORKER !== "external" || !["supabase-dashboard","supabase-attendance"].includes(env.SIET_IDENTITY_MODE))
     throw Error();
   stage = "private bindings";
   const rows = JSON.parse(readFileSync("data/private/sandbox-bindings.json","utf8"));
   fromSandbox(env.SIET_SUPABASE_URL, env.SIET_SUPABASE_PUBLISHABLE_KEY, rows);
   stage = "linked directory";
   const result = await inspectIdentityLinks(database(env), rows);
+  if (env.SIET_IDENTITY_MODE === "supabase-attendance" && !result.totals.attendancePins) result.ok=false;
   console.log(JSON.stringify({...scope,...result}));
   if (!result.ok) process.exitCode = 2;
 } catch {

@@ -17,7 +17,7 @@ export type Connected = Omit<SyntheticStore, Writer | "staged" | "adoptWorkerRev
     Promise<Awaited<ReturnType<SyntheticStore[K]>>>;
 };
 
-export function connection(db: ReturnType<typeof repository>, identity?: LinkedIdentity) {
+export function connection(db: ReturnType<typeof repository>, identity?: LinkedIdentity, clock:()=>number = Date.now) {
   let reading: Promise<Connected> | undefined;
   let live: Connected | undefined;
   let owner: SyntheticStore | undefined;
@@ -29,6 +29,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
   }
   function refresh(): Promise<Connected> {
     return serial(async () => {
+      if (identity?.attendance) await db.assertPrivateStorage();
       const previous = db.revision;
       const state = await db.read();
       if (state === undefined && live) return live;
@@ -40,10 +41,11 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
       const accounts = parseAccounts(state.accounts);
       if (identity && !db.linked) throw Error("Linked preview storage required.");
       const store = new SyntheticStore(
-        accounts, Date.now,
+        accounts, clock,
         () => { throw Error("Unstaged database write."); },
         state.audit, identity?.bind(accounts), state.register, state.academics, state.courses,
         state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity, identity?.studentProgress === true,
+        identity?.attendance,
       );
       const wrapped = new Proxy(store, {
         get(target, key) {

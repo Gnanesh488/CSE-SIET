@@ -16,7 +16,7 @@ export default async function AttendancePage({
   const initial = store.attendance(token);
   if (!initial) redirect("/app");
   const requests = (await searchParams).tab === "requests";
-  return <Register initial={initial} csrf={session.csrf} requests={requests}
+  return <Register linked={store.external} initial={initial} csrf={session.csrf} requests={requests}
     key={session.csrf + String(requests)} />;
 
 }
