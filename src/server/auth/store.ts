@@ -1,3 +1,6 @@
+import {buildTool,changeTool} from "../tools/service";
+import {familyLogin,familyView,type FamilySession} from "../tools/family";
+import {toolsFor,type Tool} from "@/shared/tools";
 import { studentProgress, studentRecord } from "../integration/student-progress";
 import { validResponsibility } from "@/shared/responsibilities";
 import { dates as reportCalendar } from "../reports/sources";
@@ -126,6 +129,39 @@ import { verification } from "../campus/documents";
 export class SyntheticStore {
   verifyDocument(id: string) {
     return this.provider ? null : verification(this.state, id);
+  }
+  private families=new Map<string,FamilySession>();
+  family(body:Record<string,unknown>){
+    if(this.provider)return null;
+    const now=this.clock();
+    for(const [key,s] of this.families)if(s.until<=now)this.families.delete(key);
+    if(typeof body.token==="string"){
+      const key=digest(body.token);
+      const session=this.families.get(key);
+      if(body.logout===true){this.families.delete(key);return {signedOut:true};}
+      const page=session&&familyView(this.state,now,session);
+      if(!page)this.families.delete(key);
+      return page??null;
+    }
+    if(this.limited("family")||this.families.size>=200||typeof body.identifier!=="string"||typeof body.code!=="string")return null;
+    const s=familyLogin(this.state,now,body.identifier,body.code);
+    if(!s)return null;
+    const token=opaque();
+    this.families.set(digest(token),s);
+    return {token,page:familyView(this.state,now,s)};
+  }
+  tool(token:string|undefined,csrf:string,tool:Tool){
+    const a=this.find(token);
+    if(!a||this.provider||csrf!==a.session.csrf||!toolsFor(a.active).includes(tool))return null;
+    return buildTool(this.state,a,this.clock(),tool).page;
+  }
+  updateTool(token:string|undefined,csrf:string,b:Record<string,unknown>){
+    const a=this.find(token);
+    requireThat(a&&!this.provider&&csrf===a.session.csrf);
+    const next=structuredClone(this.state);
+    const page=changeTool(next,a,this.clock(),b);
+    this.commit(next);
+    return page;
   }
   private sessions = new Map<string, Session>();
   private resets = new Map<string, { hash: string; expires: number }>();

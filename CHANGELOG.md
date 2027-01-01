@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.39 — 2027-01-01
+
+- Added searchable role menus, staff attendance, incident follow-up with trend summaries, teaching reviews, live classroom polls and online exams with a reusable question bank.
+- Added separate consent-bound parent access and fictional examples for fresh local demos.
+- Kept all existing roles, academic registers and the original local data directory.
+
 ## 2.0.0-dev.38 — 2027-01-01
 
 - Open the active role’s dashboard after login, with one sticky top navigation bar across all eight roles.

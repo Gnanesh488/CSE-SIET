@@ -4,7 +4,9 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-## Local CSE demo · 2.0.0-dev.38
+## Local CSE demo · 2.0.0-dev.39
+
+Use **More** or **Menu** to find a tool by name. Live classroom polls and open exams appear directly in student tasks. **Parent sign in** uses a separate private code from the demo terminal. Existing users can ask the HOD to issue a code under **Parent access**. See the [CSE tools guide](docs/implementation/demo.md#cse-tools).
 
 Sign in to open the dashboard for your active role. Use the sticky top bar for common tools and **More** for other permitted modules. On phones, **Menu** contains both groups. Select your initials to change roles or sign out.
 

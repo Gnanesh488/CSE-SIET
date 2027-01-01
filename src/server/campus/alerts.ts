@@ -1,3 +1,4 @@
+import {audiences} from "../tools/base";
 import { projectMarks, reviewScores } from "./project-marks";
 import { coursework, assignmentTeams } from "./coursework";
 import { exclusionState, recordsFor } from "./transcript";
@@ -34,6 +35,17 @@ export function alerts(
   const { hod, student, faculty, self, me, catalog, all, last } = ctx;
   if (!ctx.manager && !me && ctx.role !== "lab" && ctx.role !== "office")
     return;
+  if (student || faculty) {
+    const groups=new Set(audiences(ctx).map(g=>g.id));
+    task("Live classroom",all("livePoll").filter(e=>groups.has(e.ref)&&Number(e.v.end)>now&&
+      !last("closePoll",e.id) && (faculty?e.by===ctx.uid:!all("pollReply",e.id).some(r=>r.person===self))).length,"tools?view=classroom");
+    if(student)task("Online exams open",all("paper").filter(e=>groups.has(e.ref)&&Number(e.v.start)<=now&&Number(e.v.end)>now&&
+      !all("examAnswer",e.id).some(r=>r.person===self)).length,"tools?view=online");
+  }
+  if(hod){
+    task("Faculty reviews",all("reflection").filter(e=>!last("appraisal",e.id)).length,"tools?view=evaluation");
+    task("Incident follow-ups",all("observation").filter(e=>last("followUp",e.id)?.v.status!=="Resolved").length,"tools?view=incidents");
+  }
   if (circulars && areas.includes("notices")) {
     for (const e of all("circular")
       .filter(e => visibleNotice(ctx,e) && time(e.v.end)>now)

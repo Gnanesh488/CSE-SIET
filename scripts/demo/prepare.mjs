@@ -12,13 +12,13 @@ const read = file => JSON.parse(readFileSync(file,"utf8"));
 function resume(session) {
   if (typeof session!=="string" || !sessionFormat.test(session)) throw Error("Invalid CSE demo folder.");
   const dir=resolve(root,session);
-  const {date,credentials}=read(resolve(dir,"accounts.credentials.json"));
+  const {date,credentials,parentCodes={}}=read(resolve(dir,"accounts.credentials.json"));
   const saved=read(resolve(dir,"identity-v2.json"));
   if (!Array.isArray(credentials) || !Array.isArray(saved.accounts) || !saved.register ||
       !saved.audit?.some(e=>e.action==="demo.setup") || !credentials.every(c=>
         saved.accounts.some(a=>a.identifier===c.identifier)))
     throw Error("The saved demo is incomplete. Keep its local files for recovery.");
-  return {session,date,credentials,resumed:true};
+  return {session,date,credentials,parentCodes,resumed:true};
 }
 
 export async function prepareDemo({fresh=false,session:requested}={}) {
@@ -38,12 +38,14 @@ export async function prepareDemo({fresh=false,session:requested}={}) {
     if (previousMode===undefined) delete process.env.SIET_NOTICE_MODE;
     else process.env.SIET_NOTICE_MODE=previousMode;
   }
+  const {populateTools}=await loader.import("./tools.ts");
+  const parentCodes=populateTools(demo);
   const session = randomUUID();
   const directory = resolve(root,session);
   mkdirSync(root, { recursive: true, mode: 0o700 });
   mkdirSync(directory, { mode: 0o700 });
   writePrivate(resolve(directory,"identity-v2.json"),demo.state);
-  writePrivate(resolve(directory,"accounts.credentials.json"),{date:demo.today,credentials:demo.credentials});
+  writePrivate(resolve(directory,"accounts.credentials.json"),{date:demo.today,credentials:demo.credentials,parentCodes});
   // Switch only after both files have been saved. Older workspaces are untouched.
   if (fresh) {
     const temp=pointer+"."+session;
@@ -52,7 +54,7 @@ export async function prepareDemo({fresh=false,session:requested}={}) {
   } else {
     writePrivate(pointer,{session});
   }
-  return {session,credentials:demo.credentials,date:demo.today,resumed:false};
+  return {session,credentials:demo.credentials,date:demo.today,parentCodes,resumed:false};
 }
 
 export function demoEnv(session, port) {

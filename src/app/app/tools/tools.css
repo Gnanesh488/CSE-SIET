@@ -1,0 +1,52 @@
+.simple{width:min(92%,920px);margin:32px auto 80px;color:#132341;overflow-wrap:anywhere}
+.simple h1,.simple h2,.simple h3{margin:0;font-weight:700;line-height:1.25}
+.simple h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.035em}
+.simple h2{font-size:20px;margin:30px 0 14px}
+.simple h3{font-size:17px}
+.simple p:not(:empty){color:#51647b;line-height:1.5;margin:8px 0 14px}
+.simple p[role=alert]{color:#9e2626}
+.simple p[role=status]{color:#00746a}
+.simple :is(button,input,textarea,select){background:white;border:1px solid #c8d6e4;border-radius:9px;padding:10px 14px;min-height:42px;max-width:100%;font-size:16px;color:#132341}
+.simple button{font-size:15px;font-weight:600;color:#006c62;background:#fff;border-color:#9ccfc7}
+.simple button:hover{background:#ebfaf8}
+.simple button.fill{color:white;background:#00776b;border-color:#00776b}
+.simple button.fill:hover{background:#006256}
+.simple .tool-box,.simple .question{display:block;background:white;padding:19px 22px;margin:12px 0;border:1px solid #cedaea;border-radius:14px;min-width:0}
+.simple .tool-box>p:last-child{margin-bottom:0}
+.tool-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tool-line>*{min-width:0}
+.tool-line.tool-buttons{justify-content:start;margin-top:16px}
+.tool-status,.simple small{border-radius:20px;padding:4px 10px;color:#01635f;background:#e0f7f2;font-weight:600;font-size:13px}
+.tool-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px;margin:18px 0}
+.simple .tool-stats .tool-box{margin:0;padding:15px;font-size:14px}
+.tool-stats strong{font-size:21px;display:block;margin-top:5px}
+.simple input,.simple select,.simple textarea{display:block;width:100%;margin-top:6px}
+.simple label,.simple legend{display:block;font-size:15px;font-weight:600;margin:16px 0}
+.simple .tool-line label{flex:1;margin:0}
+.simple dialog{margin:auto;background:white;max-height:89dvh;width:min(94%,550px);padding:24px;border-radius:17px;color:inherit;overscroll-behavior:contain}
+.simple dialog h2,.simple article h2{margin:0}
+.simple dialog::backdrop{background:#08193180}
+.simple form button.fill{width:100%;margin-top:16px}
+.simple dialog .question{padding:14px;background:#f6f9fc}
+.simple dialog .tool-option{display:flex;align-items:center;gap:12px;padding:6px 0;cursor:pointer;margin:3px 0}
+.simple input:is([type=checkbox],[type=radio]){min-height:20px;height:20px;width:20px;padding:0;flex-shrink:0;margin:0;accent-color:#00776b}
+.simple [role=timer]{position:sticky;display:block;top:0;background:#fff3d9;padding:8px 12px;border-radius:8px}
+.simple summary{font-size:14px;font-weight:600;color:#006c62;cursor:pointer;margin-top:12px}
+.simple details p{padding:8px 0;border-bottom:1px solid #dfe5ea}
+.simple code{display:block;background:#e5f7f3;padding:16px;margin-bottom:8px}
+.tool-bar{display:grid;align-items:center;grid-template-columns:1fr 1fr 2em;gap:14px;margin-top:12px}
+.tool-bar progress{width:100%;height:14px;accent-color:#00776b}
+.family-head{background:#102143;color:white;position:sticky;top:0}
+.family-head div,.family-head button{display:flex;align-items:center;gap:10px}
+.family-head div{width:min(92%,920px);height:64px;margin:auto;font-weight:bold}
+.family-head a,.family-head button{color:#8debd8;margin-left:auto}
+.simple .family-login{max-width:420px;margin:9vh auto;padding:28px}
+@media(max-width:540px){
+ .simple{margin-top:20px}
+ .simple .tool-box,.simple dialog{padding:16px}
+ .simple .tool-stats{grid-template-columns:1fr 1fr}
+ .simple .tool-buttons button{flex:auto}
+ .simple h3{font-size:16px}
+ .family-head div{font-size:14px;gap:6px}
+}
+@media print{.simple button,.simple dialog,.family-head{display:none}}

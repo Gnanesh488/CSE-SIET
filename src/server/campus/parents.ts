@@ -23,7 +23,7 @@ const topics = [
   "Leave",
   "Announcements",
 ];
-function valid(p: Stored, c?: Event) {
+export function valid(p: Stored, c?: Event) {
   return (
     !!c &&
     c.v.consent === "Granted" &&

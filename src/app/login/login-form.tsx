@@ -118,6 +118,7 @@ export default function LoginForm({
             : "For Mentor, sign in as Faculty and switch roles."}</p>
         </fieldset>
       )}
+      {mode==="login"&&!external&&<a href="/family" className="parent-entry">Parent sign in <ArrowRight size={16}/></a>}
       <label htmlFor="identifier">User identifier</label>
       <input
         id="identifier"

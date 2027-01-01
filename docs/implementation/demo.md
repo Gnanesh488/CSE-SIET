@@ -62,3 +62,16 @@ The local seed contains 12 subjects, 24 section allocations, 200 enrolments, 48 
 - Offline attendance drafts stay in that browser until synchronized. Sync them before signing out, moving computers or changing workspaces. Unsaved forms and active sign-ins do not survive a restart.
 - The timetable covers four weeks around creation. Real time continues after closing the app. Deadlines and editing windows can expire. To prepare a fresh calendar, stop the app and run `npm run demo -- --fresh`. This makes a new default and keeps older folders. Use `npm run demo -- --session=FOLDER-ID` to open an earlier dev.36 workspace for one run. Replace FOLDER-ID with the directory name printed on launch.
 - Use fictional data only. The demo has no production authorization and should stay on the loopback address.
+
+## CSE tools
+
+Sign in to the dashboard and open **More** on desktop or **Menu** on a phone. Start typing the tool name to filter the list.
+
+- **Staff attendance** records one daily check-in and check-out per staff account across roles. The HOD can correct the register with a reason. Approved leave takes precedence. Dates and times use IST.
+- **Live classroom** lets faculty open a timed poll for a section or lab group. Students answer once. Faculty see response counts and participation, and students see totals after closing. Keep the page open for updates.
+- **Online exams** lets faculty schedule an exam window, reuse their own questions and release scores after closing. Choices, exact-set multiple answers, true or false and case-insensitive short answers are graded automatically. Each student submits once before the shared deadline. Keep the page open until submission is confirmed. These scores are separate from official internal marks.
+- **Incidents & trends** shows reporting faculty their own observations for assigned learners. Mentors see current mentees. The HOD can review the department and reopen a resolved case. Counts describe observations and do not assign behaviour scores.
+- **Faculty reviews** lets faculty record strengths, development needs, a dated goal and progress. The HOD adds a rating and feedback, and can close a completed goal.
+- **Parent sign in** uses the student account ID and a separate private code. Fresh demos print the first original code in the private terminal. Use `npm run demo -- --all` for the other original codes. The HOD can issue, replace or revoke codes in **Parent access** after contact and consent verification in **Parent communication**. Codes expire in 90 days. The read-only portal ends after 15 minutes. It checks the current student, guardian and consent on each refresh. It excludes private case notes, draft grades and other students.
+
+Existing demo folders retain their data. Example polls, papers, family codes and history are only seeded in new workspaces. A new workspace can be created with `npm run demo -- --fresh` after stopping the app. No real messages are sent. These are local synthetic workflows only.

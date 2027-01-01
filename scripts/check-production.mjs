@@ -100,12 +100,14 @@ async function exercise(identity, linked = false) {
     await check(api+"auth/login",503,"POST");
     for(const item of ["logout","switch-context","recovery/request","recovery/complete"])
       await check(api+"auth/"+item,403,"POST");
-    for(const name of ["accounts","academics","assessments","attendance","campus","courses","overview","records","timetable"]){
+    for(const name of ["accounts","academics","assessments","attendance","campus","courses","overview","records","timetable","tools"]){
       await check(api+name,403);
       await check(api+name,403,"POST");
     }
+    await check(api+"family",403,"POST");
+    await check("/family",307);
     await check(api+"reports",403,"POST");
-    for(const suffix of ["","/academics","/assessments","/attendance","/campus","/courses","/records","/reports","/timetable","/progress"])
+    for(const suffix of ["","/academics","/assessments","/attendance","/campus","/courses","/records","/reports","/timetable","/progress","/tools"])
       await check("/app"+suffix,307);
     for (const name of ["campus?area=parents&xlsx=1","campus?area=nba&bundle=1",
       "campus?area=documents&file=sample","records?template=student","assessments?xlsx=1",

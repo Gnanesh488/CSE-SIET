@@ -69,3 +69,6 @@ input::placeholder{color:#83909b}
 .demo-accounts button:hover{border-color:#08736b}
 .demo-accounts select{min-width:0;max-width:100%;font-size:14px;padding:10px;margin-top:4px}
 .demo-accounts p{width:100%;font-size:13px;color:#435d70;margin-top:4px}
+
+.parent-entry{display:flex;width:fit-content;align-items:center;gap:6px;color:#006a60;font-weight:600;padding:8px 0 14px}
+.parent-entry:hover{text-decoration:underline}

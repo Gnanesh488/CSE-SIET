@@ -67,8 +67,8 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
   const stats=metrics(data,grant,readOnly);
   const greeting=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
   const first=grant.role==="faculty"
-    ? ["Missing or pending marks","Assignment evaluations due","Missing registers"]
-    : grant.role==="student" ? ["Assignments due within 48 hours","Upcoming exams","Mandatory acknowledgements"] : [];
+    ? ["Live classroom","Missing or pending marks","Assignment evaluations due","Missing registers"]
+    : grant.role==="student" ? ["Live classroom","Online exams open","Assignments due within 48 hours","Upcoming exams","Mandatory acknowledgements"] : [];
   const priority=(label:string)=>first.includes(label)?first.indexOf(label):first.length;
   const tasks=[...data.tasks].sort((a,b)=>priority(a.label)-priority(b.label));
   const taskTotal=data.tasks.reduce((n,t)=>n+t.count,0);

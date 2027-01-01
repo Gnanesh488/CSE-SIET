@@ -1,3 +1,4 @@
+import { toolsFor,features } from "./tools";
 import type { Grant, Role } from "@/server/auth/domain";
 import { academicAccess } from "./academics";
 import { courseAccess } from "./courses";
@@ -57,6 +58,7 @@ export function destinations(grant:Grant, caps:Capabilities) {
       add(area,area==="learning"?"Assignments":modules[area],areaGroup(area),"/app/campus?area="+area);
       if (area==="learning") add("materials","Study materials","Academics","/app/campus?area=learning#materials");
     }
+    for(const id of toolsFor(grant)) add(id,features[id][0],features[id][1],"/app/tools?view="+id);
     add("reports","Reports","Administration");
   }
   const primary=priorities[role].map(id=>items.find(i=>i.id===id)).filter(i=>!!i);

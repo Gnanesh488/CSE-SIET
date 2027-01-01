@@ -8,7 +8,7 @@ import { SyntheticStore } from "./store";
 const writers = [
   "login", "switch", "logout", "requestRecovery", "recover", "manage",
   "changeRecords", "preview", "changeAcademics", "updateCourses", "updateSchedule",
-  "updateAttendance", "updateAssessments", "updateOverview", "changeCampus",
+  "updateAttendance", "updateAssessments", "updateOverview", "changeCampus", "updateTool",
   "runDueReports", "reportCentre", "reportBatch", "reportAction",
 ] as const satisfies readonly (keyof SyntheticStore)[];
 type Writer = typeof writers[number];

@@ -18,8 +18,10 @@ html:has(.siet-bar) {scroll-padding-top:82px}
 .siet-nav a:focus-visible {outline:3px solid #2eccb3;outline-offset:2px}
 .siet-pop a,.siet-pop strong {display:block;padding:10px;border-radius:7px}
 .siet-pop a:is(:hover,[aria-current]) {background:#e8f8f4;color:#00655e}
-.siet-links {width:min(800px,100%);columns:3 218px}
-.siet-links>div {break-inside:avoid-column;margin-bottom:8px}
+.siet-links {width:min(820px,100%)}
+.siet-links input {position:sticky;top:0;background:white;border:1px solid #bfcede;padding:10px 14px;border-radius:9px;width:100%;margin-bottom:10px;font-size:16px}
+.siet-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:10px}
+.siet-groups>div {margin-bottom:8px}
 .siet-links strong {color:#056b67;font-size:13px;padding-bottom:4px}
 .siet-account {padding:20px}
 .siet-account strong {padding:0;font-size:18px}
@@ -38,7 +40,7 @@ html:has(.siet-bar) {scroll-padding-top:82px}
   .siet-brand {font-size:18px;gap:4px}
   .siet-brand svg {width:26px;margin-right:2px}
   .siet-role,.siet-profile>svg {display:none}
-  .siet-links {columns:1}
+  .siet-groups {grid-template-columns:1fr}
   .siet-actions .siet-profile {min-width:42px}
 }
 @media print {.siet-bar {display:none!important}}

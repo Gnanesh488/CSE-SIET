@@ -174,3 +174,68 @@ test("each supporting role and the student have a responsive dashboard",async({b
     await page.context().close();
   }
 });
+
+test("CSE tools work from the phone menu and parent sign-in stays separate",async({browser,page})=>{
+  const session=process.env.SIET_DEMO_SESSION;
+  test.skip(!session||!process.env.SIET_TEST_DEMO_PASSWORD,"Requires isolated demo data.");
+  test.setTimeout(150000);
+  const {credentials,parentCodes}=JSON.parse(readFileSync("data/private/demos/"+session+"/accounts.credentials.json","utf8"));
+  const origin="http://127.0.0.1:3000";
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/login");
+  await page.getByRole("link",{name:"Parent sign in"}).click();
+  await page.getByLabel("Student ID").fill("DEMO-STUDENT");
+  await page.getByLabel("Parent code").fill(parentCodes["DEMO-STUDENT"]);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Academic progress"})).toBeVisible();
+  await expect(page.getByText(/next family meeting/)).toBeVisible();
+  expect((await page.request.get("/api/v1/auth/session")).status()).toBe(401);
+  await page.getByRole("button",{name:"Sign out"}).click();
+  await expect(page.getByLabel("Student ID")).toBeVisible();
+  const teacher=await browser.newPage({baseURL:origin,viewport:{width:1280,height:900}});
+  for(const [p,identifier] of [[page,"DEMO-STUDENT"],[teacher,"DEMO-FACULTY"]] as const){
+    const password=credentials.find((c:{identifier:string})=>c.identifier===identifier).password;
+    const r=await p.request.post("/api/v1/auth/login",{headers:{origin},data:{identifier,password}});
+    expect(r.status()).toBe(200);
+    await p.goto("/app");
+  }
+  await teacher.getByRole("button",{name:"More",exact:true}).click();
+  await teacher.getByLabel("Find a tool").fill("staff attendance");
+  await teacher.getByRole("link",{name:"Staff attendance",exact:true}).click();
+  await teacher.getByRole("button",{name:"Check in",exact:true}).click();
+  await expect(teacher.getByRole("button",{name:"Check out",exact:true})).toBeVisible();
+  await navigate(teacher,"Faculty reviews");
+  await expect(teacher.getByRole("button",{name:"Start self-review"})).toBeVisible();
+  await navigate(teacher,"Incidents & trends");
+  await expect(teacher.getByRole("heading",{name:"Behaviour trends"})).toBeVisible();
+  await navigate(page,"Live classroom");
+  const poll=page.locator("article").filter({hasText:"Data Structures"}).first();
+  await poll.getByRole("button",{name:"Concepts",exact:true}).click();
+  await expect(poll).toContainText("You chose Concepts");
+  await navigate(teacher,"Live classroom");
+  await expect(teacher.locator("article").filter({hasText:"Data Structures"}).filter({hasText:"4 of 9 answered"})).toHaveCount(1);
+  await navigate(page,"Online exams");
+  const exam=page.locator("article").filter({hasText:"Data Structures"}).first();
+  await exam.getByRole("button",{name:"Take exam"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByRole("radio",{name:"Queue",exact:true}).check();
+  await dialog.getByRole("radio",{name:"True",exact:true}).check();
+  await dialog.getByRole("checkbox",{name:"Stack",exact:true}).check();
+  await dialog.getByRole("checkbox",{name:"Queue",exact:true}).check();
+  await dialog.getByRole("textbox").fill("5");
+  await dialog.getByRole("button",{name:"Submit exam"}).click();
+  await expect(exam).toContainText("Submitted");
+  await page.reload();
+  await expect(exam).toContainText("Submitted");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await navigate(teacher,"Online exams");
+  await expect(teacher.locator("article").filter({hasText:"Data Structures"}).filter({hasText:"1 of 9 submitted"})).toHaveCount(1);
+  await teacher.getByRole("button",{name:"New exam"}).click();
+  const composer=teacher.getByRole("dialog");
+  await composer.getByLabel("Class",{exact:true}).selectOption({index:1});
+  await composer.getByLabel("Exam title").fill("Queue practice");
+  await composer.getByLabel("Reuse a question").selectOption({index:1});
+  await composer.getByRole("button",{name:"Save",exact:true}).click();
+  await expect(teacher.getByRole("heading",{name:"Queue practice",exact:true})).toBeVisible();
+  await teacher.context().close();
+});

@@ -34,14 +34,15 @@ function Alerts({csrf}:{csrf:string}) {
 type Props={session:PublicSession;caps:Capabilities};
 export default function Navigation(props:Props) {
   const path=usePathname();
-  const area=useSearchParams().get("area");
-  const current=path==="/app/campus" && area ? path+"?area="+area : path;
+  const params=useSearchParams(),area=params.get("area"),view=params.get("view");
+  const current=path==="/app/tools" && view ? path+"?view="+view : path==="/app/campus" && area ? path+"?area="+area : path;
   return <Bar {...props} key={current} current={current}/>;
 }
 
 function Bar({session,caps,current}:Props & {current:string}) {
   const {main,more}=destinations(session.active,caps);
   const [panel,open]=useState<"profile"|"alerts"|"more"|"mobile"|null>(null);
+  const [term,filter]=useState("");
   const root=useRef<HTMLElement>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -70,6 +71,7 @@ function Bar({session,caps,current}:Props & {current:string}) {
   function toggle(which:NonNullable<typeof panel>) {
     return {disabled:!ready,"aria-expanded":panel===which,"aria-controls":"siet-"+which,
       onClick:()=>{
+        filter("");
         open(panel===which?null:which);
       }};
   }
@@ -117,6 +119,8 @@ function Bar({session,caps,current}:Props & {current:string}) {
       onClick={()=>open(null)}>{link.label}</a>;
   }
   const dashboard={id:"home",label:"Dashboard",group:"",href:"/app"};
+  const links=panel==="mobile"?[dashboard,...main,...more]:more;
+  const visible=links.filter(i=>(i.label+" "+i.group).toLowerCase().includes(term.trim().toLowerCase()));
   return <header className="siet-bar" ref={root}>
     <nav className="siet-nav" aria-label="Main navigation">
       <a href="/app" className="siet-brand" aria-label="SIET CSE home"><GraduationCap size={32}/>SIET <span>CSE</span></a>
@@ -136,10 +140,15 @@ function Bar({session,caps,current}:Props & {current:string}) {
         </button>
       </div>
       {(panel==="more" || panel==="mobile") && <div className="siet-pop siet-links" id={"siet-"+panel}>
-        {panel==="mobile" && <div>{item(dashboard)}{main.map(item)}</div>}
-        {[...new Set(more.map(i=>i.group))].map(g=><div key={g}>
-          <strong>{g}</strong>{more.filter(i=>i.group===g).map(item)}
-        </div>)}
+        {links.length>6&&<input type="search" aria-label="Find a tool" placeholder="Find a tool" value={term} onChange={e=>filter(e.target.value)}/>}
+        <div className="siet-groups">
+          {panel==="mobile"&&<div>{visible.filter(i=>!more.includes(i)).map(item)}</div>}
+          {[...new Set(more.map(i=>i.group))].map(g=>{
+            const group=visible.filter(i=>more.includes(i)&&i.group===g);
+            return group.length?<div key={g}><strong>{g}</strong>{group.map(item)}</div>:null;
+          })}
+          {!visible.length&&<p>No matching tools.</p>}
+        </div>
       </div>}
       {panel==="alerts" && <div className="siet-pop siet-alerts" id="siet-alerts">
         <Alerts csrf={session.csrf}/>
