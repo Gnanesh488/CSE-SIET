@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.31",
+  "version": "2.0.0-dev.32",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -18,7 +18,7 @@
     "test:e2e": "playwright test",
     "demo": "node scripts/demo.mjs",
     "setup:synthetic": "node scripts/setup-synthetic.mjs",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:production",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:production && node scripts/check-stack.mjs --ci",
     "test:production": "node scripts/check-production.mjs",
     "backup:synthetic": "node scripts/snapshot.mjs backup",
     "backup:database": "node --env-file=.env.local scripts/database-backup.mjs backup",
@@ -26,6 +26,8 @@
     "restore:database": "node --env-file=.env.local scripts/database-backup.mjs restore",
     "backup:daily": "node scripts/daily-backup.mjs",
     "restore:synthetic": "node scripts/snapshot.mjs restore",
+    "test:stack": "node scripts/check-stack.mjs",
+    "check:hosted": "node --env-file=.env.local scripts/check-hosted.mjs",
     "check:identity-links": "node --env-file=.env.local scripts/check-identity-links.mjs",
     "check:integrations": "node --env-file=.env.local scripts/check-integrations.mjs",
     "jobs:once": "node --env-file=.env.local scripts/run-jobs.mjs",

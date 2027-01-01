@@ -125,8 +125,11 @@ export function fromSandbox(
     !key?.startsWith("sb_publishable_")
   )
     throw Error("Missing sandbox configuration");
-  return sandboxProvider(bindings(raw), () =>
-    createClient(url, key, {
+  return sandboxProvider(bindings(raw), () => providerClient(url,key));
+}
+
+export function providerClient(url:string, key:string) {
+  return createClient(url, key, {
       global: {fetch: (input, init) => fetch(input, {
         ...init, redirect:"error", cache:"no-store", signal:AbortSignal.timeout(10000),
       })},
@@ -135,6 +138,5 @@ export function fromSandbox(
         persistSession: false,
         detectSessionInUrl: false,
       },
-    }),
-  );
+    });
 }

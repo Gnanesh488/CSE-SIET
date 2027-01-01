@@ -11,6 +11,14 @@ export function database(env: Record<string, string | undefined>) {
   const url = env.SIET_SUPABASE_URL, token = env.SIET_STORAGE_SERVICE_KEY;
   if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !token)
     throw Error("Missing dedicated Supabase preview configuration.");
+  return storageConnection(url,token,env.SIET_STORAGE_KEY_HEX,env.SIET_STORAGE_BUCKET);
+}
+
+// The disposable integration runner uses the same REST and object transports.
+// Application configuration continues to require a hosted HTTPS project.
+export function storageConnection(url:string, token:string, secret?:string, bucket?:string) {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && url !== "http://127.0.0.1:54321")
+    throw Error("Unsupported storage origin.");
   const rpc: Rpc = async (method, args) => {
     const response = await fetch(url + "/rest/v1/rpc/siet_preview_" + method, {
       method: "POST", redirect: "error", cache: "no-store",
@@ -24,8 +32,7 @@ export function database(env: Record<string, string | undefined>) {
     if (!response.ok) throw Error("Storage unavailable or revision changed.");
     return response.json();
   };
-  const bucket = env.SIET_STORAGE_BUCKET;
-  return repository(rpc, env.SIET_STORAGE_KEY_HEX, bucket ? privateBucket(url, token, bucket) : undefined);
+  return repository(rpc, secret, bucket ? privateBucket(url, token, bucket) : undefined);
 }
 
 export function repository(rpc: Rpc, secret?: string, storage?: ObjectStorage) {
