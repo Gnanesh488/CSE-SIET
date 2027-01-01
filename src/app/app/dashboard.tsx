@@ -53,6 +53,8 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
   const has=(id:string)=>[...main,...more].some(link=>link.id===id);
   const schedule=has("timetable") || grant.role==="lab" || data.schedule.length>0;
   const showUpdates=has("timetable") && ["faculty","student"].includes(grant.role);
+  const classes=grant.role==="faculty" && attendanceEnabled ?
+    [...data.schedule].sort((a,b)=>Number(!!b.markable)-Number(!!a.markable)) : data.schedule;
   const stats=metrics(data,grant,readOnly);
   const greeting=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
   const taskTotal=data.tasks.reduce((n,t)=>n+t.count,0);
@@ -79,7 +81,7 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
             {has("timetable") && <a href="/app/timetable">View timetable <ArrowUpRight size={17}/></a>}
           </div>
           <div className="dash-rows">
-            {data.schedule.map((s,i)=>{
+            {classes.map((s,i)=>{
               const [start,end]=s.time.split("–");
               const register=attendanceEnabled && grant.role==="faculty" && s.id;
               const href=register ? "/app/attendance?session="+encodeURIComponent(register)

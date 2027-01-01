@@ -53,7 +53,10 @@ function Bar({session,caps,current}:Props & {current:string}) {
       if (!root.current?.contains(e.target as Node)) open(null);
     }
     function escape(e:KeyboardEvent) {
-      if(e.key==="Escape"){open(null);root.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();}
+      if(e.key==="Escape"){
+        root.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+        open(null);
+      }
     }
     document.addEventListener("pointerdown",outside);
     document.addEventListener("focusin",outside);

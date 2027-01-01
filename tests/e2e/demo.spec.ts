@@ -45,6 +45,11 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
   await expect(nav).toBeInViewport();
+  const register=page.locator('.dash-class a[href^="/app/attendance?session="]').first();
+  await expect(register).toBeVisible();
+  const selected=new URL((await register.getAttribute("href"))!,page.url()).searchParams.get("session")!;
+  await register.click();
+  await expect(page.getByLabel("Published session")).toHaveValue(selected);
   await navigate(page,"Projects");
   await expect(page.getByRole("heading", {name:/Panel reviews/})).toBeVisible();
   await expect(page.getByRole("cell", {name:"15/25",exact:true})).toBeVisible();
