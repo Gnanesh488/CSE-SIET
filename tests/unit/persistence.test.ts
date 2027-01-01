@@ -176,6 +176,8 @@ function attached(): State {
   };
 }
 
+import {verifySession,testAccount} from "@/server/integration/verify-session";
+
 describe("linked storage", () => {
   let legacy: { manifest: string; parts: Record<string,string> };
   beforeAll(async () => {
@@ -187,6 +189,37 @@ describe("linked storage", () => {
   beforeEach(async () => {
     await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
   });
+  it("validates all 24 student sessions and HOD access without changing the workspace",async()=>{
+    const d=populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
+    const open=()=>repository(rpc,key,files.provider);
+    const files=bucket();
+    const db=open();
+    await db.read();
+    await db.save(JSON.parse(JSON.stringify(d.state)),[]);
+    const pins=[...d.students,d.hod].map(({account:a},i)=>({
+      accountId:a.id,identifier:a.identifier,subject:crypto.randomUUID(),email:"user"+i+"@example.invalid",
+    }));
+    const verify=vi.fn<Provider>(async(_,pass,mfa,code)=>
+      pass===password && (!mfa || code==="123456") ? "verified" : null);
+    const app=await connection(open(),linkedIdentity(pins,verify,true))();
+    const ended=vi.fn(app.logout);
+    const observed=new Proxy(app,{get(target,k){return k==="logout" ? ended : Reflect.get(target,k);}});
+    for(const {account} of d.students){
+      const request={role:"student",identifier:account.identifier,password};
+      const result=await verifySession(observed,request);
+      expect(result).toEqual({role:"student",subjects:6,signIn:true,restrictedAccess:true,logout:true});
+    }
+    const admin={role:"hod",identifier:d.hod.account.identifier,password,code:"123456"};
+    expect(await verifySession(observed,admin)).toMatchObject({role:"hod",subjects:0});
+    await expect(verifySession(observed,{...admin,role:"student"})).rejects.toThrow(/identity/);
+    expect(ended).toHaveBeenCalledTimes(26);
+    for (const [token] of ended.mock.calls) expect(app.read(token)).toBeNull();
+    for(const invalid of [{role:"faculty"},{code:""},{code:123456},{password:""},{identifier:""}])
+      expect(()=>testAccount({...admin,...invalid})).toThrow();
+    expect(verify).toHaveBeenCalledTimes(26);
+    expect(await db.read()).toBeUndefined();
+  },60000);
+
   it("shares overlapping revision checks, orders them after writes and recovers after a failed read",async()=>{
     await initialize();
     let reads=0, fail=false;

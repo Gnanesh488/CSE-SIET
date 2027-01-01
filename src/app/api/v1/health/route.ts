@@ -1,3 +1,4 @@
+import { version } from "../../../../../package.json";
 import { getStore, json } from "@/server/auth/runtime";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -7,7 +8,7 @@ export async function GET() {
   return json({
     status: "ok",
     ready: Boolean(store),
-    release: "2.0.0-dev.31",
+    release: version,
     authentication: store?.external
       ? "supabase-sandbox"
       : store

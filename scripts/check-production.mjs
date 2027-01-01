@@ -75,6 +75,7 @@ async function exercise(identity, linked = false) {
     assert.equal(JSON.parse(await check(api+"ready",503)).ready,false);
     const login = await check("/login",200);
     assert.match(login,/Sign-in is disabled/);
+    assert.ok(login.includes(version), "Sign-in release differs from package version");
     assert.doesNotMatch(login,/<form\b|npm run setup:synthetic/);
     await check(api+"auth/session",401);
     await check(api+"auth/login",503,"POST");

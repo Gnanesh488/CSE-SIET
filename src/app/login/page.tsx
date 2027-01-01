@@ -1,3 +1,4 @@
+import { version } from "../../../package.json";
 import { redirect } from "next/navigation";
 import { demoMode, getSession, getStore } from "@/server/auth/runtime";
 import LoginForm from "./login-form";
@@ -71,7 +72,7 @@ export default async function LoginPage() {
             </span>
           </div>
         </div>
-        <footer>SIET Department Management System · v2.0.0-dev.31</footer>
+        <footer>SIET Department Management System · v{version}</footer>
       </section>
     </main>
   );
