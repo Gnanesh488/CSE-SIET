@@ -12,7 +12,7 @@ const version = JSON.parse(readFileSync("package.json","utf8")).version;
 const serverOnly = ["SIET_RESEND_KEY","SIET_TWILIO_KEY_SECRET","SIET_TWILIO_KEY_SID",
   "SIET_WHATSAPP_NUMBER","SIET_SMS_NUMBER",".env.providers.local","SIET_STORAGE_SERVICE_KEY","SIET_STORAGE_KEY_HEX","SIET_NOTICE_TOKEN",
   "SIET_BACKUP_PASSPHRASE","SIET_RESTORE_KEY_HEX","SIET_RESTORE_SERVICE_KEY",
-  "sandbox-bindings.json","identity-v2.json"];
+  "sandbox-bindings.json","identity-v2.json","accounts.credentials.json","current-cse.json"];
 let assetsChecked = 0;
 for (const root of [".next/static","public"]) {
   const entries = readdirSync(root,{withFileTypes:true,recursive:true});
@@ -95,7 +95,7 @@ async function exercise(identity, linked = false) {
     const login = await check("/login",200);
     assert.match(login,/Sign-in is disabled/);
     assert.ok(login.includes(version), "Sign-in release differs from package version");
-    assert.doesNotMatch(login,/<form\b|npm run setup:synthetic/);
+    assert.doesNotMatch(login,/<form\b|npm run setup:synthetic|DEMO-STUDENT-50/);
     await check(api+"auth/session",401);
     await check(api+"auth/login",503,"POST");
     for(const item of ["logout","switch-context","recovery/request","recovery/complete"])
@@ -118,7 +118,8 @@ async function exercise(identity, linked = false) {
     await check("/app/reports?tab=history",307);
     await check("/app/campus?area=parents",307);
     for (const path of ["/.env.local","/.env.providers.local","/data/private/sandbox-bindings.json",
-      "/data/private/identity-v2.json","/backups/database/sample.siet"])
+      "/data/private/identity-v2.json","/data/private/demos/current-cse.json",
+      "/data/private/demos/sample/accounts.credentials.json","/backups/database/sample.siet"])
       await check(path,404);
     await check("/offline-attendance/sw.js",200);
     assert.match(await check("/verify?id=synthetic-check",200),/No matching sample/);

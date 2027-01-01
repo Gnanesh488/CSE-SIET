@@ -1,6 +1,7 @@
 // Runs only in a fresh checkout. No pre-existing development data is overwritten.
 import { prepareDemo, demoEnv } from "./demo/prepare.mjs";
-import { existsSync, rmSync } from "node:fs";
+import { strict as assert } from "node:assert";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 if (existsSync("data/private") || existsSync(".env.local")) {
   throw new Error("Use a clean disposable checkout for this test.");
@@ -25,6 +26,30 @@ for (const filter of [
     throw new Error("Unable to create disposable test fixtures.");
   try {
     const demo = filter[0] === "demo.spec.ts" ? await prepareDemo() : undefined;
+    const state = () => JSON.parse(readFileSync("data/private/demos/"+demo.session+"/identity-v2.json","utf8"));
+    const before = demo && state();
+    if (demo) {
+      assert(!demo.resumed && demo.credentials.length===65);
+      assert.equal(new Set(demo.credentials.map(c=>c.password)).size,65);
+      const students=before.register.people.filter(p=>p.kind==="student");
+      const faculty=before.register.people.filter(p=>p.kind==="faculty");
+      assert.equal(students.length,50);
+      assert.equal(faculty.length,10);
+      assert.equal(before.courses.offers.length,24);
+      for (const semester of ["3","5","7"]) for (const section of ["A","B"])
+        assert.equal(students.filter(p=>p.data.semester===semester && p.data.section===section).length,
+          semester==="3" ? 9 : 8);
+      for (const person of students) {
+        assert.equal(before.register.mentoring.filter(m=>m.student===person.id).length,1);
+        const offers=before.courses.offers.filter(o=>o.seats.some(s=>s.student===person.id));
+        assert.equal(offers.length,4);
+        assert(offers.every(o=>o.section===person.data.section && before.assessments[o.id]));
+      }
+      for (const person of faculty) {
+        const grant=before.accounts.find(a=>a.id===person.owner).grants.find(g=>g.role==="mentor");
+        assert.equal(before.register.mentoring.filter(m=>m.grant===grant.id).length,5);
+      }
+    }
     const extract = (label) => {
       const value = setup.stdout
         .split("\n")
@@ -72,6 +97,15 @@ for (const filter of [
     if (test.status !== 0) {
       process.exitCode = test.status ?? 1;
       break;
+    }
+    if (demo) {
+      const reopened=await prepareDemo();
+      assert(reopened.resumed && reopened.session===demo.session);
+      assert(reopened.credentials.every((c,i)=>c.password===demo.credentials[i].password));
+      const after=state();
+      assert.equal(Object.keys(after.attendance.records).length,Object.keys(before.attendance.records).length+1);
+      assert(after.audit.slice(before.audit.length).some(e=>e.action==="attendance-submit"));
+      console.log("CSE demo verified 50 students, 10 faculty, 200 enrolments and a saved attendance submission.");
     }
   } finally {
     rmSync("data/private", { recursive: true, force: true });

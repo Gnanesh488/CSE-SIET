@@ -12,6 +12,10 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
     if(url.pathname==="/api/v1/overview" || url.searchParams.has("updates")) requests.push(url.pathname);
   });
   await page.goto("/login");
+  const accounts = page.getByLabel("Student or faculty account");
+  await expect(accounts.locator("option")).toHaveCount(61);
+  await accounts.selectOption("DEMO-STUDENT-50");
+  await expect(page.getByLabel("User identifier")).toHaveValue("DEMO-STUDENT-50");
   await page.getByRole("button", { name: "Faculty", exact: true }).click();
   await expect(page.getByLabel("User identifier")).toHaveValue("DEMO-FACULTY");
   await page.getByLabel("Password", { exact: true }).fill(password!);
@@ -33,7 +37,7 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   await page.goto("/app/campus?area=learning");
   const panel = page.getByRole("region", { name: "Assignment overview" });
   await expect(panel).toContainText("Data Structures practice");
-  await expect(panel).toContainText("11 of 12 submitted");
+  await expect(panel).toContainText("8 of 9 submitted");
   await page.goto("/app/attendance");
   await expect(page.getByRole("button", { name: "Mark all present", exact: true })).toBeEnabled();
   await page.goto("/app");
@@ -58,7 +62,7 @@ test("offline restart isolates damaged drafts and holds a competing register for
   const view = await (await second.request.get("/api/v1/attendance")).json();
   const sheet = view.sheets.find((s: {available:boolean;history:unknown[];opens:number;locked:boolean}) =>
     s.available && !s.history.length && s.opens <= view.now && !s.locked);
-  expect(sheet.roster).toHaveLength(12);
+  expect(sheet.roster).toHaveLength(9);
   await page.goto("/app/attendance");
   await page.getByText("Prepare for offline use", {exact:true}).click();
   const phrase = crypto.randomUUID();

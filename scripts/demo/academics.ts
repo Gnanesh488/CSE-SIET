@@ -13,6 +13,7 @@ import { example } from "@/shared/academics";
 import { sample } from "@/shared/courses";
 import { monday, addDays, type Slot } from "@/shared/timetable";
 import type { Fields } from "@/shared/records";
+import { names, placements as collegePlacements, demoIdentifier, demoName, facultyCount } from "@/shared/demo-roster";
 
 const subjects = [
   ["Data Structures", "queue operations"], ["Digital Design", "logic gates"],
@@ -22,11 +23,17 @@ const subjects = [
   ["Software Engineering", "test planning"], ["Web Development", "accessible forms"],
   ["Algorithm Design", "dynamic programming"], ["Artificial Intelligence", "search strategies"],
 ];
-const names = "Asha Aditya Amala Arjun Bhavana Charan Deepa Dev Esha Farhan Gita Harish Isha Jayan Kiran Leela Mani Neha Om Priya Rohit Sara Tara Vinay".split(" ");
 const reason = "Synthetic department walkthrough";
 const serial = (i: number) => String(i + 1).padStart(2, "0");
 
-export function academicDemo(now: number) {
+// The smaller integration fixture retains its fixed class sizes for the service drills.
+export function academicDemo(now: number, profile: "integration" | "college" = "integration") {
+  const college = profile === "college";
+  const learners = college ? names : names.slice(0,24);
+  const placements = college ? collegePlacements : learners.map((_,i)=>({
+    cohort:i<12 ? 0 : 1, semester:i<12 ? "3" : "5", section:i<12 ? "A" : "B",
+  }));
+  const perYear = college ? 4 : 6;
   const today = localDay(now);
   const day = (offset: number) => addDays(today, offset);
   const at = (offset: number, hour = "08:00") => Date.parse(day(offset) + "T" + hour + ":00+05:30");
@@ -71,13 +78,12 @@ export function academicDemo(now: number) {
     week: "Mon,Tue,Wed,Thu,Fri,Sat,Sun", holidays: "", extra: "" });
   const scheme = edition("scheme", { ...example.scheme, code: "DEMO-CBCS", effective: (admit - 3) + "-01-01",
     adjustment: "Separately approved adjustment", source: "Illustrative CSE scheme for practice only" });
-  const batches = [admit, admit - 1].map((start) => edition("batch", {
+  const batches = (college ? [admit, admit - 1, admit - 2] : [admit, admit - 1]).map((start) => edition("batch", {
     code: "DEMO-" + start, scheme, year: String(start), effective: start + "-01-01", sections: "A,B",
   }));
   function person(kind: "student" | "faculty", i: number, data: Fields) {
-    const key = kind === "student" ? "STUDENT" : "FACULTY";
-    const identifier = "DEMO-" + key + (i ? "-" + serial(i) : "");
-    const name = (kind === "student" ? names[i] : "Dr " + names[i + 12]) + " Demo";
+    const identifier = demoIdentifier(kind,i);
+    const name = demoName(kind,i);
     const actor = account(identifier, name, kind);
     const register = state.register!;
     mutate(register, state.accounts, hod, { action: "create", kind,
@@ -90,22 +96,22 @@ export function academicDemo(now: number) {
     }, at(-59));
     return { ...actor, person: p };
   }
-  const faculty = subjects.map(([subject], i) => person("faculty", i, {
+  const faculty = subjects.slice(0,college ? facultyCount : 12).map(([subject], i) => person("faculty", i, {
     designation: i % 3 ? "Assistant Professor" : "Associate Professor",
     qualifications: i % 2 ? "M.Tech" : "PhD", specialization: subject,
     experience: String(4 + i), joined: "2020-01-01", employment: "Full time",
   }));
-  const students = names.map((_, i) => {
-    const cohort = Math.floor(i / 12);
+  const students = learners.map((_, i) => {
+    const {cohort,semester,section} = placements[i];
     return person("student", i, { admission: "DEMO-A" + serial(i), year: String(admit - cohort),
       batch: "DEMO-" + (admit - cohort), scheme: "DEMO-CBCS",
-      semester: cohort ? "5" : "3", section: cohort ? "B" : "A",
+      semester, section,
       entry: i % 6 === 5 ? "lateral" : "regular" });
   });
   parseAccounts(state.accounts);
   for (const [i, teacher] of faculty.entries())
     assignMentor(state, hod, { grant: teacher.account.grants[1].id, reason,
-      students: [students[i].person, students[i + 12].person] }, at(-58));
+      students: students.filter((_,n)=>n%faculty.length===i).map(s=>s.person) }, at(-58));
 
   function publish(payload: Record<string, unknown>) {
     changeCourses(state, duty(1), { revision: state.courses?.revision ?? 0,
@@ -115,17 +121,21 @@ export function academicDemo(now: number) {
       reason, id: c.requests.at(-1)!.id }, at(-55));
   }
   publish({ kind: "subjects", scheme, rows: subjects.map(([name, topic], i) => ({
-    ...sample, code: "DM" + (i < 6 ? "3" : "5") + serial(i % 6), name,
-    semester: i < 6 ? "3" : "5", syllabus: "Principles and applications of " + topic,
+    ...sample, code: "DM" + (3 + 2*Math.floor(i/perYear)) + serial(i % perYear), name,
+    semester: String(3 + 2*Math.floor(i/perYear)), syllabus: "Principles and applications of " + topic,
     references: name + " practice manual",
     outcomes: "CO1: Explain " + topic + "\nCO2: Apply " + topic + " to a case study",
   })) });
-  const classes = subjects.map(([name, topic], i) => {
-    const roster = students.slice(i < 6 ? 0 : 12, i < 6 ? 12 : 24);
-    const instructor = faculty[i];
+  const offerings = college ? [...subjects,...subjects] : subjects;
+  const classes = offerings.map(([name, topic], index) => {
+    const i = index % subjects.length;
+    const cohort = Math.floor(i / perYear);
+    const section = (college ? index < subjects.length : i < 6) ? "A" : "B";
+    const roster = students.filter((_,n)=>placements[n].cohort===cohort && placements[n].section===section);
+    const instructor = faculty[i % faculty.length];
     const id = instructor.person.id;
     publish({ kind: "allocation", subject: state.courses!.subjects[i].id, year,
-      batch: batches[i < 6 ? 0 : 1], sections: [i < 6 ? "A" : "B"],
+      batch: batches[cohort], sections: [section],
       duties: [{ part: "L", lab: "", hours: 3, faculty: id },
         { part: "P", lab: "G1", hours: 2, faculty: id }] });
     const offer = state.courses!.offers.at(-1)!;
@@ -139,18 +149,21 @@ export function academicDemo(now: number) {
     const week = monday(day(shift));
     const rows: Slot[] = [];
     for (const [i, { offer }] of classes.entries()) {
-      const prefix = i < 6 ? "A" : "B";
+      const prefix = "ABCD"[Math.floor(i/6)];
+      const startDay = (i + (i >= subjects.length ? 3 : 0)) % 6;
       const slot = (d: number, start: string, end: string, practical = false, extra = false) =>
         rows.push({ duty: offer.id + (practical ? ".1" : ".0"), date: addDays(week, d),
           room: prefix + (practical ? "LAB" : "101"), start, end,
           kind: extra ? "Extra" : "Regular", reason: extra ? "Open practice session" : "" });
-      slot(i % 6, "09:00", "10:00");
-      slot((i + 1) % 6, "10:00", "11:00");
-      slot((i + 2) % 6, "11:15", "12:15");
-      slot((i + 3) % 6, "14:00", "16:00", true);
+      slot(startDay, "09:00", "10:00");
+      slot((startDay + 1) % 6, "10:00", "11:00");
+      slot((startDay + 2) % 6, "11:15", "12:15");
+      slot((startDay + 3) % 6, "14:00", "16:00", true);
       if (i === 0) for (let d = 0; d < 7; d++) slot(d, "16:00", "17:00", false, true);
     }
-    const plan = { rooms: "A101 classroom 36\nB101 classroom 36\nALAB lab 24\nBLAB lab 24",
+    const rooms = "A101 classroom 36\nB101 classroom 36\nALAB lab 24\nBLAB lab 24" +
+      (college ? "\nC101 classroom 36\nD101 classroom 36\nCLAB lab 24\nDLAB lab 24" : "");
+    const plan = { rooms,
       periods: "Mon,Tue,Wed,Thu,Fri,Sat,Sun 09:00-10:00 10:00-11:00 11:15-12:15 14:00-15:00 15:00-16:00 16:00-17:00",
       limit: 7, blocks: "", rows };
     changeSchedule(state, duty(2), { week, revision: 0, action: "submit", plan, note: reason }, at(shift - 9));
@@ -178,10 +191,10 @@ export function academicDemo(now: number) {
     }
     act(hod, "configure", 0, { components: ["Internal test", "Assignment", "Lab record"].map((kind, n) =>
       ({ name: kind + " 1", kind, part: n === 2 ? "P" : "L", due: day(14), max: "50" })) }, -30);
-    // Leave two semester 3 assignments open for evaluation. Semester 5 has complete results.
+    // Leave two semester 3 assignments open for evaluation. Later semesters have complete results.
     const practice = i === 0 || i === 3;
     for (const index of [0, 1, 2]) {
-      const entries = Object.fromEntries(roster.slice(0, index === 1 && practice ? 8 : 12).map((p, n) =>
+      const entries = Object.fromEntries(roster.slice(0, index === 1 && practice ? roster.length - 4 : roster.length).map((p, n) =>
         [p.person.id, { value: String(n === 2 ? 15 + index : 26 + ((i + n * 3 + index) % 24)), attempt: "Regular" }]));
       act(instructor, "submit", index, { entries }, -4);
       if (index !== 1 || !practice) {

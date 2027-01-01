@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.36 — 2027-01-01
+
+- The CSE launcher seeds 50 students, 10 faculty, six year and section groups and 200 enrolments. A login picker lists the fictional accounts.
+- Reopen saved records and original credentials locally. An optional fresh workspace preserves earlier folders. The launcher forces local identity, local storage and simulated communications.
+- Added roster and saved attendance checks to the browser workflow and two private file checks to each production profile.
+
 ## 2.0.0-dev.35 — 2027-01-01
 
 - Added opt-in linked assessment access for assigned faculty, students, HODs and assessment review coordinators. Attendance permissions remain separate.

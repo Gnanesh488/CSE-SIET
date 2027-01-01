@@ -1,6 +1,7 @@
 import { version } from "../../../package.json";
 import { redirect } from "next/navigation";
 import { demoMode, getSession, getStore } from "@/server/auth/runtime";
+import { accountChoices } from "@/shared/demo-roster";
 import LoginForm from "./login-form";
 export const dynamic = "force-dynamic";
 import {
@@ -55,12 +56,13 @@ export default async function LoginPage() {
           </div>
           <h2>Sign in</h2>
           <p className="muted">
-            {!store ? "The department workspace is unavailable." : demoMode ? "Choose a demo account and use the password in your private terminal." : store?.external
+            {!store ? "The department workspace is unavailable." : demoMode ? "50 students · 10 faculty · CSE only. Use the password from the local terminal. Changes stay on this computer." : store?.external
               ? "Use your linked Supabase sandbox credentials."
               : "Use your locally generated synthetic identifier and password."}
           </p>
           <LoginForm
             demo={demoMode}
+            choices={demoMode ? accountChoices() : []}
             enabled={Boolean(store)}
             external={!!store?.external}
           />

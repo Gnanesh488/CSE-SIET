@@ -9,10 +9,12 @@ const subscribe = () => () => {};
 export default function LoginForm({
   enabled,
   demo = false,
+  choices = [],
   external,
 }: {
   enabled: boolean;
   demo?: boolean;
+  choices?: {id:string;group:string;label:string}[];
   external: boolean;
 }) {
   const ready = useSyncExternalStore(
@@ -35,6 +37,14 @@ export default function LoginForm({
     setTemporary(false);
     setError("");
     setNotice("");
+  }
+  function choose(form: HTMLFormElement, id: string) {
+    form.reset();
+    change("login");
+    setIdentifier(id);
+    const password = form.elements.namedItem("password") as HTMLInputElement;
+    password.value = "";
+    password.focus();
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -91,16 +101,18 @@ export default function LoginForm({
           {["Faculty", "Student", "HOD", "Coordinator", "Office", "Lab", "Admin"].map((label) => {
             const id = "DEMO-" + label.toUpperCase();
             return <button type="button" key={id} aria-pressed={identifier === id}
-              onClick={(e) => {
-                const form = e.currentTarget.form!;
-                form.reset();
-                change("login");
-                setIdentifier(id);
-                const password = form.elements.namedItem("password") as HTMLInputElement;
-                password.value = "";
-                password.focus();
-              }}>{label}</button>;
+              onClick={(e) => choose(e.currentTarget.form!, id)}>{label}</button>;
           })}
+          <select aria-label="Student or faculty account"
+            value={choices.some(c=>c.id===identifier) ? identifier : ""}
+            onChange={e=>choose(e.currentTarget.form!,e.target.value)}>
+            <option value="" disabled>Browse students and faculty</option>
+            {[...new Set(choices.map(c=>c.group))].map(group=>
+              <optgroup key={group} label={group}>
+                {choices.filter(c=>c.group===group).map(c=>
+                  <option value={c.id} key={c.id}>{c.label} · {c.id}</option>)}
+              </optgroup>)}
+          </select>
           <p>{identifier === "DEMO-HOD" || identifier === "DEMO-ADMIN"
             ? "Use the authenticator setup key from the terminal for this account."
             : "For Mentor, sign in as Faculty and switch roles."}</p>

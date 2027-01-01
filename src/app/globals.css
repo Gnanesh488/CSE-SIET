@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .brand-features svg{color:#78cfc4}
 .brand-footer{font-size:12px;color:#aeccd2;margin:0}
 .login-content{display:flex;justify-content:center;align-items:center;position:relative;padding:36px 24px 76px;background:white}
-.login-card{width:min(100%,410px)}
+.login-card{width:min(100%,410px);min-width:0}
 .status-chip{display:inline-flex;align-items:center;gap:7px;background:#edf5f4;border:1px solid #cce6e1;color:#226e66;border-radius:6px;padding:6px 9px;font-weight:700;font-size:10px;letter-spacing:.06em}
 .status-chip span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#078477}
 .login-card h2{font-size:36px;letter-spacing:-.04em;line-height:1.2;margin:22px 0 9px}
@@ -85,4 +85,5 @@ input::placeholder{color:#83909b}
 .demo-accounts button{font-size:13px;font-weight:600;color:var(--navy);background:white;border:1px solid #b6c9d5;border-radius:7px;padding:9px 12px}
 .demo-accounts button[aria-pressed=true]{background:#103651;color:white;border-color:#103651}
 .demo-accounts button:hover{border-color:#08736b}
+.demo-accounts select{min-width:0;max-width:100%;font-size:14px;padding:10px;margin-top:4px}
 .demo-accounts p{width:100%;font-size:13px;color:#435d70;margin-top:4px}

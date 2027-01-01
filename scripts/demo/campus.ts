@@ -44,9 +44,10 @@ export function populateCampus(d: Demo) {
   add(hod, "programReview", program, yes, -44);
   const catalog = context(state, hod, now, "outcomes", today).catalog;
   const budget = add(hod, "fiscal", "CSE", { year: yearNumber, amount: "1800000", reason }, -40);
-  const rooms = ["ALAB", "BLAB"].map((code, n) => add(hod, "lab", "CSE", {
-    code, name: n ? "Systems laboratory" : "Programming laboratory", capacity: "24",
-    staff: [lab.account.id, faculty[n * 6].account.id].join(","),
+  const college = d.classes.length > 12;
+  const rooms = (college ? ["ALAB","BLAB","CLAB","DLAB"] : ["ALAB", "BLAB"]).map((code, n) => add(hod, "lab", "CSE", {
+    code, name: ["Programming laboratory","Systems laboratory","Networks laboratory","Computing laboratory"][n], capacity: "24",
+    staff: [lab.account.id, faculty[(n * 6) % faculty.length].account.id].join(","),
   }, -40));
   const audience = state.accounts.filter((a) => a.grants[0].department).map((a) => a.id).join(",");
   const brief = ["Campus shuttle", "Room booking", "Book exchange", "Study planner", "Campus map",
@@ -90,10 +91,10 @@ export function populateCampus(d: Demo) {
           hours: String(m.periods.length), notes: "Worked examples of " + topic }, -1);
     }
     const quiz = add(f, "quiz", o.id, { title: name + " quick check", lab: "", release: "",
-      questions: quizzes[i], due: day(5) + "T17:00" }, -5);
+      questions: quizzes[i % quizzes.length], due: day(5) + "T17:00" }, -5);
     for (const [n, learner] of roster.slice(1, 5).entries()) {
-      const q0 = n === 0 ? "A" : quizzes[i].slice(-1);
-      add(learner, "attempt", quiz, { q0, score: quizzes[i].endsWith(q0) ? "1" : "0" }, -3);
+      const q0 = n === 0 ? "A" : quizzes[i % quizzes.length].slice(-1);
+      add(learner, "attempt", quiz, { q0, score: quizzes[i % quizzes.length].endsWith(q0) ? "1" : "0" }, -3);
     }
     const question = add(roster[1], "question", o.id, { privacy: "Class", lab: "G1",
       body: "What should I include in the " + name + " example?" }, -9);
@@ -110,7 +111,7 @@ export function populateCampus(d: Demo) {
     const ia = results(course.c!);
     for (const [j, student] of roster.entries()) {
       const sid = student.person.id, mark = course.c!.components[1].rows[sid]?.history.at(-1);
-      if (mark || j < 11) {
+      if (mark || j < roster.length - 1) {
         const receipt = add(student, "submission", linked, { team: sid, mode: "Online",
           body: "Worked example " + serial(j) + " for " + topic + " with a boundary case." }, -6);
         if (mark) add(f, "evaluation", linked, { student: sid, score: mark.value,
@@ -126,11 +127,12 @@ export function populateCampus(d: Demo) {
     }
     const exam = add(coordinator, "exam", o.id, { type: "Internal", start: day(17 + i) + "T09:00",
       end: day(17 + i) + "T10:00", room: "Hall " + n, capacity: "30",
-      seats: roster.map((s) => s.person.id).join(","), staff: faculty[(i + 1) % 12].person.id });
+      seats: roster.map((s) => s.person.id).join(","), staff: faculty[(i + 1) % faculty.length].person.id });
     add(hod, "publishExam", exam, { reason });
-    const [first, second] = roster.slice((i % 6) * 2, (i % 6) * 2 + 2);
-    const project = add(first, "project", o.id, { type: i < 6 ? "Mini" : "Major",
-      title: brief[i], domain: name, abstract: "Develop a prototype for " + brief[i].toLowerCase(),
+    const pair = (i % (college ? 4 : 6)) * 2;
+    const [first, second] = roster.slice(pair, pair + 2);
+    const project = add(first, "project", o.id, { type: Number(subject.semester) < 5 ? "Mini" : "Major",
+      title: brief[i % brief.length] + (i >= 12 ? " B" : ""), domain: name, abstract: "Develop a prototype for " + brief[i % brief.length].toLowerCase(),
       members: [first.person.id, second.person.id].join(",") }, -18);
     add(second, "joinTeam", project, { decision: "Accept" }, -17);
     add(hod, "guide", project, { guide: id, reason }, -16);
@@ -145,6 +147,8 @@ export function populateCampus(d: Demo) {
       }, -11);
       add(panel, "reviewMark", review, {score: String(15 + i), body: "Demonstration reviewed against the rubric."}, -7);
     }
+    // The other section shares the same departmental events, budget and facilities.
+    if (i >= 12) continue;
     const company = add(hod, "company", "CSE", { name: "Demo Labs " + n, url: "https://example.invalid" });
     const opening = add(hod, "opening", company, { company, type: i % 2 ? "Job" : "Internship",
       role: name + " trainee", body: "Practice opportunity, no real recruitment", semester: "3",
@@ -165,12 +169,12 @@ export function populateCampus(d: Demo) {
       audience, source: "Department", role: "Everyone", priority: "Normal", reference: "", semester: "", section: "",
       number: "CSE/CIR/" + yearNumber + "/00" + n, start: day(-5) + "T09:00",
       end: day(4 + i) + "T16:00", ack: i < 3 ? "Mandatory" : "Optional" });
-    add(hod, "allowance", id, { category: "Annual", year: yearNumber, person: id, days: "12", reason });
+    if (i < faculty.length) add(hod, "allowance", id, { category: "Annual", year: yearNumber, person: id, days: "12", reason });
     const document = add(office, "document", "CSE", { title: name + " handbook", category: "Course files",
       audience: "Department", year: academicYear, number: "CSE/DOC/" + academicYear + "/0" + n,
       summary: content }, -10, content);
     add(hod, "documentReview", document, yes);
-    const room = rooms[i % 2];
+    const room = rooms[i % rooms.length];
     const supplier = add(office, "supplier", "CSE", { name: "Sample Supplier " + n, reference: "SUP" + n,
       contact: "supplier" + n + "@example.invalid" }, -30);
     const allocation = add(hod, "allocationBudget", budget, { amount: "120000", category: name, reason }, -30);
@@ -187,7 +191,7 @@ export function populateCampus(d: Demo) {
     if (i < 2) add(lab, "fault", asset, { condition: "Needs repair", reason: "Display needs service" });
     add(lab, "stock", room, { code: "KIT-" + n, name: name + " lab kits",
       quantity: i < 3 ? "2" : "15", minimum: "4", unit: "kits" });
-    add(lab, "usage", room, { date: day(-i - 1), hours: "2", seats: "12", reason: name + " practice" }, -i - 1);
+    add(lab, "usage", room, { date: day(-i - 1), hours: "2", seats: String(roster.length), reason: name + " practice" }, -i - 1);
     const contribution = add(f, "facultyWork", year, { year, type: "FDP", title: "Teaching " + topic,
       organization: "Practice Institute", date: day(-18), doi: "", url: "", amount: "", details: content },
       -10, "Demo FDP attendance " + n);
@@ -220,14 +224,15 @@ export function populateCampus(d: Demo) {
     question: "How easy is it to find study materials?\nHow useful are the lab hours?\nHow clear are the department notices?" });
   for (const [i, s] of students.entries()) {
     const sid = s.person.id;
-    const teacher = faculty[i % 12], grant = teacher.account.grants[1].id;
+    const teacher = faculty[i % faculty.length], grant = teacher.account.grants[1].id;
     const mentor = { account: teacher.account, active: teacher.account.grants[1] };
-    const { topic, name } = d.classes[i % 12];
-    add(mentor, "meeting", sid, { grant, kind: "Individual", date: day(i % 6 + 1) + "T" + (i < 12 ? "13:00" : "13:30") });
+    const course = college ? d.classes.filter(c=>c.roster.includes(s))[i%4] : d.classes[i%12];
+    const { topic, name } = course;
+    add(mentor, "meeting", sid, { grant, kind: "Individual", date: day(i % 6 + 1) + "T" + (college ? "13:" + String(Math.floor(i/10)*10).padStart(2,"0") : i < 12 ? "13:00" : "13:30") });
     add(mentor, "improvement", sid, { goal: "Complete a practice exercise on " + topic, due: day(i % 7 + 3) });
     const achievement = add(s, "achievement", sid, { category: "Online certification", link: "", title: name + " foundations",
       body: "Completed a guided practice course", date: day(-15) }, -12, "Demo achievement " + serial(i));
-    if (i < 18) add(faculty[(i < 12 ? 0 : 6) + i % 6], "verifyAchievement", achievement, { ...yes, points: "3" });
+    if (i < 18) add(college ? course.instructor : faculty[(i < 12 ? 0 : 6) + i % 6], "verifyAchievement", achievement, { ...yes, points: "3" });
     add(s, "profile", sid, { skills: name, interests: topic, share: "Yes" }, -18, "Demo profile " + serial(i));
     const internship = add(s, "internship", sid, { org: "Practice Lab " + serial(i),
       role: "Trainee", start: day(15), end: day(45) }, -9, "Demo internship proposal");
