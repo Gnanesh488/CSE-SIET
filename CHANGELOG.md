@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev.29 — 2027-01-01
+
+- Compare approved project scores with current IA marks on the project page and in the report centre. Show students only their own IA row.
+- Added dashboard reminders for panel reviews, HOD approvals, guide submissions and discrepancies.
+- Block team transfer on pending corrections and stale register versions. Calculate scaled marks using exact review ratios.
+- Added ten synthetic panel evaluations, mobile workflow coverage and tests for corrections, access and rounding.
+
 ## 2.0.0-dev.28 — 2027-01-01
 
 - Linked dashboard counts to the report approval queue, schedule errors and scheduled results received today in IST.

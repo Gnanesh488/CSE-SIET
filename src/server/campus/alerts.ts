@@ -1,3 +1,4 @@
+import { projectMarks, reviewScores } from "./project-marks";
 import { coursework, assignmentTeams } from "./coursework";
 import { exclusionState, recordsFor } from "./transcript";
 import { deliveryIndex } from "./parents";
@@ -79,6 +80,28 @@ export function alerts(
       (e) => time(e.when) >= now && time(e.when) < now + 172800000,
     ).length,
   );
+  if (areas.includes("projects") && (hod || faculty)) {
+    let approval = 0, transfer = 0, check = 0, reviews = 0;
+    for (const project of all("project")) {
+      if (last("proposalDecision", project.id)?.v.decision !== "Approve" ||
+          !ctx.offers.some(o => o.id === project.ref)) continue;
+      const final = last("projectApproval", project.id);
+      if (!final) {
+        if (hod && reviewScores(ctx, project)) approval++;
+        if (faculty) reviews += all("review", project.id).filter(t =>
+          t.v.panel === self && time(t.v.date) <= now && !last("reviewMark", t.id)).length;
+        continue;
+      }
+      if (!final.v.index || (!hod && last("guide", project.id)?.v.guide !== self)) continue;
+      const link = projectMarks(ctx, project, final);
+      if (link?.ready) transfer++;
+      else if (link?.status !== "Matches approval") check++;
+    }
+    count("projects", "Project reviews due", reviews);
+    count("projects", "Project scores awaiting approval", approval);
+    count("projects", hod ? "Project marks awaiting guides" : "Project marks ready for IA", transfer);
+    count("projects", "Project IA checks", check);
+  }
   if (areas.includes("tasks")) {
     const pending = all("deptTask").filter(
       (e) =>

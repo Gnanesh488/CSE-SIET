@@ -44,6 +44,17 @@ Track milestones, progress, links, reports, presentations and guide feedback. Sc
 
 For IA, configure an open **Project** component and assign a guide who teaches the relevant section and all team members for that component. Select it during approval. The guide submits the scaled team mark to IA. For example, 16/20 gives each member 40/50. Draft, locked or previously submitted marks block transfer. Follow the existing IA review and correction process. Completed records support exhibition scheduling.
 
+### Verify a transfer
+
+1. Reviewers open **Project reviews due** after the scheduled time. When a team submits a report and every review has a score, the HOD sees **Project scores awaiting approval**.
+2. The HOD checks the scaled value displayed beside the IA component. The synthetic calculation weights each review equally, averages the exact score-to-maximum ratios and rounds the scaled result half up to two decimals. For a maximum with more than two decimals, the result cannot exceed the maximum. SIET still needs to confirm the rule. Existing approvals keep their original value.
+3. The assigned teaching guide opens **Project marks ready for IA**. A draft, unresolved correction, existing entry, missing teaching permission or closed entry blocks the whole team. If the register changes during review, reopen Projects before submitting. The transfer records the original approval and uses the standard IA submission process. Locking and publication still require their existing reviews.
+4. Check **Project IA reconciliation** under Projects or Reports. Each row shows the approval, current IA entry, component stage and comparison. The HOD sees the department, the guide needs component access to the team and each student sees only their own entry. A project coordination or panel assignment alone gives no access to individual IA marks.
+5. **Project IA checks** flags differences and blocked transfers. Check drafts and pending requests in Internal assessment. An approved individual correction can legitimately differ from the original team score. The comparison stays visible while the values differ. It never replaces the correction or changes the original approval. A missing allocation requires review by the HOD.
+
+Fresh synthetic workspaces include ten completed panel reviews across twelve projects. Existing workspaces keep their original history. Use a course with an open Project component for an IA transfer exercise. The seeded courses use test, assignment and laboratory components, so their project scores are standalone.
+
+
 ## Placements and internships
 
 Students upload a sample résumé and control coordinator access. Create a company and an opportunity with semester, CGPA, backlog, registration and drive rules. Required academic checks depend on published results. Confirm eligibility with the placement office before relying on it. Registration requires a shared profile. Record rounds, interviews and multiple offer letters. Students and placement coordinators can review individual job documents. HOD batch summaries count a placed student once and show verified offers separately.

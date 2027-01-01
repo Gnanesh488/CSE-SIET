@@ -26,6 +26,10 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   const html=await (await page.request.get("/app")).text();
   expect(html).toContain("Weekly teaching hours");
   expect(html).not.toContain("Loading records…");
+  await page.goto("/app/campus?area=projects");
+  await expect(page.getByRole("heading", {name:/Panel reviews/})).toBeVisible();
+  await expect(page.getByRole("cell", {name:"15/25",exact:true})).toBeVisible();
+  await expect(page.getByText(/Approve final score/)).toHaveCount(0);
   await page.goto("/app/campus?area=learning");
   const panel = page.getByRole("region", { name: "Assignment overview" });
   await expect(panel).toContainText("Data Structures practice");

@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Project reviews and internal assessment · 2.0.0-dev.29
+
+The dashboard links panel reviews, approvals and transfers to Projects. The [project marks guide](docs/implementation/p3-student-services.md#projects) explains how to check a team transfer against the current IA register. Ten synthetic panel reviews are included in a fresh populated workspace.
+
 ## Dashboard and report integration · 2.0.0-dev.28
 
 The workspace links reviewers to pending approvals, schedule owners to errors and recipients to reports received today. See [verification and benchmark instructions](docs/implementation/report-dashboard.md). The release remains restricted to synthetic workspaces.

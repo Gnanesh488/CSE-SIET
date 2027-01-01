@@ -22,7 +22,7 @@ const tables: Partial<Record<Area, string[]>> = {
   learning: ["Assignment performance", "Submission register"],
   activities: ["Events", "Event reports", "Verified activity points"],
   careers: ["Batch outcomes"],
-  projects: ["Milestones"],
+  projects: ["Milestones", "Project IA reconciliation"],
   inventory: ["Asset register", "Lab utilization", "Consumables", "Pending maintenance"],
   budget: ["Category utilization", "Yearly budget"],
   tasks: ["Task progress"],
@@ -55,6 +55,7 @@ export function sources(a: Actor) {
   if (g.department?.id === CSE.id && ["mentor", "student"].includes(g.role)) add("progress", "Academic progress summary", "Academics");
   for (const area of allowed(g)) for (const t of tables[area] ?? []) {
     if (g.role === "student" && t === "Assignment performance") continue;
+    if (t === "Project IA reconciliation" && g.role === "coordinator") continue;
     if (g.role === "faculty" && ["CGPA calculation details","GPA exclusions"].includes(t)) continue;
     add(area + "/" + t, t, modules[area]);
   }

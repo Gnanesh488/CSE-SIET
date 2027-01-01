@@ -1,6 +1,9 @@
 import { assessments, changeAssessment } from "@/server/assessments/service";
 import { describe, it, expect } from "vitest";
 import { build, update } from "@/server/campus/service";
+import { projectScore } from "@/server/campus/project-marks";
+import { preview } from "@/server/reports/sources";
+import { blank } from "@/shared/reports";
 import { track } from "@/server/campus/grievances";
 import { overview } from "@/server/integration/overview";
 import type { Actor } from "@/server/records/register";
@@ -196,7 +199,7 @@ export function studentServices(
       expect(text(s, "grievances")).not.toContain("Useful?");
       expect(text(hod, "grievances", later)).toContain("Withheld");
     });
-    it("requires team consent and guide approval, restricts documents, then records a panel score", () => {
+    function prepareProject() {
       const { state, send, text, view } = setup();
       const c = assessments(state, hod, now).courses[0];
       changeAssessment(
@@ -256,7 +259,74 @@ export function studentServices(
         { score: "16", body: "Good" },
         later,
       );
-      send(hod, "projects", "projectApproval:", { reason, index: "0" }, later);
+      expect(overview(state, hod, later).tasks).toContainEqual({
+        label:"Project scores awaiting approval", count:1, path:"/app/campus?area=projects"
+      });
+      const approval = send(hod, "projects", "projectApproval:", { reason, index: "0" }, later);
+      const edit = (who: Actor, action: string, fields: object) => {
+        const course = assessments(state, who, later).courses[0];
+        changeAssessment(state, who, {
+          action, index: 0, course: course.id, base: course.base, reason, ...fields,
+        }, later);
+      };
+      const tasks = (who: Actor) => overview(state, who, later).tasks.map(t => t.label);
+      const form = () => view(f, "projects", later).screen.forms.find(t => t.id.startsWith("projectSync:"));
+      return { state, send, text, view, form, edit, tasks, approval };
+    }
+    it("rounds scaled project marks once and respects fractional ceilings", () => {
+      expect(projectScore([{score:"1.005", max:"10"}], "10")).toBe("1.01");
+      expect(projectScore([{score:"1", max:"3"}, {score:"2", max:"7"}], "50")).toBe("15.48");
+      expect(projectScore([{score:"1", max:"1"}], "2.9999")).toBe("2.9999");
+      expect(projectScore([{score:"0", max:"12"}], "50")).toBe("0.00");
+      expect(() => projectScore([{score:"2", max:"1"}], "50")).toThrow();
+      expect(() => projectScore([{score:"0", max:"0"}], "50")).toThrow();
+    });
+    it("blocks a whole team for a draft and rejects stale transfers even after discard", () => {
+      const {state,view,form,edit,tasks} = prepareProject();
+      const screen = view(f, "projects", later).screen;
+      const command = form()!.id;
+      expect(tasks(f)).toContain("Project marks ready for IA");
+      edit(f, "draft", {entries:{S2:{value:"12",attempt:"Regular"}}});
+      expect(form()).toBeUndefined();
+      expect(tasks(f)).toContain("Project IA checks");
+      expect(tasks(panel)).not.toContain("Project IA checks");
+      expect(JSON.stringify(view(s, "projects", later).screen)).not.toContain("Draft in IA");
+      edit(f, "discard", {student:"S2"});
+      expect(form()).toBeDefined();
+      expect(() => update(state,f,later,{area:"projects",date:day,command,values:{reason},
+        key:crypto.randomUUID(),version:screen.version})).toThrow(/changed/);
+      expect(state.assessments![Object.keys(state.assessments!)[0]].components[0].rows.S1?.history ?? []).toEqual([]);
+    });
+    it("keeps an unresolved correction on an empty cell from being superseded by a team transfer", () => {
+      const {edit,form,tasks,text} = prepareProject();
+      edit(f,"request",{student:"S2",proposed:{value:"39",attempt:"Regular"}});
+      expect(form()).toBeUndefined();
+      expect(tasks(hod)).toContain("Project IA checks");
+      expect(text(hod,"projects",later)).toContain("Correction pending");
+      expect(text(s,"projects",later)).not.toContain("Correction pending");
+    });
+    it("preserves project approval and shows a later individual IA correction only to authorized roles", () => {
+      const {state,send,edit,tasks,form,approval} = prepareProject();
+      send(f, "projects", "projectSync:", {reason}, later);
+      const report = (who: Actor) => preview(state,who,later,blank("projects/Project IA reconciliation")).report.rows;
+      expect(tasks(f)).not.toContain("Project marks ready for IA");
+      expect(report(hod)).toHaveLength(2);
+      expect(report(s)).toHaveLength(1);
+      expect(report(panel)).toHaveLength(0);
+      expect(report(stranger)).toHaveLength(0);
+      expect(() => report(scope("projects:manage"))).toThrow();
+      edit(other,"request",{student:"S2",proposed:{value:"39",attempt:"Regular"}});
+      const request = assessments(state,hod,later).courses[0].components[0].requests[0].id;
+      edit(hod,"approve",{request});
+      expect(form()).toBeUndefined();
+      expect(tasks(hod)).toContain("Project IA checks");
+      expect(tasks(f)).toContain("Project IA checks");
+      expect(report(other)[0].slice(3)).toEqual(["40.00","50","39","Open","IA differs"]);
+      expect(report(s)[0].slice(3)).toEqual(["40.00","50","40.00","Open","Matches approval"]);
+      expect(approval.v.score).toBe("40.00");
+    });
+    it("requires team consent and guide approval, restricts documents, then records a panel score", () => {
+      const {state,send,text} = prepareProject();
       expect(text(s, "projects", later)).toContain("40.00/50");
       send(f, "projects", "projectSync:", { reason }, later);
       const rows = assessments(state, f, later).courses[0].components[0].rows;

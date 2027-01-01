@@ -137,6 +137,13 @@ export function populateCampus(d: Demo) {
     if (i < 10) {
       add(f, "proposalDecision", project, yes, -14);
       add(f, "milestone", project, { task: "Demonstrate " + brief[i], due: day(i + 2) });
+      const panel = faculty[(i + 1) % faculty.length];
+      add(first, "progress", project, { kind: "Report", body: "Evaluation report for " + brief[i] },
+        -10, "Fictional project report " + n);
+      const review = add(hod, "review", project, {
+        date: day(-8) + "T14:00", panel: panel.person.id, rubric: "Design, testing and explanation", max: "25",
+      }, -11);
+      add(panel, "reviewMark", review, {score: String(15 + i), body: "Demonstration reviewed against the rubric."}, -7);
     }
     const company = add(hod, "company", "CSE", { name: "Demo Labs " + n, url: "https://example.invalid" });
     const opening = add(hod, "opening", company, { company, type: i % 2 ? "Job" : "Internship",

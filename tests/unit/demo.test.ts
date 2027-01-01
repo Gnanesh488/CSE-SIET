@@ -60,6 +60,10 @@ describe("Isolated CSE demo", () => {
       .find((t) => t.title === "Academic progress")!.rows;
     expect(rows.some((row) => row[2] === "5" && +row[3] > 0 && +row[4] > 0 && row[8] === "0")).toBe(true);
     const count = (kind: string) => d.state.campus!.events.filter((e) => e.kind === kind).length;
+    expect(count("reviewMark")).toBe(10);
+    expect(overview(d.state,d.hod,d.now).tasks).toContainEqual({
+      label:"Project scores awaiting approval", count:10, path:"/app/campus?area=projects"
+    });
     expect(count("submission")).toBe(142);
     for (const kind of ["assignment", "material", "quiz", "attempt", "question", "answer",
       "exam", "project", "club", "company", "internship", "event", "departmentMeeting",

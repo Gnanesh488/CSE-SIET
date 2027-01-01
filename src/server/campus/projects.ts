@@ -11,6 +11,7 @@ import {
 } from "./core";
 import { requireThat as check } from "../records/register";
 import { stamp } from "@/shared/campus";
+import { projectMarks, projectScore, reviewScores } from "./project-marks";
 import { similarity } from "./learning";
 import { changeAssessment } from "../assessments/service";
 const link = field("link", "Repository or demo URL", "url", "", true);
@@ -34,6 +35,9 @@ export function projects(x: Context) {
   } = x;
   x.screen.tips.push(
     "Use the USNs of enrolled teammates. A guide approves after every member accepts. Text overlap helps reviewers compare proposals and does not determine grades.",
+  );
+  if (hod || faculty) x.screen.tips.push(
+    "Reviews have equal weight after scaling. A guide can transfer marks only when every team member has an empty, editable Project entry. Resolve discrepancies through Internal assessment.",
   );
   if (student)
     for (const k of x.catalog.filter((k) => !k.o.closed)) {
@@ -314,17 +318,8 @@ export function projects(x: Context) {
           group,
         );
     }
-    if (
-      hod &&
-      !final &&
-      reviews.length &&
-      reviews.every((t) => last("reviewMark", t.id)) &&
-      all("progress", e.id).some((t) => t.v.kind === "Report")
-    ) {
-      const scores = reviews.map(
-        (t) => +last("reviewMark", t.id)!.v.score / +t.v.max,
-      );
-      const average = scores.reduce((s, n) => s + n, 0) / scores.length;
+    const scores = hod && !final && reviewScores(x, e);
+    if (scores) {
       const components =
         x.catalog
           .find((k) => k.o.id === o.id)
@@ -333,12 +328,12 @@ export function projects(x: Context) {
           ) ?? [];
       form(
         "projectApproval:" + e.id,
-        "Approve final score · " + (average * 100).toFixed(2) + "%",
+        "Approve final score · " + projectScore(scores, "100") + "%",
         [
           pick(
             "index",
             "Project IA component if applicable",
-            components.map((c) => [String(c.index), c.name]),
+            components.map((c) => [String(c.index), c.name + " · " + projectScore(scores, c.max) + "/" + c.max]),
             !components.length,
           ),
           reason,
@@ -348,7 +343,7 @@ export function projects(x: Context) {
             components.find((t) => String(t.index) === d.index)?.max ?? "100";
           add("projectApproval", e.id, {
             ...d,
-            score: (average * +max).toFixed(2),
+            score: projectScore(scores, max),
             max,
           });
         },
@@ -356,16 +351,12 @@ export function projects(x: Context) {
       );
     }
     if (final) {
-      const synced = last("projectSync", e.id),
+      const link = projectMarks(x, e, final),
         exhibition = last("exhibition", e.id);
       row("Completed repository", "Project|Final score|IA|Exhibition|Venue", [
         group,
         final.v.score + "/" + final.v.max,
-        synced
-          ? "Submitted"
-          : final.v.index
-            ? "Awaiting faculty"
-            : "Standalone",
+        !final.v.index ? "Standalone" : link?.status ?? "Linked",
         exhibition?.v.date ?? "",
         exhibition?.v.venue ?? "",
       ]);
@@ -380,25 +371,25 @@ export function projects(x: Context) {
           },
           group,
         );
-      const c = x.catalog.find((k) => k.o.id === o.id)?.c,
-        t = c?.components.find(
-          (t) => String(t.index) === final.v.index && t.kind === "Project",
-        );
-      if (guide && c && t && !synced)
+      if (link) {
+        for (const item of link.rows) {
+          row("Project IA reconciliation", "Project|Student|Component|Approved mark|Maximum|Current IA|Stage|Status", [
+            group, name(item.id), link.component.name, final.v.score, final.v.max,
+            item.current, link.component.stage, item.status,
+          ]);
+        }
+      } else if (final.v.index && (guide || hod)) {
+        row("Project IA exceptions", "Project|Status", [
+          group, "Check teaching allocation, enrolment and Project component",
+        ]);
+      }
+      if (guide && link?.ready) {
+        const {course: c, component: t} = link;
         form(
           "projectSync:" + e.id,
-          "Submit verified marks to IA",
+          "Submit verified marks to IA · " + final.v.score + "/" + final.v.max + " · " + team.length + " students",
           [reason],
           (d) => {
-            check(
-              team.every(
-                (id) =>
-                  t.rows[id]?.editable &&
-                  !t.rows[id].draft &&
-                  !t.rows[id].history.length,
-              ),
-              "Review existing or locked IA entries.",
-            );
             changeAssessment(
               state,
               x.a,
@@ -418,10 +409,11 @@ export function projects(x: Context) {
               },
               now,
             );
-            add("projectSync", e.id, d);
+            add("projectSync", e.id, { ...d, approval: final.id, index: final.v.index, score: final.v.score });
           },
           group,
         );
+      }
     }
   }
 }
