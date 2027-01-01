@@ -1,4 +1,5 @@
 // Disposable synthetic fixtures only. This drill has no CLI or remote target.
+import { assessmentDrill } from "./linked-assessments";
 import { randomUUID } from "node:crypto";
 import { strict as assert } from "node:assert";
 import { drain, acknowledgement, type Draft } from "@/shared/attendance-sync";
@@ -7,13 +8,14 @@ import type { repository } from "@/server/auth/persistence";
 
 type User={identifier:string; password:string; role:string; code?:string};
 export async function attendanceDrill(app:Connected, users:User[], open:()=>ReturnType<typeof repository>,
-    stage:(name:string)=>void) {
+    stage:(name:string)=>void, withAssessments=false) {
   async function login(role:string) {
     const user=users.find(u=>u.role===role)!;
     const result=await app.login(user.identifier,user.password,user.code);
     if (!result || typeof result==="string" || result.session.active.role!==role)
       throw Error("Missing linked synthetic session.");
-    assert.equal(app.assessments(result.token),null);
+    assert.equal(app.assessments(result.token)?.mode,withAssessments ?
+      (role==="hod" ? "review" : role) : undefined);
     assert.equal(app.records(result.token),null);
     assert.equal(app.directory(result.token),null);
     assert.equal(app.attendance(result.token)?.mode,role);
@@ -81,9 +83,12 @@ export async function attendanceDrill(app:Connected, users:User[], open:()=>Retu
   assert.equal(stored?.attendance?.tickets.find(t=>t.id===ticket.id)?.status,"Approved");
   assert.deepEqual(stored?.audit.slice(-3).map(a=>a.action),
     ["attendance-submit","attendance-request","attendance-approve"]);
+  const grades=withAssessments ? await assessmentDrill(app,faculty,student,hod,open,stage) : {};
   for (const login of [student,faculty,hod]) {
+    assert.equal(app.hasAssessments(login.token),withAssessments);
     assert(await app.logout(login.token,login.session.csrf));
     assert.equal(app.attendance(login.token),null);
+    assert.equal(app.assessments(login.token),null);
   }
-  return {rosterSize:sheet.roster.length,duplicatePrevented:true,correctionApproved:true};
+  return {...grades,rosterSize:sheet.roster.length,duplicatePrevented:true,correctionApproved:true};
 }

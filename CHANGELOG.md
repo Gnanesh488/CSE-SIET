@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.35 — 2027-01-01
+
+- Added opt-in linked assessment access for assigned faculty, students, HODs and assessment review coordinators. Attendance permissions remain separate.
+- Extended the hosted read check and private directory validation to assessment grants.
+- Added a twelve-student publication and correction rehearsal to the disposable Supabase workflow and a fifth production isolation profile.
+
 ## 2.0.0-dev.34 — 2027-01-01
 
 - Added an optional linked attendance mode with explicit account and grant bindings, scoped register access and a private bucket requirement.

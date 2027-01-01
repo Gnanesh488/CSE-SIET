@@ -29,7 +29,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
   }
   function refresh(): Promise<Connected> {
     return serial(async () => {
-      if (identity?.attendance) await db.assertPrivateStorage();
+      if (identity?.attendance || identity?.assessment) await db.assertPrivateStorage();
       const previous = db.revision;
       const state = await db.read();
       if (state === undefined && live) return live;
@@ -45,7 +45,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
         () => { throw Error("Unstaged database write."); },
         state.audit, identity?.bind(accounts), state.register, state.academics, state.courses,
         state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity, identity?.studentProgress === true,
-        identity?.attendance,
+        identity?.attendance, identity?.assessment,
       );
       const wrapped = new Proxy(store, {
         get(target, key) {

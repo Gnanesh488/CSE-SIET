@@ -136,6 +136,7 @@ const profiles = [
   await exercise("supabase-sandbox"),
   await exercise("supabase-dashboard",true),
   await exercise("supabase-attendance",true),
+  await exercise("supabase-academics",true),
 ];
 console.log(JSON.stringify({version,assetsChecked,requests:profiles.reduce((n,p)=>n+p.requests,0),
   profiles,productionIsolation:"passed",productionReady:false}));

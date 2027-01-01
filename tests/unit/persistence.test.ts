@@ -191,6 +191,56 @@ describe("linked storage", () => {
   beforeEach(async () => {
     await pg.exec("reset role; truncate app_private.preview_entities; update app_private.preview_head set linked=false; set role service_role;");
   });
+  it("separates assessment grants from attendance and restricts coordinator review",async()=>{
+    const d=academicDemo(Date.parse("2027-01-04T06:30:00+05:30"));
+    const open=()=>repository(rpc,key,bucket().provider);
+    const db=open();
+    await db.read();
+    await db.save(JSON.parse(JSON.stringify(d.state)),[]);
+    const actors=[d.coordinator,d.faculty[0],d.faculty[1],d.students[0]];
+    const pins=actors.map(({account,active},i)=>({identifier:account.identifier,accountId:account.id,
+      subject:crypto.randomUUID(),email:"assessment"+i+"@example.invalid",
+      assessment:i===2 ? undefined : {role:active.role,grantId:i===0 ? account.grants[3].id : active.id}}));
+    const verify:Provider=async()=>"verified";
+    let now=d.now;
+    const clock=()=>now;
+    expect(identitySummary(d.state,pins,now).ok).toBe(true);
+    const bad=structuredClone(pins);
+    bad[0].assessment!.grantId=d.coordinator.active.id;
+    bad[1].assessment!.grantId=d.faculty[1].active.id;
+    bad[3].assessment!.grantId="inactive";
+    expect(identitySummary(d.state,bad,now)).toMatchObject({ok:false,totals:{invalidAssessmentPins:3}});
+    const wrong=await connection(open(),linkedIdentity(bad,verify,false,"academics"),clock)();
+    const denied=await wrong.login(pins[1].identifier,password);
+    if (!denied || typeof denied==="string") throw Error();
+    expect(wrong.assessments(denied.token)).toBeNull();
+    const app=await connection(open(),linkedIdentity(pins,verify,false,"academics"),clock)();
+    async function login(i:number) {
+      const result=await app.login(pins[i].identifier,password);
+      if (!result || typeof result==="string") throw Error();
+      expect(app.attendance(result.token)).toBeNull();
+      return result;
+    }
+    const reviewer=await login(0);
+    expect(app.assessments(reviewer.token)).toBeNull();
+    await app.switch(reviewer.token,reviewer.session.csrf,d.coordinator.account.grants[3].id);
+    expect(app.assessments(reviewer.token)?.mode).toBe("review");
+    const teacher=await login(1);
+    expect(app.assessments(teacher.token)?.mode).toBe("faculty");
+    await expect(app.updateAssessments(teacher.token,"invalid",{})).rejects.toThrow();
+    const mentor=await app.switch(teacher.token,teacher.session.csrf,d.faculty[0].account.grants[1].id);
+    expect(app.assessments(teacher.token)).toBeNull();
+    await expect(app.updateAssessments(teacher.token,mentor!.csrf,{})).rejects.toThrow();
+    const unbound=await login(2);
+    expect(app.hasAssessments(unbound.token)).toBe(false);
+    const student=await login(3);
+    expect(app.hasAssessments(student.token)).toBe(true);
+    expect(app.studentStatement(student.token,student.session.csrf)).toBeNull();
+    now+=300000;
+    expect(app.assessments(student.token)).toBeNull();
+    expect(await db.read()).toBeUndefined();
+  },60000);
+
   it("requires account, role and grant pins for linked attendance, including replays and corrections",async()=>{
     const d=populateCampus(academicDemo(Date.parse("2027-01-04T06:30:00+05:30")));
     const files=bucket();
@@ -205,6 +255,10 @@ describe("linked storage", () => {
       attendance:i===3 ? undefined : {role:active.role,grantId:active.id}}));
     const verify:Provider=async(_,pass,mfa,code)=>pass===password && (!mfa || code==="123456")?"verified":null;
     const clock=()=>d.now;
+    const academic=pins.map(row=>({...row,assessment:row.attendance}));
+    expect(()=>linkedIdentity(pins,verify,true,"academics")).toThrow(/assessment/);
+    expect(identitySummary(d.state,academic,d.now)).toMatchObject({
+      ok:true,totals:{assessmentPins:3,invalidAssessmentPins:0}});
     const checked=identitySummary(d.state,pins,d.now);
     expect(checked).toMatchObject({ok:true,totals:{attendancePins:3,invalidAttendancePins:0}});
     const wrong=structuredClone(pins);
@@ -219,7 +273,7 @@ describe("linked storage", () => {
     if (!teacher || typeof teacher==="string") throw Error();
     expect(readOnly.attendance(teacher.token)).toBeNull();
     await expect(readOnly.updateAttendance(teacher.token,teacher.session.csrf,{})).rejects.toThrow();
-    const identity=linkedIdentity(pins,verify,true,true);
+    const identity=linkedIdentity(academic,verify,true,true);
     await expect(connection(repository(rpc,key),identity,clock)()).rejects.toThrow(/storage/);
     let now=d.now;
     const app=await connection(open(),identity,()=>now)();
@@ -236,8 +290,11 @@ describe("linked storage", () => {
     expect(mentor?.active.role).toBe("mentor");
     expect(app.attendance(actor.token)).toBeNull();
     await expect(app.updateAttendance(actor.token,mentor!.csrf,{})).rejects.toThrow();
-    expect(await attendanceDrill(app,users,open,()=>{})).toEqual({
-      rosterSize:12,duplicatePrevented:true,correctionApproved:true});
+    const combined=await connection(open(),linkedIdentity(academic,verify,true,"academics"),clock)();
+    expect(await verifySession(combined,users[0],true,true,true)).toMatchObject({assessmentRead:true,subjects:6});
+    expect(await attendanceDrill(combined,users,open,()=>{},true)).toEqual({
+      rosterSize:12,duplicatePrevented:true,correctionApproved:true,
+      assessmentsPublished:12,assessmentCorrection:true,studentStatementVerified:true});
     const fresh=await app.login(users[2].identifier,password);
     if (!fresh || typeof fresh==="string") throw Error();
     now+=300000;

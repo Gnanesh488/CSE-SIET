@@ -26,7 +26,7 @@ The output excludes recipients, message bodies, receipt identifiers and file pat
 
 ## Verify the compiled app
 
-Run `npm run check` on a clean checkout. The production test starts four disposable loopback servers in sequence. It checks 62 responses per configuration in dev.34, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test checks the package version on the sign-in page, offline worker cache policy and five private paths. It also inspects public and compiled static files for a defined list of private configuration names and file types. This limited check cannot identify arbitrary secrets. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
+Run `npm run check` on a clean checkout. The production test starts five disposable loopback servers in sequence. It checks 62 responses per configuration in dev.35, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test checks the package version on the sign-in page, offline worker cache policy and five private paths. It also inspects public and compiled static files for a defined list of private configuration names and file types. This limited check cannot identify arbitrary secrets. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
 
 | Configuration | Expected behavior |
 | --- | --- |
@@ -34,7 +34,8 @@ Run `npm run check` on a clean checkout. The production test starts four disposa
 | Sandbox identity with local storage | Sign-in disabled and readiness unavailable |
 | Linked dashboard identity with database and sandbox flags | Both health and readiness unavailable |
 | Linked attendance with database and sandbox flags | Health and readiness unavailable. Register reads and writes denied. |
+| Linked academics with database and sandbox flags | Health and readiness unavailable. Marks and attendance reads and writes denied. |
 
-All four profiles use synthetic settings. No institutional data or production credentials are required. These checks establish isolation only. Hosted database recovery, actual provider acceptance, SIET security review, user acceptance and authorization remain open.
+All five profiles use synthetic settings. No institutional data or production credentials are required. These checks establish isolation only. Hosted database recovery, actual provider acceptance, SIET security review, user acceptance and authorization remain open.
 
 Use the [provider validation guide](provider-validation.md) for disposable service and hosted checks.

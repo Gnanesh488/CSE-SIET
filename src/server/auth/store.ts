@@ -11,7 +11,7 @@ import { dashboardReader, assignMentor } from "../integration/overview";
 import { assessments, changeAssessment } from "../assessments/service";
 import { assessmentAccess } from "@/shared/assessments";
 import { attendance, record } from "../attendance/service";
-import { permittedAttendance, type AttendancePins } from "../integration/attendance-links";
+import { permittedRegister, type AcademicPins } from "../integration/attendance-links";
 import { attendanceAccess } from "@/shared/attendance";
 import { timetableAccess, type Calendar } from "@/shared/timetable";
 import {
@@ -158,7 +158,8 @@ export class SyntheticStore {
     reporting?: State["reporting"],
     private linkedOverview = false,
     private linkedStudentProgress = false,
-    private linkedAttendance?: AttendancePins,
+    private linkedAttendance?: AcademicPins,
+    private linkedAssessment?: AcademicPins,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -196,6 +197,7 @@ export class SyntheticStore {
     draft.linkedOverview = this.linkedOverview;
     draft.linkedStudentProgress = this.linkedStudentProgress;
     draft.linkedAttendance = this.linkedAttendance;
+    draft.linkedAssessment = this.linkedAssessment;
     draft.index = this.index;
     draft.state = this.state; // Domain writes clone state before mutations.
     draft.sessions = structuredClone(this.sessions);
@@ -487,8 +489,8 @@ export class SyntheticStore {
       result.tasks.push(...reportTasks(this.state, actor, now));
       return result;
     }
-    // Linked dashboards omit personal directory data. The attendance register
-    // requires its own binding and permission checks. Directory
+    // Linked dashboards omit personal directory data. Academic registers
+    // require independent bindings and permission checks. Directory
     // rows, mentor lists, account provisioning, and module links stay local.
     return {...result, students:[], mentors:[], unlinked:[], mentees:[], tasks:[],
       progress:actor.active.role === "student" ? result.progress : []};
@@ -581,18 +583,28 @@ export class SyntheticStore {
     this.commit(next, messages);
     return this.overview(token, csrf);
   }
-  assessments(token: string | undefined) {
+  private assessmentActor(token: string | undefined) {
     const actor = this.find(token);
-    if (!actor || this.provider || !assessmentAccess(actor.active)) return null;
-    return assessments(this.state, actor, this.clock());
+    if (!actor || !assessmentAccess(actor.active)) return null;
+    if (this.provider && (!this.linkedOverview || !this.linkedAssessment ||
+        !permittedRegister("assessment",this.state,this.linkedAssessment,actor.account,actor.active,this.clock())))
+      return null;
+    return actor;
+  }
+  hasAssessments(token: string | undefined) {
+    return !!this.assessmentActor(token);
+  }
+  assessments(token: string | undefined) {
+    const actor = this.assessmentActor(token);
+    return actor ? assessments(this.state, actor, this.clock()) : null;
   }
   updateAssessments(
     token: string | undefined,
     csrf: string,
     body: Record<string, unknown>,
   ) {
-    const actor = this.find(token);
-    requireThat(!this.provider && actor && actor.session.csrf === csrf);
+    const actor = this.assessmentActor(token);
+    requireThat(actor && actor.session.csrf === csrf);
     const next = structuredClone(this.state);
     changeAssessment(next, actor, body, this.clock());
     this.commit(next);
@@ -602,7 +614,7 @@ export class SyntheticStore {
     const actor = this.find(token);
     if (!actor || !attendanceAccess(actor.active)) return null;
     if (this.provider && (!this.linkedOverview || !this.linkedAttendance ||
-        !permittedAttendance(this.state,this.linkedAttendance,actor.account,actor.active,this.clock())))
+        !permittedRegister("attendance",this.state,this.linkedAttendance,actor.account,actor.active,this.clock())))
       return null;
     return actor;
   }

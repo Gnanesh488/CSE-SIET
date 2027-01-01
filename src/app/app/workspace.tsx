@@ -9,7 +9,6 @@ import "./overview.css";
 import { ScheduleUpdates } from "./timetable/updates";
 import { timetableAccess } from "@/shared/timetable";
 import { allowed,qualityAreas } from "@/shared/campus";
-import { assessmentAccess } from "@/shared/assessments";
 import { notifySessionChange } from "./session-events";
 import { responsibilityLabel } from "@/shared/responsibilities";
 import { clearAttendance, hasOfflineWork } from "./attendance/vault";
@@ -34,6 +33,7 @@ export default function Workspace({
   initial,
   dashboard,
   studentProgress,
+  assessmentsEnabled,
   attendanceEnabled,
   notices,
   demo,
@@ -43,6 +43,7 @@ export default function Workspace({
   initial: PublicSession;
   dashboard: Overview | null;
   studentProgress: boolean;
+  assessmentsEnabled: boolean;
   attendanceEnabled: boolean;
   notices: Notice[];
   external: boolean;
@@ -200,7 +201,7 @@ export default function Workspace({
               </Link>
             )}
             {!external && quality && <Link className="secondary" style={{width:"fit-content",marginTop:12}} prefetch={false} href={"/app/campus?area="+quality}>{session.active.role==="student"?"Outcomes and surveys":"Accreditation and outcomes"}</Link>}
-            {!external && assessmentAccess(session.active) && (
+            {assessmentsEnabled && (
               <Link
                 className="secondary"
                 style={{ width: "fit-content", marginTop: 12 }}
@@ -249,7 +250,7 @@ export default function Workspace({
             <div>
               <strong>
                 {external
-                  ? attendanceEnabled ? "Linked attendance sandbox · 5 minutes" : dashboard ? "Read-only linked sandbox · 5 minutes" : "Supabase sandbox session · 5 minutes"
+                  ? assessmentsEnabled ? "Linked academic sandbox · 5 minutes" : attendanceEnabled ? "Linked attendance sandbox · 5 minutes" : dashboard ? "Read-only linked sandbox · 5 minutes" : "Supabase sandbox session · 5 minutes"
                   : "Local synthetic session active"}
               </strong>
               <p>

@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Linked internal marks · 2.0.0-dev.35
+
+[Connect internal assessments to Supabase](docs/implementation/linked-assessments.md) with separate permissions for marks and attendance. The synthetic workflow covers faculty entry, student discrepancies, independent review and publication to the semester record.
+
 ## Linked attendance pilot · 2.0.0-dev.34
 
 [Connect attendance to an isolated Supabase workspace](docs/implementation/linked-attendance.md). Explicitly pinned faculty, students and HODs can submit attendance, request corrections and review decisions within their assigned roles. The default linked dashboard remains read-only.
