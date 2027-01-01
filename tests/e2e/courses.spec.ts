@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 import { Secret, TOTP } from "otpauth";
 import { example } from "../../src/shared/academics";
@@ -116,7 +117,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     p.getByRole("button", { name, exact: typeof name === "string" }).click();
   const open = async (p: Page) => {
     await p.goto("/app");
-    await p.getByRole("link", { name: "Subjects and teaching" }).click();
+    await navigate(p,"Subjects and teaching");
     await expect(p.locator("h1")).toHaveText("Subjects and teaching", {
       timeout: 30000,
     });
@@ -191,7 +192,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   const scheduler = await browser.newPage();
   const schedule = await login(scheduler, "SCHEDULER");
   await scheduler.goto("/app");
-  await scheduler.getByRole("link", { name: "Timetable", exact: true }).click();
+  await navigate(scheduler,"Timetable");
   await click(scheduler, "Planning");
   await scheduler.getByLabel("Teaching duty").selectOption({ index: 1 });
   await click(scheduler, "Add session");
@@ -279,7 +280,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     acceptShortfall: true,
   });
   await faculty.goto("/app");
-  await faculty.getByRole("link", { name: "Attendance", exact: true }).click();
+  await navigate(faculty,"Attendance");
   await expect(faculty.getByText("Mark all present")).toBeVisible({
     timeout: 30000,
   });
@@ -472,7 +473,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   await click(student, /Submitted 1/);
   await expect(panel(student)).toContainText("Awaiting evaluation");
   await faculty.goto("/app");
-  await faculty.getByRole("link", { name: "Internal assessments" }).click();
+  await navigate(faculty,"Internal Marks");
   const mark = faculty.getByPlaceholder("Unmarked");
   await mark.fill("40");
   await click(faculty, "Save draft");
@@ -584,7 +585,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await student.getByRole("button", { name: "Leave & OD" }).click();
+  await navigate(student,"Leave & OD");
   await student.getByRole("button", { name: "Apply for leave or OD" }).click();
   const leave = student.getByRole("dialog");
   await leave.getByLabel("Category").selectOption("On duty");
@@ -653,7 +654,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   expect(Object.values(revised.at(-1).marks)).toEqual(["A"]);
   expect(revised.at(-1).adjusted).toBeUndefined();
   // The anonymous reference never appears in the URL or a reviewer download.
-  await student.getByRole("button", { name: "Grievances & surveys" }).click();
+  await navigate(student,"Grievances & surveys");
   await student.getByRole("button", { name: "File anonymously" }).click();
   const privateDialog = student.getByRole("dialog");
   const secret = await privateDialog
@@ -676,7 +677,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
   ).toBeVisible();
   expect(student.url()).not.toContain(secret);
   await expect(student.getByRole("button", { name: /Excel/ })).toHaveCount(0);
-  await student.getByRole("button", { name: "Clubs & achievements" }).click();
+  await navigate(student,"Clubs & achievements");
   await student.getByRole("button", { name: "Submit achievement" }).click();
   await privateDialog.getByLabel("Category").selectOption("Competition");
   await privateDialog.getByLabel("Achievement title").fill("Synthetic contest");
@@ -735,7 +736,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     student.getByText("Acknowledged", { exact: true }),
   ).toBeVisible();
   await expect(
-    student.getByRole("button", { name: "Budget & purchases" }),
+    student.getByRole("link", { name: "Budget & purchases" }),
   ).toHaveCount(0);
   await hod.getByRole("button", { name: "Refresh" }).click();
   await expect(hod.getByText("Read", { exact: true })).toBeVisible();
@@ -805,10 +806,11 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
     reason: "Verify assigned mentor",
   });
   await faculty.goto("/app");
+  await faculty.getByRole("button",{name:"Account and role"}).click();
   await faculty
     .getByLabel("Role context")
     .selectOption({ label: "Mentor · CSE" });
-  await expect(faculty.locator(".card-value").first()).toHaveText("Mentor");
+  await expect(faculty.locator(".siet-role").first()).toHaveText("Mentor");
   await expect(faculty.getByText("33.00/50 provisional")).toBeVisible();
   expect((await faculty.request.get("/api/v1/assessments")).status()).toBe(403);
   expect((await faculty.request.get("/api/v1/attendance")).status()).toBe(403);
@@ -828,7 +830,7 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await student.getByRole("link", {name:"My semester record"}).click();
+  await navigate(student,"My semester record");
   await expect(student.getByRole("heading", {name:"My semester record"})).toBeVisible();
   await student.locator("summary").first().click();
   await expect(student.getByText(/Actual · /).first()).toContainText("0.00%");

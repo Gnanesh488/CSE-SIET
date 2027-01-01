@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, RefreshCw, WifiOff } from "lucide-react";
+import {  RefreshCw, WifiOff } from "lucide-react";
 import {
   latest,
   effective,
@@ -58,14 +58,16 @@ export default function Register({
   csrf,
   requests,
   linked,
+  selected,
 }: {
+  selected?: string;
   linked: boolean;
   requests: boolean;
   initial: View;
   csrf: string;
 }) {
   const [v, set] = useState(initial),
-    [id, select] = useState(""),
+    [id, select] = useState(selected ?? ""),
     [tab, show] = useState(requests ? "Requests" : initial.mode === "student" ? "Reports" : "Register"),
     [status, filterStatus] = useState(requests ? "Pending" : "All"),
     [source, filterSource] = useState("All");
@@ -267,15 +269,6 @@ export default function Register({
     );
   return (
     <main className="records att">
-      <header>
-        <div>
-          <a href="/app">
-            <ArrowLeft size={17} />
-            Workspace
-          </a>
-          <span>SIET · CSE / {v.mode}</span>
-        </div>
-      </header>
       <div className="rec-body">
         <div className="rec-heading">
           <h1>Attendance</h1>

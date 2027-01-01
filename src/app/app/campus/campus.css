@@ -5,48 +5,25 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-.camp header,
 .camp-tools,
 .camp-buttons,
-.camp header a,
 .camp button,
 .camp-search {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.camp header,
 .camp-tools {
   justify-content: space-between;
   flex-wrap: wrap;
-}
-.camp header {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-}
-.camp header strong {
-  font-size: 17px;
-  color: var(--navy);
-}
-.camp header strong span {
-  color: #92a8b8;
-  margin: 0 6px;
 }
 .camp a {
   color: var(--accent);
   font-weight: 600;
 }
 .camp-layout {
-  display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
-  gap: 32px;
+  display: block;
   margin-top: 32px;
-}
-.camp nav {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
 }
 .camp button,
 .camp input,
@@ -70,18 +47,6 @@
 }
 .camp svg {
   flex-shrink: 0;
-}
-.camp nav button {
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 14px 12px;
-}
-.camp nav button[aria-current] {
-  color: white;
-  background: var(--navy);
-}
-.camp nav button[aria-current] svg {
-  color: #69ddc9;
 }
 .camp-buttons {
   flex-wrap: wrap;
@@ -246,29 +211,15 @@
     display: block;
     margin-top: 14px;
   }
-  .camp nav {
-    flex-direction: row;
-    overflow: auto;
-    margin-bottom: 20px;
-  }
-  .camp nav button {
-    white-space: nowrap;
-    padding: 10px;
-  }
-  .camp header strong {
-    display: none;
-  }
-  .camp details div button {
+    .camp details div button {
     width: 100%;
     justify-content: space-between;
   }
 }
 @media print {
-  .camp nav,
   .camp aside,
   .camp-search,
   .camp button,
-  .camp header a,
   .camp-buttons,
   .camp-info,
   .camp dialog {
@@ -330,12 +281,6 @@
   accent-color: var(--navy);
 }
 @media (min-width: 921px) and (hover: hover) {
-  .camp nav {
-    max-height: calc(100vh - 40px);
-    position: sticky;
-    top: 20px;
-    overflow: auto;
-  }
 }
 .quality-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));background:#10374a;border-radius:14px;color:white;margin:16px 0 20px;padding:16px 0;gap:14px 0}
 .quality-stats div{padding:0 20px;border-left:1px solid #ffffff30}

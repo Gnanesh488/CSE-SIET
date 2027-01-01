@@ -4,7 +4,9 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-## Local CSE demo · 2.0.0-dev.37
+## Local CSE demo · 2.0.0-dev.38
+
+Sign in to open the dashboard for your active role. Use the sticky top bar for common tools and **More** for other permitted modules. On phones, **Menu** contains both groups. Select your initials to change roles or sign out.
 
 Use a local folder outside OneDrive. [Windows installation and connection troubleshooting](docs/implementation/demo.md#if-installation-stops)
 

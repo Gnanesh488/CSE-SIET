@@ -26,6 +26,7 @@ export function alerts(
   a: Actor,
   now: number,
   task: (label: string, n: number, path: string) => void,
+  circulars?: {id:string;title:string;date:string}[],
 ) {
   const areas = allowed(a.active);
   if (!state.campus || !areas.length) return;
@@ -33,6 +34,12 @@ export function alerts(
   const { hod, student, faculty, self, me, catalog, all, last } = ctx;
   if (!ctx.manager && !me && ctx.role !== "lab" && ctx.role !== "office")
     return;
+  if (circulars && areas.includes("notices")) {
+    for (const e of all("circular")
+      .filter(e => visibleNotice(ctx,e) && time(e.v.end)>now)
+      .sort((a,b) => time(b.v.start)-time(a.v.start)))
+      circulars.push({id:e.id,title:e.v.title,date:e.v.start.slice(0,10)});
+  }
   const count = (area: Area, label: string, n: number) => {
     if (areas.includes(area) && n) task(label, n, "campus?area=" + area);
   };

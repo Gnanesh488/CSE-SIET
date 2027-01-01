@@ -3,54 +3,8 @@ import { Coursework } from "./coursework";
 import { OfflineNotes } from "./offline-notes";
 import { vault, onClear, type DiaryNote } from "../attendance/vault";
 import { useState, useRef, useEffect, type FormEvent } from "react";
-import {
-  Target, LibraryBig, BookUser, ListChecks, GraduationCap,ArrowLeft,
-  ShieldCheck,
-  BriefcaseBusiness,
-  FolderKanban,
-  HeartHandshake,
-  Megaphone,
-  ClipboardList,
-  Landmark,
-  FolderOpen,
-  Monitor,
-  Presentation,
-  CalendarRange,
-  Trophy,
-  BookOpen,
-  CalendarDays,
-  ClipboardCheck,
-  FileDown,
-  MessagesSquare,
-  Printer,
-  RefreshCw,
-  Search,
-  UsersRound,
-  CalendarClock,
-  ChevronRight,
-  X,
-} from "lucide-react";
+import { FileDown, Printer, RefreshCw, Search, ChevronRight, X } from "lucide-react";
 import { verifiedEvidence,type Screen, modules, type Area, type Form } from "@/shared/campus";
-const icons = {
-  outcomes:Target,nba:LibraryBig,naac:BookUser,development:GraduationCap,audits:ListChecks,notices: Megaphone,
-  tasks: ClipboardList,
-  budget: Landmark,
-  documents: FolderOpen,
-  inventory: Monitor,
-  meetings: Presentation,
-  calendar: CalendarRange,
-  mentoring: HeartHandshake,
-  grievances: ShieldCheck,
-  projects: FolderKanban,
-  careers: BriefcaseBusiness,
-  activities: Trophy,
-  exams: ClipboardCheck,
-  workload: UsersRound,
-  learning: BookOpen,
-  diary: CalendarDays,
-  leave: CalendarClock,
-  parents: MessagesSquare,
-};
 const api = "/api/v1/campus";
 async function encode(file: File) {
   if (file.size > 524288 || !file.size)
@@ -64,12 +18,10 @@ async function encode(file: File) {
 export default function Desk({
   initial,
   csrf,
-  name,
   role,
 }: {
   initial: Screen;
   csrf: string;
-  name: string;
   role: string;
 }) {
   const [v, set] = useState(initial),
@@ -266,35 +218,7 @@ export default function Desk({
     );
   return (
     <main className="camp">
-      <header>
-        <a href="/app">
-          <ArrowLeft size={17} />
-          Workspace
-        </a>
-        <strong>
-          SIET <span>/</span> Academic services
-        </strong>
-        <span>
-          {name} · {role}
-        </span>
-      </header>
       <div className="camp-layout">
-        <nav aria-label="Academic services">
-          {v.areas.map((area) => {
-            const Icon = icons[area];
-            return (
-              <button
-                key={area}
-                disabled={busy}
-                aria-current={v.area === area ? "page" : undefined}
-                onClick={() => refresh(area)}
-              >
-                <Icon size={19} />
-                {modules[area]}
-              </button>
-            );
-          })}
-        </nav>
         <section className="camp-main">
           <div className="camp-tools">
             <div>
@@ -411,6 +335,8 @@ export default function Desk({
               ))}
             </aside>
           )}
+          {v.area==="learning" && !v.tables.some(t=>t.title==="Study materials" && t.rows.length) &&
+            <article id="materials"><h2>Study materials</h2><p>No materials available yet.</p></article>}
           {v.tables.map((t) => {
             const rows = t.rows
               .map((r, i) => ({ r, links: t.links[i] }))
@@ -419,7 +345,7 @@ export default function Desk({
             if (!rows.length) return null;
             return (
               <article
-                key={t.title}
+                key={t.title} id={t.title==="Study materials" ? "materials" : undefined}
                 className={
                   v.area === "grievances" ||
                   t.title === "Private counselling notes" || t.title==="Identified survey responses"

@@ -23,7 +23,7 @@ export type Ledger = {
 };
 const digest = (input: unknown) =>
   createHash("sha256").update(JSON.stringify(input)).digest("hex");
-const idOf = (s: Lesson) => [s.duty, s.date, s.start].join("/");
+export const idOf = (s: Lesson) => [s.duty, s.date, s.start].join("/");
 function spans(plan: Plan) {
   const grid = settings(plan).periods;
   return (s: Lesson) =>

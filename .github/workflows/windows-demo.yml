@@ -8,6 +8,8 @@ on:
       - "START-DEMO.cmd"
       - "scripts/check-demo-install.mjs"
       - "package*.json"
+      - "src/**"
+      - "public/**"
 permissions:
   contents: read
 jobs:

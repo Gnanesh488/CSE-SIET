@@ -492,7 +492,7 @@ export class SyntheticStore {
     // Linked dashboards omit personal directory data. Academic registers
     // require independent bindings and permission checks. Directory
     // rows, mentor lists, account provisioning, and module links stay local.
-    return {...result, students:[], mentors:[], unlinked:[], mentees:[], tasks:[],
+    return {...result, metrics:result.metrics.filter(m=>m.label!=="My mentees"), students:[], mentors:[], unlinked:[], mentees:[], tasks:[], circulars:[],
       progress:actor.active.role === "student" ? result.progress : []};
   }
   updateOverview(

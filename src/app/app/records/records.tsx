@@ -1,9 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowLeft,
+  
   BookUser,
   Download,
   Upload,
@@ -24,7 +23,7 @@ import {
   type View,
   type Report,
 } from "@/shared/records";
-import { ROLE_LABELS, type PublicSession } from "@/server/auth/domain";
+import {  type PublicSession } from "@/server/auth/domain";
 const api = "/api/v1/records";
 const time = (n: number) =>
   new Date(n).toLocaleString("en-IN", {
@@ -257,15 +256,6 @@ export default function Records({
           : person?.data.name;
   return (
     <main className="records">
-      <header>
-        <div>
-          <Link href="/app" prefetch={false}>
-            <ArrowLeft size={18} /> Workspace
-          </Link>
-          <span>SIET · CSE</span>
-          <span>{ROLE_LABELS[session.active.role]}</span>
-        </div>
-      </header>
       <div className="rec-body">
         {!own && panel !== "list" && (
           <button

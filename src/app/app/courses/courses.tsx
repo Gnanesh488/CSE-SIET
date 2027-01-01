@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, BookOpen, Plus, Users, Clock3 } from "lucide-react";
 import {
@@ -216,17 +215,6 @@ export default function Courses({
   const hours = workload(v, day);
   return (
     <div className="records cc">
-      <header>
-        <div>
-          <Link href="/app" prefetch={false}>
-            <ArrowLeft size={17} /> Workspace
-          </Link>
-          <span>SIET / Academics</span>
-          <span>
-            {session.active.department?.code ?? "Institution"} · {session.name}
-          </span>
-        </div>
-      </header>
       <main className="rec-body">
         <p className="eyebrow dark">ACADEMICS / SYNTHETIC PREVIEW</p>
         <div className="rec-heading">

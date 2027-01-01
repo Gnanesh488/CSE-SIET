@@ -22,8 +22,7 @@ export default async function AcademicServices({
     <Desk
       initial={v.screen}
       csrf={s.csrf}
-      key={s.csrf}
-      name={s.name}
+      key={s.csrf + v.screen.area}
       role={s.active.role}
     />
   );

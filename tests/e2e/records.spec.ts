@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
@@ -33,11 +34,7 @@ test("HOD imports a workbook, office proposes promotion, student reviews own his
     });
     expect(res.status()).toBe(200);
     await p.goto("/app");
-    await p
-      .getByRole("link", {
-        name: role === "STUDENT" ? "My record" : "Records directory",
-      })
-      .click();
+    await navigate(p, role === "STUDENT" ? "My record" : "Records directory");
     await expect(
       p.getByRole("heading", {
         name: role === "STUDENT" ? "My record" : "Records directory",

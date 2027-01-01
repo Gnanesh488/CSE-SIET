@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.38 — 2027-01-01
+
+- Open the active role’s dashboard after login, with one sticky top navigation bar across all eight roles.
+- Add class-specific attendance links, live task counts, authorized notices and a compact mobile menu.
+- Keep role switching, sign-out and offline draft warnings in the account menu.
+
 ## 2.0.0-dev.37 — 2027-01-01
 
 - Fixed the Windows launcher continuing after a negative npm exit code from an interrupted download.

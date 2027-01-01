@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -310,17 +309,6 @@ export default function Academics({
     entry.by !== session.identifier;
   return (
     <div className="records ac">
-      <header>
-        <div>
-          <Link href="/app" prefetch={false}>
-            <ArrowLeft size={17} /> Workspace
-          </Link>
-          <span>SIET / Academics</span>
-          <span>
-            {session.active.department?.code ?? "Institution"} · {session.name}
-          </span>
-        </div>
-      </header>
       <main className="rec-body">
         <p className="eyebrow dark">VTU / SYNTHETIC PREVIEW</p>
         <h1>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowLeft, Download, CalendarDays, RefreshCw, Bookmark, Pin, Sun, Moon, Search, ChartColumn, Clock3, Inbox, SlidersHorizontal, Bell, ChevronRight, BookOpen } from "lucide-react";
+import {  Download, CalendarDays, RefreshCw, Bookmark, Pin, Sun, Moon, Search, ChartColumn, Clock3, Inbox, SlidersHorizontal, Bell, ChevronRight, BookOpen } from "lucide-react";
 import { blank, formats, cadences, type Format, type Spec, type Home, type Workspace, type Snapshot } from "@/shared/reports";
 type Body = Record<string, unknown>;
 const tabs = ["Dashboard", "Build report", "Schedules", "History"] as const;
@@ -225,11 +225,10 @@ export default function Centre({
   const disabled = busy || pending || !!problem;
   if (denied) return <main className="rp"><div className="rp-wrap"><h1>Session changed</h1><Link href="/app">Return to workspace</Link></div></main>;
   return <main className={"rp" + (prefs.dark ? " rp-dark" : "")}>
- <header className="rp-top rp-hide"><div className="rp-wrap rp-row"><Link href="/app"><ArrowLeft size={17} /> Workspace</Link><span className="rp-push">{name} · {role}</span><button title="Toggle colour theme" aria-label="Toggle colour theme" disabled={busy} onClick={() => pref({
-          dark: !prefs.dark
-        })}>{prefs.dark ? <Sun /> : <Moon />}</button></div></header>
  <div className="rp-wrap">
- <div className="rp-heading rp-hide"><div><small>SIET / DEPARTMENT WORKSPACE</small><h1>Reports and automation</h1></div><button onClick={() => {
+ <div className="rp-heading rp-hide"><div><small>{name} · {role}</small><h1>Reports and automation</h1></div><button title="Toggle colour theme" aria-label="Toggle colour theme" disabled={busy} onClick={() => pref({
+          dark: !prefs.dark
+        })}>{prefs.dark ? <Sun /> : <Moon />}</button><button onClick={() => {
           bump(t => t + 1);
           say("Refreshing reports");
         }}><RefreshCw size={15} /> Refresh</button></div>

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AttendancePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; session?: string }>;
 }) {
   const store = await getStore(),
     token = await sessionToken(),
@@ -15,8 +15,10 @@ export default async function AttendancePage({
   if (!store || !session) redirect("/login");
   const initial = store.attendance(token);
   if (!initial) redirect("/app");
-  const requests = (await searchParams).tab === "requests";
+  const query = await searchParams;
+  const requests = query.tab === "requests";
+  const selected = initial.mode==="faculty" ? initial.sheets.find(s=>s.id===query.session)?.id : undefined;
   return <Register linked={store.external} initial={initial} csrf={session.csrf} requests={requests}
-    key={session.csrf + String(requests)} />;
+    selected={selected} key={session.csrf + String(requests) + (selected ?? "")} />;
 
 }

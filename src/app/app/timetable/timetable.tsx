@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft,
+  
   ChevronLeft,
   ChevronRight,
   CalendarDays,
@@ -181,16 +180,6 @@ export default function Timetable({
   }
   return (
     <div className="records tt">
-      <header>
-        <div>
-          <Link href="/app" prefetch={false}>
-            <ArrowLeft size={17} />
-            Workspace
-          </Link>
-          <span>SIET / Academics</span>
-          <span>{session.name}</span>
-        </div>
-      </header>
       <main className="rec-body">
         <p className="eyebrow dark">CSE / SYNTHETIC PREVIEW · IST</p>
         <div className="rec-heading">

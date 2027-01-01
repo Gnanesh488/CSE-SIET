@@ -1,3 +1,6 @@
+import { Secret, TOTP } from "otpauth";
+import { readFileSync } from "node:fs";
+import { navigate } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 test("populated demo supports mobile faculty and mentor walkthrough", async ({ page }) => {
@@ -30,19 +33,32 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   const html=await (await page.request.get("/app")).text();
   expect(html).toContain("Weekly teaching hours");
   expect(html).not.toContain("Loading records…");
-  await page.goto("/app/campus?area=projects");
+  await expect(page).toHaveURL(/\/app$/);
+  const nav=page.getByRole("navigation",{name:"Main navigation"});
+  await expect(nav).toHaveCount(1);
+  await expect(page.locator(".sidebar")).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:"test-results/dashboards/faculty-mobile.png"});
+  await page.setViewportSize({width:1440,height:1000});
+  await expect(nav.getByRole("link",{name:"Internal Marks"})).toBeVisible();
+  await page.screenshot({path:"test-results/dashboards/faculty-desktop.png"});
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+  await expect(nav).toBeInViewport();
+  await navigate(page,"Projects");
   await expect(page.getByRole("heading", {name:/Panel reviews/})).toBeVisible();
   await expect(page.getByRole("cell", {name:"15/25",exact:true})).toBeVisible();
   await expect(page.getByText(/Approve final score/)).toHaveCount(0);
-  await page.goto("/app/campus?area=learning");
+  await navigate(page,"Assignments");
   const panel = page.getByRole("region", { name: "Assignment overview" });
   await expect(panel).toContainText("Data Structures practice");
   await expect(panel).toContainText("8 of 9 submitted");
-  await page.goto("/app/attendance");
+  await navigate(page,"Attendance");
   await expect(page.getByRole("button", { name: "Mark all present", exact: true })).toBeEnabled();
   await page.goto("/app");
+  await page.getByRole("button",{name:"Account and role"}).click();
   await page.getByLabel("Role context").selectOption({ label: "Mentor · CSE" });
-  await expect(page.locator(".card-value").first()).toHaveText("Mentor");
+  await expect(page.locator(".siet-role").first()).toHaveText("Mentor");
   expect((await page.request.get("/api/v1/attendance")).status()).toBe(403);
 });
 
@@ -108,11 +124,43 @@ test("offline restart isolates damaged drafts and holds a competing register for
   expect(recorded.history[0].marks[sheet.roster[0].id]).toMatch(/^A+$/);
   await page.goto("/app");
   const warned = page.waitForEvent("dialog");
+  await page.getByRole("button",{name:"Account and role"}).click();
   const switching = page.getByLabel("Role context").selectOption({ label:"Mentor · CSE" });
   const dialog = await warned;
   expect(dialog.message()).toContain("clears local attendance");
   await dialog.dismiss();
   await switching;
-  await expect(page.locator(".card-value").first()).toHaveText("Faculty");
+  await expect(page.locator(".siet-role").first()).toHaveText("Faculty");
   await second.close();
+});
+
+test("each supporting role and the student have a responsive dashboard",async({browser})=>{
+  const session=process.env.SIET_DEMO_SESSION;
+  test.skip(!session || !process.env.SIET_TEST_DEMO_PASSWORD,"Uses disposable fixtures only.");
+  test.setTimeout(120000);
+  const credentials:{identifier:string;password:string;totp?:string}[]=JSON.parse(
+    readFileSync("data/private/demos/"+session+"/accounts.credentials.json","utf8")).credentials;
+  for(const role of ["STUDENT","HOD","ADMIN","OFFICE","LAB","COORDINATOR"]) {
+    const identifier="DEMO-"+role;
+    const account=credentials.find(a=>a.identifier===identifier)!;
+    const page=await browser.newPage({baseURL:"http://127.0.0.1:3000",viewport:{width:1280,height:840}});
+    const response=await page.request.post("/api/v1/auth/login",{
+      headers:{origin:"http://127.0.0.1:3000"},
+      data:{identifier,password:account.password,code:account.totp?
+        new TOTP({secret:Secret.fromBase32(account.totp)}).generate():undefined}
+    });
+    expect(response.status(),role).toBe(200);
+    await page.goto("/app");
+    const nav=page.getByRole("navigation",{name:"Main navigation"});
+    await expect(page.locator(".dash-hero h1")).toBeVisible();
+    await expect(nav.getByRole("link",{name:"Dashboard",exact:true})).toHaveAttribute("aria-current","page");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),role).toBe(true);
+    await page.setViewportSize({width:375,height:812});
+    await nav.getByRole("button",{name:"Menu",exact:true}).click();
+    await expect(nav.getByRole("link",{name:"Reports",exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),role).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(nav.getByRole("button",{name:"Menu",exact:true})).toBeFocused();
+    await page.context().close();
+  }
 });

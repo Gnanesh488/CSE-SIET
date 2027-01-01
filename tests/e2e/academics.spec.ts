@@ -1,3 +1,4 @@
+import { navigate } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 import { Secret, TOTP } from "otpauth";
 test("academic approval, pinned batches and restricted first-year transfer", async ({
@@ -30,12 +31,7 @@ test("academic approval, pinned batches and restricted first-year transfer", asy
     });
     expect(r.status()).toBe(200);
     await p.goto("/app");
-    await p
-      .getByRole("link", {
-        name:
-          role === "FIRSTYEAR" ? "First-year handovers" : "Academic structure",
-      })
-      .click();
+    await navigate(p, role === "FIRSTYEAR" ? "First-year handovers" : "Academic structure");
     await expect(p.locator("h1")).toHaveText(
       role === "FIRSTYEAR" ? "First-year handovers" : "Academic structure",
       { timeout: 30000 },

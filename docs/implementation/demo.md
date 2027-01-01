@@ -30,14 +30,22 @@ The demo has 50 CSE students, 10 faculty and five supporting accounts. Each facu
 
 The terminal lists the six examples above, DEMO-FACULTY and the five supporting accounts. To show all 65 original credentials, stop the app and start it with `npm run demo -- --all`. Changed passwords take precedence. For HOD and Admin, add the private setup key to a time-based authenticator once and use its current code when prompted. The setup keys persist across launches.
 
+## Dashboard
+
+All eight roles open directly on their dashboard. The top navigation stays visible on module pages. Open **More** for secondary tools, or use **Menu** on narrow screens. The bell shows active circulars and reminders. Select your initials to change your role or responsibility and to sign out. Sync offline work before switching roles.
+
+Faculty can use **Mark attendance** on a current class to open its register. **Internal Marks** opens assessments. **Assignments** opens coursework and resources, and **Study materials** jumps to the resources section.
+
+To keep existing local demo data, sync drafts, stop the old app and copy its entire `data/private/demos` folder into the same location in the newly extracted project before first launch. Keep the original as a backup.
+
 ## Walkthrough
 
 | Account | What to show |
 | --- | --- |
 | DEMO-FACULTY | Open Attendance. In a fresh workspace the pending Data Structures class has nine students. Mark everyone present, change one to absent and submit. |
 | DEMO-STUDENT | Sign in using a separate private window. Check personal attendance, submit the Data Structures extension before its deadline and try the quiz. |
-| DEMO-FACULTY | Reload Coursework & resources. The earlier Data Structures practice assignment starts with eight submissions, five evaluated and three awaiting evaluation. |
-| DEMO-FACULTY → Mentor | Switch roles in the workspace to inspect the five assigned students and follow-up plans. |
+| DEMO-FACULTY | Open Assignments. The earlier Data Structures practice assignment starts with eight submissions, five evaluated and three awaiting evaluation. |
+| DEMO-FACULTY → Mentor | Select your initials and switch to Mentor to inspect the five assigned students and follow-up plans. |
 | DEMO-STUDENT-35 | Check semester 7 results and illustrative GPA in Exams. |
 | DEMO-HOD | Compare a current attendance preview with the saved snapshot in Reports. |
 | DEMO-COORDINATOR | Switch responsibilities to review courses, marks, exam schedules or accreditation checklists. |

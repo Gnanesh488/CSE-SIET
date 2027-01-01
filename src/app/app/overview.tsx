@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Overview } from "@/server/integration/overview";
-import { ArrowUpRight, Clock3, RefreshCw, Printer } from "lucide-react";
+import Dashboard, { type DashboardProps } from "./dashboard";
+import { RefreshCw, Printer } from "lucide-react";
 
 type Update = (body: Record<string, unknown>) => Promise<boolean>;
 function Selection({
@@ -157,13 +158,9 @@ export default function OverviewPanel({
   csrf,
   initial,
   readOnly,
-  role,
-}: {
-  csrf: string;
-  initial: Overview;
-  readOnly: boolean;
-  role: string;
-}) {
+  ...props
+}: Omit<DashboardProps, "data"> & {initial:Overview}) {
+  const role=props.grant.role;
   const [data, set] = useState<Overview | undefined>(initial),
     [notice, say] = useState(""),
     [filter, search] = useState("");
@@ -234,34 +231,15 @@ export default function OverviewPanel({
     ) ?? [];
   return (
     <section className="hub" aria-label="Live overview">
-      <div className="hub-tools">
-        <h2>{role === "admin" ? "Account overview" : "Academic overview"}</h2>
-        <span>{data?.today} · IST</span>
-        <button className="text-action" onClick={() => load()}>
-          <RefreshCw size={15} /> Refresh
-        </button>
-      </div>
-      <p role="status">{notice || (!data ? "Loading records…" : "")}</p>
+      <p role="status">{notice || (!data ? "Session changed. Sign in again to refresh records." : "")}</p>
       {data && (
         <>
-          <div className="hub-grid">
-            {data.metrics.map((m) => (
-              <article key={m.label}>
-                <span>{m.label}</span>
-                <strong>{m.value}</strong>
-              </article>
-            ))}
+          <Dashboard data={data} csrf={csrf} readOnly={readOnly} {...props}/>
+          <div className="hub-tools dash-refresh">
+            <button className="text-action" onClick={() => load()}>
+              <RefreshCw size={15} /> Refresh
+            </button>
           </div>
-          {data.tasks.length > 0 && (
-            <div className="hub-tasks">
-              {data.tasks.map((t) => (
-                <a key={t.label} href={t.path}>
-                  {t.label} · {t.count}
-                  <ArrowUpRight size={15} />
-                </a>
-              ))}
-            </div>
-          )}
           {data.mentor && <p>Mentor · {data.mentor}</p>}
           {!!data.mentees.length && (
             <details>
@@ -271,21 +249,9 @@ export default function OverviewPanel({
               ))}
             </details>
           )}
-          {!!data.schedule.length && (
-            <div className="hub-list">
-              <h3>Today’s timetable</h3>
-              {data.schedule.map((x, i) => (
-                <div key={i}>
-                  <Clock3 size={16} />
-                  <strong>{x.time}</strong>
-                  <span>{x.title}</span>
-                  <b>{x.room}</b>
-                </div>
-              ))}
-            </div>
-          )}
+          {role==="mentor" && !data.progress.length && <p id="progress">No academic progress records available for assigned students.</p>}
           {!!data.progress.length && (
-            <section className="hub-progress">
+            <section className="hub-progress" id="progress">
               <div className="hub-tools">
                 <h3>Academic progress</h3>
                 <button className="text-action" onClick={() => window.print()}>
@@ -326,7 +292,7 @@ export default function OverviewPanel({
             </section>
           )}
           {!readOnly && role === "hod" && (
-            <div className="hub-controls">
+            <div className="hub-controls" id="allocation">
               <Selection mode="provision" data={data} update={load} />
               <Selection mode="mentor" data={data} update={load} />
             </div>

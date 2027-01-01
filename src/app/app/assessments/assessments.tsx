@@ -1,6 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import {  RefreshCw } from "lucide-react";
 import {
   current,
   statistics,
@@ -726,15 +726,6 @@ export default function Assessments({
   }
   return (
     <main className="records ia">
-      <header>
-        <div>
-          <a href="/app">
-            <ArrowLeft size={17} />
-            Workspace
-          </a>
-          <span>SIET · CSE</span>
-        </div>
-      </header>
       <div className="rec-body">
         <div className="rec-heading">
           <h1>Internal assessments</h1>

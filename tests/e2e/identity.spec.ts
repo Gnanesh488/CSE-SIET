@@ -50,6 +50,7 @@ test("administrator onboarding, forced password change and recovery", async ({
   await page.getByRole("combobox",{name:"Role",exact:true}).selectOption("office");
   await expect(responsibility.locator('option[value="budget:manage"]')).toHaveCount(1);
   await expect(responsibility.locator('option[value="exams:manage"]')).toHaveCount(0);
+  await page.getByRole("button",{name:"Account and role"}).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByLabel("User identifier").fill(identifier);
   await page.getByLabel("Password", { exact: true }).fill(message("temporary"));
@@ -65,7 +66,7 @@ test("administrator onboarding, forced password change and recovery", async ({
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   expect((await submitted).status()).toBe(200);
   await expect(page).toHaveURL(/\/app$/, { timeout: 15000 });
-  await expect(page.getByText("Welcome, Synthetic entrant")).toBeVisible();
+  await expect(page.getByText(/Synthetic entrant/)).toBeVisible();
   expect((await page.request.get("/api/v1/accounts")).status()).toBe(403);
   const recover = (id: string) =>
     request.post("/api/v1/auth/recovery/request", {

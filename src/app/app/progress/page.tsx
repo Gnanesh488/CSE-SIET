@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, BookOpen, ChevronDown } from "lucide-react";
+import {  BookOpen, ChevronDown } from "lucide-react";
 import { getStore, sessionToken } from "@/server/auth/runtime";
 import "./progress.css";
 
@@ -14,10 +13,6 @@ export default async function SemesterRecord() {
   if (!record) redirect("/app");
 
   return <main className="semester-record">
-    <header>
-      <Link href="/app" prefetch={false}><ArrowLeft size={17} aria-hidden /> Workspace</Link>
-      <span>SIET · CSE</span>
-    </header>
     <h1>My semester record</h1>
     <p>{session.name} · {session.identifier} · {record.today} IST</p>
     <p className="sr-note">Synthetic records for review only. Reopen this page for updated marks.</p>

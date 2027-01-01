@@ -11,5 +11,5 @@ export default async function WorkspacePage() {
   const dashboard = store.overview(token, session.csrf);
   const notices = store.weekUpdates(token) ?? [];
   return <Workspace demo={demoMode} initial={session} external={store.external}
-    assessmentsEnabled={store.hasAssessments(token)} attendanceEnabled={store.hasAttendance(token)} studentProgress={store.hasStudentProgress(token, session.csrf)} dashboard={dashboard} notices={notices} />;
+    attendanceEnabled={store.hasAttendance(token)} dashboard={dashboard} notices={notices} />;
 }

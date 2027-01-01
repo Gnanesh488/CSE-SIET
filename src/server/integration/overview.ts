@@ -12,7 +12,7 @@ import { localDay } from "../academics/catalogue";
 import { publishedLessons } from "../timetable/service";
 import { duties } from "../timetable/engine";
 import { monday, timetableAccess } from "@/shared/timetable";
-import { attendance } from "../attendance/service";
+import { attendance, idOf } from "../attendance/service";
 import { reports, attendanceAccess, forecast } from "@/shared/attendance";
 import { assessments } from "../assessments/service";
 import { assessmentAccess, calculate, statistics } from "@/shared/assessments";
@@ -241,7 +241,7 @@ export function overview(state: State, a: Actor, now: number,
     today = localDay(now);
   const metrics: { label: string; value: string | number }[] = [],
     tasks: { label: string; count: number; path: string }[] = [],
-    schedule: { time: string; title: string; room: string }[] = [],
+    schedule: { time: string; title: string; room: string; subject?: string; section?: string; id?: string; markable?: boolean }[] = [],
     progress: Progress[] = [];
   const metric = (label: string, value: string | number) =>
     metrics.push({ label, value });
@@ -250,6 +250,7 @@ export function overview(state: State, a: Actor, now: number,
   };
   const result = {
     today,
+    circulars: [] as {id:string;title:string;date:string}[],
     metrics,
     tasks,
     schedule,
@@ -291,7 +292,7 @@ export function overview(state: State, a: Actor, now: number,
     return result;
   }
   const { people, mentors, links } = shared ?? directory(state, now);
-  alerts(state, a, now, task);
+  alerts(state, a, now, task, result.circulars);
   const learners = people.filter((p) => p.kind === "student");
   if (role === "mentor") {
     const known = mentors.get(g.id);
@@ -387,6 +388,9 @@ export function overview(state: State, a: Actor, now: number,
         time: l.start + "–" + l.end,
         title: [l.title, l.section, l.lab].filter(Boolean).join(" · "),
         room: l.room,
+        subject: l.title.replace(/^.*? · /,"") + (l.part==="P" ? " Lab" : ""),
+        section: [l.section, l.lab].filter(Boolean).join(" · "),
+        ...(role==="faculty" ? {id:idOf(l)} : {}),
       });
     if (role === "hod" || timetableAccess(g) === "plan")
       task(
@@ -437,11 +441,23 @@ export function overview(state: State, a: Actor, now: number,
     const load =
       person && workload(state.courses, today).find((x) => x.id === person.id);
     metric("Weekly teaching hours", load?.total ?? 0);
+    if (person && Array.from(mentors.values()).some(m=>m.person.id===person.id))
+      metric("My mentees", learners.filter(p=>
+        mentors.get(links.get(p.id) ?? "")?.person.id===person.id &&
+        p.data.mentor===person.data.identifier).length);
   }
   const personal = new Map<string, Progress>();
   if (attendanceAccess(g)) {
     const v = attendance(state, a, now, lookup),
       summary = reports(v,undefined,false).summary;
+    if (role==="faculty") {
+      const sheets=new Map(v.sheets.map(s=>[s.id,s]));
+      for (const lesson of schedule) {
+        const sheet=lesson.id && sheets.get(lesson.id);
+        if (!sheet) delete lesson.id;
+        else lesson.markable=sheet.available && !sheet.locked && sheet.opens<=now && !sheet.history.length;
+      }
+    }
     if (role !== "student")
       task(
         "Missing registers",
