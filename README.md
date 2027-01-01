@@ -4,7 +4,9 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-## Local CSE demo · 2.0.0-dev.36
+## Local CSE demo · 2.0.0-dev.37
+
+Use a local folder outside OneDrive. [Windows installation and connection troubleshooting](docs/implementation/demo.md#if-installation-stops)
 
 Extract the project and double-click **START-DEMO.cmd** on Windows with Node.js 24 installed. Open [the local sign-in page](http://127.0.0.1:3001/login) when the terminal says Ready. The first run creates 50 students in years 2–4 across sections A and B, 10 faculty and five supporting accounts. Later launches reuse the same local files and credentials. No Supabase connection or deployment is required.
 

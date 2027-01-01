@@ -4,12 +4,19 @@ The demo runs on one computer. It saves fictional records as local files and sim
 
 ## Start on Windows
 
-1. Install Node.js 24 with npm. Extract the ZIP once. Open the folder containing `package.json`.
-2. Double-click `START-DEMO.cmd`. The first launch needs internet access to install dependencies and can take a few minutes to generate the records.
+1. Install Node.js 24 with npm. Extract the entire ZIP into a short local path such as `%USERPROFILE%\CSE-Demo`, outside OneDrive. Open the folder containing `package.json`.
+2. Double-click `START-DEMO.cmd`. With the source ZIP, the first launch needs internet access to install dependencies. The launcher checks the packages before opening the demo. Generating the initial records can take a few minutes.
 3. Wait for **Ready**, then open [the demo login](http://127.0.0.1:3001/login). Keep the terminal open and private. Click a role or choose a student or faculty member from the list. Enter the matching password shown in the terminal.
 4. After presenting, press Ctrl+C in the terminal. Next time use the **same folder** and launch again. Sign in with the same credentials. A newly extracted copy starts with its own data.
 
 For a terminal launch, run `npm ci` once and then `npm run demo`. Run only one copy in the project directory. The browser connects to a local Next.js process on this computer. Pages may take a moment to compile on first use.
+
+## If installation stops
+
+- `ECONNRESET` means a connection dropped. Retry on a stable connection or a mobile hotspot. The launcher reuses cached downloads and limits simultaneous connections. The npm update notice and deprecation warnings do not require an npm upgrade to start this demo.
+- For `EPERM`, close other processes using the project and extract the ZIP into a fresh local directory outside OneDrive. Keep the original directory if it contains work. Move the entire `data/private/demos` folder to the new copy before launching if you need the same records. Leave the old node_modules directory behind.
+- A missing `jiti` after a failed installation indicates the package set is incomplete. Rerun the launcher to install the locked dependencies together. It stops if npm returns a failure code or dependency verification fails.
+- In Command Prompt, `START-DEMO.cmd --verify-only` checks the install without downloading or launching. `START-DEMO.cmd --install-only` can install and verify dependencies in advance. Both return a nonzero code on failure.
 
 ## Accounts
 

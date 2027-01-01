@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-dev.37 — 2027-01-01
+
+- Fixed the Windows launcher continuing after a negative npm exit code from an interrupted download.
+- Added retries with reduced download concurrency and verification of the installed dependencies before startup. Saved demo records are untouched.
+
 ## 2.0.0-dev.36 — 2027-01-01
 
 - The CSE launcher seeds 50 students, 10 faculty, six year and section groups and 200 enrolments. A login picker lists the fictional accounts.

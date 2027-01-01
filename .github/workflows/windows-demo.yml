@@ -1,0 +1,63 @@
+name: Windows local demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-demo.yml"
+      - "START-DEMO.cmd"
+      - "scripts/check-demo-install.mjs"
+      - "package*.json"
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check failed installations in a directory with spaces
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sandbox = Join-Path $env:RUNNER_TEMP "Incomplete local demo"
+          New-Item -ItemType Directory -Path "$sandbox/scripts" -Force | Out-Null
+          Copy-Item START-DEMO.cmd,package.json,package-lock.json $sandbox
+          Copy-Item scripts/check-demo-install.mjs "$sandbox/scripts"
+          Set-Location $sandbox
+          Set-Content scripts/demo.mjs 'import {writeFileSync} from "node:fs"; writeFileSync("started","yes");'
+          foreach ($status in @("-4077","1","0")) {
+            Set-Content npm.cmd @("@echo off","echo called>invoked","exit /b $status") -Encoding ascii
+            cmd.exe /d /c "START-DEMO.cmd < NUL"
+            if ($LASTEXITCODE -ne 1 -or !(Test-Path invoked) -or (Test-Path started)) {
+              throw "Launcher did not stop after incomplete setup"
+            }
+            Remove-Item invoked
+          }
+          exit 0
+      - name: Install and verify the Windows x64 demo
+        shell: cmd
+        run: |
+          git archive --format=tar --output=source.tar HEAD || exit /b 1
+          mkdir bundle\CSE-SIET
+          tar -xf source.tar -C bundle\CSE-SIET || exit /b 1
+          cd bundle\CSE-SIET
+          call START-DEMO.cmd --install-only
+          if not "%ERRORLEVEL%"=="0" exit /b 1
+          call START-DEMO.cmd --verify-only
+          if not "%ERRORLEVEL%"=="0" exit /b 1
+          if exist data\private exit /b 1
+          if exist .env.local exit /b 1
+          if exist .git exit /b 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CSE-SIET-Windows-x64
+          path: bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
