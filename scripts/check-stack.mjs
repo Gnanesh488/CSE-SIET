@@ -62,21 +62,42 @@ async function isolated(work) {
     stage("apply linked storage migrations");
     execFileSync("docker",["exec","-i","supabase_db_"+id,"psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1"],
       {...opts,input:"CREATE SCHEMA app_private;\n"+sql+"\nNOTIFY pgrst, 'reload schema';\n"});
-    const bucket = "siet-private";
+    const bucket = "siet-private-"+id;
     const key = secret();
     const open = ()=>storageConnection(url,keys.SERVICE_ROLE_KEY,key,bucket);
     const client = ()=>providerClient(url,keys.ANON_KEY);
     const admin = providerClient(url,keys.SERVICE_ROLE_KEY);
-    stage("private bucket and empty revision");
-    ensure(!(await admin.storage.createBucket(bucket,{public:false})).error);
+    // The next project reuses the loopback port. Let closed sockets drain
+    // after synchronous Docker operations and require a fresh service response.
+    await wait(500);
+    stage("wait for new REST schema and require revision zero");
     let ready = false;
-    for(let i=0;i<20 && !ready;i++) {
-      await wait(500);
-      try { ready = await open().read() === null; } catch { /* PostgREST schema reload */ }
+    for(let i=0;i<30 && !ready;i++) {
+      const draft = open();
+      let current;
+      try { current = await draft.read(); }
+      catch { await wait(750); continue; }
+      ensure(current === null && draft.revision === 0 && draft.linkedCapable);
+      ready = true;
     }
     ensure(ready);
+    stage("wait for Storage API and require empty bucket list");
+    let listing;
+    for(let i=0;i<20;i++){
+      listing = await admin.storage.listBuckets();
+      if (!listing.error) break;
+      await wait(750);
+    }
+    ensure(!listing.error && listing.data.length === 0);
+    stage("create and verify private bucket");
+    const created = await admin.storage.createBucket(bucket,{public:false});
+    if (created.error) {
+      // A lost acknowledgement is safe only if this unique bucket exists
+      // and the storage service independently confirms private access.
+      await open().assertPrivateStorage();
+    }
     await open().assertPrivateStorage();
-    return await work({id,open,client,admin});
+    return await work({id,open,client,admin,bucket});
   } finally {
     try { if (started) cli("stop","--no-backup"); }
     finally { rmSync(cwd,{recursive:true,force:true}); }
@@ -88,7 +109,7 @@ async function run() {
   const state = JSON.parse(JSON.stringify(data.state));
   state.register.people[0].photo = "data:image/png;base64,"+randomBytes(48).toString("base64");
   const password = secret();
-  const archive = await isolated(async({id,open,client,admin})=>{
+  const archive = await isolated(async({id,open,client,admin,bucket})=>{
     stage("save and independently read synthetic records");
     const db = open();
     ensure(await db.read() === null);
@@ -101,7 +122,7 @@ async function run() {
     async function restricted() {
       const r = await publicClient.rpc("siet_preview_read",{known_revision:-1});
       ensure(r.error && (r.status === 401 || r.status === 403 || r.status === 404));
-      const files = await publicClient.storage.from("siet-private").list("v1");
+      const files = await publicClient.storage.from(bucket).list("v1");
       ensure(!files.error && files.data.length === 0);
     }
     await restricted();
