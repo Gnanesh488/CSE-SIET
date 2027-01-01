@@ -32,8 +32,10 @@ export function ScheduleUpdates({initial,csrf}:{initial:Notice[];csrf:string}) {
       clearInterval(timer);
     };
   }, [csrf]);
+  if (!updates.length) return null;
   return (
-    <div role="status">
+    <details>
+      <summary>Timetable updates ({updates.length})</summary>
       {updates.map((u) => (
         <p key={u.week} style={{ marginTop: 10 }}>
           <Link
@@ -45,6 +47,6 @@ export function ScheduleUpdates({initial,csrf}:{initial:Notice[];csrf:string}) {
           </Link>
         </p>
       ))}
-    </div>
+    </details>
   );
 }

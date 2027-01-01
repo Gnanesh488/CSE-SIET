@@ -38,10 +38,15 @@ test("populated demo supports mobile faculty and mentor walkthrough", async ({ p
   await expect(nav).toHaveCount(1);
   await expect(page.locator(".sidebar")).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:"test-results/dashboards/faculty-mobile.png"});
   await page.setViewportSize({width:1440,height:1000});
   await expect(nav.getByRole("link",{name:"Internal Marks"})).toBeVisible();
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:"test-results/dashboards/faculty-desktop.png"});
+  const moreTasks=page.getByRole("button",{name:"Show all tasks"});
+  await moreTasks.click();
+  await expect(page.getByRole("button",{name:"Show fewer tasks"})).toHaveAttribute("aria-expanded","true");
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
   await expect(nav).toBeInViewport();

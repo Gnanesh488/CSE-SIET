@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText,
   Layers, Megaphone, UsersRound, type LucideIcon } from "lucide-react";
 import type { Grant } from "@/server/auth/domain";
@@ -16,6 +17,14 @@ const icons=[CalendarDays,ClipboardList,FileText,UsersRound];
 const taskIcons=[ClipboardList,Layers,BookOpen];
 function Tile({Icon,index}:{Icon:LucideIcon;index:number}) {
   return <span className={"dash-icon tone-"+index}><Icon aria-hidden strokeWidth={1.7}/></span>;
+}
+function Rows({children,total,label}:{children:React.ReactNode;total:number;label:string}) {
+  const [expanded,setExpanded]=useState(false);
+  return <>
+    <div className={expanded ? "dash-rows expanded" : "dash-rows"}>{children}</div>
+    {total>3 && <button type="button" className="dash-expand" aria-expanded={expanded}
+      onClick={()=>setExpanded(!expanded)}>{expanded ? "Show fewer" : "Show all"} {label}</button>}
+  </>;
 }
 function clock(time:string) {
   const [hour,minute]=time.split(":");
@@ -57,6 +66,11 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
     [...data.schedule].sort((a,b)=>Number(!!b.markable)-Number(!!a.markable)) : data.schedule;
   const stats=metrics(data,grant,readOnly);
   const greeting=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+  const first=grant.role==="faculty"
+    ? ["Missing or pending marks","Assignment evaluations due","Missing registers"]
+    : grant.role==="student" ? ["Assignments due within 48 hours","Upcoming exams","Mandatory acknowledgements"] : [];
+  const priority=(label:string)=>first.includes(label)?first.indexOf(label):first.length;
+  const tasks=[...data.tasks].sort((a,b)=>priority(a.label)-priority(b.label));
   const taskTotal=data.tasks.reduce((n,t)=>n+t.count,0);
   return <>
     <div className="dash-hero">
@@ -80,7 +94,7 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
           <div className="dash-title"><h2>Today’s classes</h2>
             {has("timetable") && <a href="/app/timetable">View timetable <ArrowUpRight size={17}/></a>}
           </div>
-          <div className="dash-rows">
+          <Rows total={classes.length} label="classes">
             {classes.map((s,i)=>{
               const [start,end]=s.time.split("–");
               const register=attendanceEnabled && grant.role==="faculty" && s.id;
@@ -98,26 +112,26 @@ export default function Dashboard({data,grant,readOnly,name,hour,notices,csrf,at
               </div>;
             })}
             {!data.schedule.length && <p className="dash-empty">No classes scheduled for today.</p>}
-          </div>
+          </Rows>
         </> : <>
           <div className="dash-title"><h2>Quick actions</h2></div>
-          <div className="dash-rows">
+          <Rows total={main.length} label="actions">
             {main.map((d,i)=><a className="dash-row dash-entry" href={d.href} key={d.id}>
               <Tile index={i} Icon={icons[i]}/><b>Open {d.label}</b><ArrowUpRight size={18}/>
             </a>)}
-          </div>
+          </Rows>
         </>}
       </section>
       <section className="dash-panel">
         <div className="dash-title"><h2>Pending tasks <span>{taskTotal}</span></h2></div>
-        <div className="dash-rows">
-          {data.tasks.map((t,i)=><a className="dash-row dash-entry" key={t.label} href={t.path}>
+        <Rows total={tasks.length} label="tasks">
+          {tasks.map((t,i)=><a className="dash-row dash-entry" key={t.label} href={t.path}>
             <Tile index={[0,2,3][i%3]} Icon={taskIcons[i%3]}/>
             <div><b>{t.label}</b><small>{t.count} {t.count===1?"item":"items"}</small></div>
             <ChevronRight size={18}/>
           </a>)}
           {!data.tasks.length && <p className="dash-empty">No pending tasks.</p>}
-        </div>
+        </Rows>
       </section>
     </div>}
     {has("notices") && <section className="dash-panel dash-notices">
