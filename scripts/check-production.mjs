@@ -3,11 +3,29 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 
 const version = JSON.parse(readFileSync("package.json","utf8")).version;
+// Inspect files that can be served publicly, without loading private config.
+const serverOnly = ["SIET_STORAGE_SERVICE_KEY","SIET_STORAGE_KEY_HEX","SIET_NOTICE_TOKEN",
+  "SIET_BACKUP_PASSPHRASE","SIET_RESTORE_KEY_HEX","SIET_RESTORE_SERVICE_KEY",
+  "sandbox-bindings.json","identity-v2.json"];
+let assetsChecked = 0;
+for (const root of [".next/static","public"]) {
+  const entries = readdirSync(root,{withFileTypes:true,recursive:true});
+  assert.ok(entries.some(file=>file.isFile() && file.name.endsWith(".js")));
+  for (const file of entries) {
+    if (!file.isFile()) continue;
+    assert.ok(!/^\.env($|\.)|\.(?:siet|key|pem|dump|pfx|sqlite|sql)$/i.test(file.name),
+      "Private file type in publicly served assets");
+    const content = readFileSync(file.parentPath+"/"+file.name);
+    assert.ok(serverOnly.every(name=>!file.name.includes(name) && !content.includes(name)),
+      "Server-only setting or private file name in publicly served assets");
+    assetsChecked++;
+  }
+}
 const manifest = JSON.parse(readFileSync(".next/server/app-paths-manifest.json", "utf8"));
 const protectedRoutes = Object.keys(manifest).filter(p =>
   p.startsWith("/api/") || p.startsWith("/app/")).sort();
@@ -45,7 +63,7 @@ async function exercise(identity, linked = false) {
     assert.match(r.headers.get("content-security-policy") ?? "",/frame-ancestors 'none'/);
     assert.equal(r.headers.has("set-cookie"),false);
     assert.equal(r.headers.has("x-powered-by"),false);
-    if (path.startsWith("/api/") || path.startsWith("/app"))
+    if (path.startsWith("/api/") || path.startsWith("/app") || path === "/offline-attendance/sw.js")
       assert.match(r.headers.get("cache-control") ?? "",/no-store/);
     if (expected===307) assert.equal(new URL(r.headers.get("location"),origin).href,origin+"/login");
     assert.equal(r.headers.has("content-disposition"),false);
@@ -98,6 +116,10 @@ async function exercise(identity, linked = false) {
       await check(api+"reports",403,"POST",{action});
     await check("/app/reports?tab=history",307);
     await check("/app/campus?area=parents",307);
+    for (const path of ["/.env.local","/data/private/sandbox-bindings.json",
+      "/data/private/identity-v2.json","/backups/database/sample.siet"])
+      await check(path,404);
+    await check("/offline-attendance/sw.js",200);
     assert.match(await check("/verify?id=synthetic-check",200),/No matching sample/);
     assert.deepEqual([...covered].sort(),protectedRoutes,"Add isolation checks for changed application routes");
     return {identity,linked,requests,protectedRoutes:covered.size};
@@ -113,5 +135,5 @@ const profiles = [
   await exercise("supabase-sandbox"),
   await exercise("supabase-dashboard",true),
 ];
-console.log(JSON.stringify({version,requests:profiles.reduce((n,p)=>n+p.requests,0),
+console.log(JSON.stringify({version,assetsChecked,requests:profiles.reduce((n,p)=>n+p.requests,0),
   profiles,productionIsolation:"passed",productionReady:false}));

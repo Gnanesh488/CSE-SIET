@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.32 — 2027-01-01
+
+- Added a disposable Supabase integration test for synthetic sign-in, HOD MFA, private files and recovery into a fresh project.
+- Added separate operator checks for hosted sign-in and 15 sandbox notification routes.
+- Derived the sign-in page and health endpoint release labels from the package version.
+
 ## 2.0.0-dev.31 — 2027-01-01
 
 - Added a read-only semester view using the student's own active CSE record, including recorded and adjusted attendance, submitted IA components, published results, backlogs and GPA exclusions.

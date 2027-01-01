@@ -4,6 +4,10 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
+## Supabase and notification checks · 2.0.0-dev.32
+
+[Provider validation](docs/implementation/provider-validation.md) covers disposable Supabase services in CI, a separate hosted sign-in check and sandbox receipt checks across five channels and three languages. Hosted checks need a private SIET test environment.
+
 ## Personal semester records and linked identity checks · 2.0.0-dev.31
 
 CSE students with an active profile can open **My semester record** to compare attendance, IA marks, published university results and credit averages. The [student and operator guide](docs/implementation/student-progress.md) explains access, result selection and the optional read-only Supabase connection. Production sign-in stays disabled.
