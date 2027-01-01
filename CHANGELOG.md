@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev.31 — 2027-01-01
+
+- Added a read-only semester view using the student's own active CSE record, including recorded and adjusted attendance, submitted IA components, published results, backlogs and GPA exclusions.
+- Added an optional connection to the linked sandbox dashboard and a read-only account binding check. Limited provider requests to ten seconds per request and disabled redirects.
+- Extended production isolation tests to the personal semester route. Added tests for 24 students, revaluation, withdrawal, access changes and the installed Supabase client.
+
 ## 2.0.0-dev.30 — 2027-01-01
 
 - Added HOD delivery counts grouped by IST queue date, transport, channel, topic and status. Included overdue checks in the dashboard.

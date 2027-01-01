@@ -26,7 +26,7 @@ The output excludes recipients, message bodies, receipt identifiers and file pat
 
 ## Verify the compiled app
 
-Run `npm run check` on a clean checkout. The production test starts three disposable loopback servers in sequence. It checks 55 responses per configuration, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
+Run `npm run check` on a clean checkout. The production test starts three disposable loopback servers in sequence. It checks 55 responses per configuration in dev.30 and 56 in dev.31, including denied imports, exports, saved report downloads, timetable notices, private page redirects and sample document verification. The test compares the requested routes with the compiled API and private page inventory. Newly added routes must have an explicit test.
 
 | Configuration | Expected behavior |
 | --- | --- |

@@ -43,7 +43,7 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
       throw Error("Incompatible preview storage configuration.");
     if (!shared.sietDatabase) {
       const auth = linked ? sandbox() : undefined;
-      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify) : undefined);
+      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify,process.env.SIET_LINKED_STUDENT_PROGRESS === "1") : undefined);
       shared.sietDatabaseMode = mode;
       shared.sietDatabase = connect;
       if (process.env.SIET_REPORT_WORKER === "external") return connect();

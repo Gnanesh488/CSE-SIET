@@ -7,6 +7,8 @@ import { build, update } from "@/server/campus/service";
 import { context } from "@/server/campus/core";
 import { attendance, record } from "@/server/attendance/service";
 import { assessments } from "@/server/assessments/service";
+import { studentProgress } from "@/server/integration/student-progress";
+import { identitySummary } from "@/server/integration/identity-links";
 import { home } from "@/server/reports/service";
 import { reconcile } from "@/server/auth/recovery";
 import { parseAccounts } from "@/server/auth/domain";
@@ -160,6 +162,57 @@ describe("Isolated CSE demo", () => {
     expect(other).toEqual(overview(revised,d.students[12],d.now+501));
     expect(other.progress).not.toEqual(before.progress);
   },15000);
+
+  it("matches semester totals and scopes the 24 personal statements to their own records", () => {
+    for (const user of d.students) {
+      const record=studentProgress(d.state,user,d.now)!;
+      expect(record.terms).toHaveLength(1);
+      const term=record.terms[0];
+      expect(term.subjects).toHaveLength(6);
+      const grades=build(d.state,user,d.now,"exams").screen.tables.find(t=>t.title==="Academic progress")!.rows;
+      expect([term.sgpa,term.cgpa]).toEqual(grades[0].slice(3,5));
+      const encoded=JSON.stringify(record);
+      for(const person of d.students) expect(encoded).not.toContain(person.person.id);
+      expect(encoded).not.toMatch(/guardian|@example|history|draft|password|reason|receipt/i);
+      const offers=term.subjects.flatMap(r=>r.offers);
+      expect(offers.some(o=>o.attendance && o.attendance.total>0)).toBe(true);
+      expect(offers.every(o=>o.internal.components.length===3)).toBe(true);
+    }
+  },20000);
+  it("keeps the previous published result during revaluation and withholds withdrawn and draft rows", () => {
+    const state=structuredClone(d.state), user=d.students[12];
+    const events=state.campus!.events;
+    const prior=events.find(e=>e.kind==="result" && e.v.student===user.person.id)!;
+    const before=studentProgress(state,user,d.now);
+    events.push({...prior,id:"draft-review",v:{...prior.v,attempt:"Revaluation",grade:"UNRELEASED"}});
+    expect(studentProgress(state,user,d.now)).toEqual(before);
+    events.push({...prior,kind:"publishResult",ref:"draft-review",id:"approve-review",v:{}});
+    expect(JSON.stringify(studentProgress(state,user,d.now))).toContain("UNRELEASED");
+    events.push({...prior,kind:"withdrawResult",ref:"draft-review",id:"withdraw-review",v:{}});
+    expect(studentProgress(state,user,d.now)).toEqual(before);
+  });
+  it("denies non-students, first-year records, ambiguous or detached profiles and invalid pins",()=>{
+    const state=structuredClone(d.state), user=d.students[0];
+    for (const actor of [d.faculty[0],d.hod,d.office,d.admin,d.coordinator,d.lab])
+      expect(studentProgress(state,actor,d.now)).toBeNull();
+    const id=user.account.id;
+    const profile=state.register!.people.find(p=>p.owner===id)!;
+    const binding={identifier:user.account.identifier,accountId:id,subject:crypto.randomUUID(),email:"person@example.invalid"};
+    expect(identitySummary(state,[binding],d.now).ok).toBe(true);
+    const account=state.accounts.find(a=>a.id===id)!;
+    account.disabled=true;
+    expect(studentProgress(state,user,d.now)).toBeNull();
+    expect(identitySummary(state,[binding],d.now)).toMatchObject({ok:false,totals:{unavailable:1}});
+    account.disabled=false;
+    state.register!.people.push({...profile,id:"duplicate"});
+    expect(studentProgress(state,user,d.now)).toBeNull();
+    expect(identitySummary(state,[binding],d.now)).toMatchObject({ok:false,totals:{invalidStudentLinks:1}});
+    state.register!.people.pop();
+    profile.data.semester="2";
+    expect(studentProgress(state,user,d.now)).toBeNull();
+    delete profile.owner;
+    expect(studentProgress(state,user,d.now)).toBeNull();
+  });
 
   it("leaves a live attendance register and guards student and mentor scope", () => {
     const { now, faculty, students } = d;

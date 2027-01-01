@@ -1,3 +1,4 @@
+import { inspectIdentityLinks } from "@/server/integration/identity-links";
 import { linkedIdentity, type Provider } from "@/server/auth/supabase";
 import { academicDemo } from "../../scripts/demo/academics";
 import { populateCampus } from "../../scripts/demo/campus";
@@ -245,6 +246,22 @@ describe("linked storage", () => {
     const {token,session}=user;
     expect(session.expires-Date.now()).toBeLessThanOrEqual(300000);
     expect(app.overview(token,"invalid")).toBeNull();
+    expect(app.studentStatement(token,session.csrf)).toBeNull();
+    const storage=bucket().provider;
+    const inspected=await inspectIdentityLinks(repository(rpc,key,storage),[binding]);
+    expect(inspected).toMatchObject({ok:true,totals:{privileged:1,studentProfiles:1}});
+    expect(JSON.stringify(inspected)).not.toMatch(/SYN001|example.invalid|Test student/);
+    expect((await inspectIdentityLinks(repository(rpc,key,storage),[{...binding,accountId:"wrong"}])).ok).toBe(false);
+    const enabled=await connection(repository(rpc,key),linkedIdentity([binding],verify,true))();
+    const scoped=await enabled.login("SYN001",replacement,"123456");
+    if (!scoped || typeof scoped==="string") throw Error("Expected scoped student");
+    expect(enabled.studentStatement(scoped.token,"bad")).toBeNull();
+    expect(enabled.studentStatement(scoped.token,scoped.session.csrf)?.terms).toEqual([]);
+    expect(enabled.assessments(scoped.token)).toBeNull();
+    expect(enabled.attendance(scoped.token)).toBeNull();
+    const switched=await enabled.switch(scoped.token,scoped.session.csrf,"g2");
+    expect(enabled.studentStatement(scoped.token,scoped.session.csrf)).toBeNull();
+    expect(enabled.studentStatement(scoped.token,switched!.csrf)).toBeNull();
     expect(app.overview(token,session.csrf)?.metrics.length).toBeGreaterThan(0);
     const hod=await app.switch(token,session.csrf,"g2");
     expect(app.overview(token,session.csrf)).toBeNull();

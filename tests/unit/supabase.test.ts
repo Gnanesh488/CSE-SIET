@@ -54,6 +54,32 @@ describe("Supabase sandbox verification", () => {
       fromSandbox("http://example.invalid", "invalid", [binding]),
     ).toThrow();
   });
+  it("uses the installed SDK for password sign-in and verifies the returned identity on a separate request",async()=>{
+    const user={id:binding.subject, email:binding.email, email_confirmed_at:"2027-01-01T00:00:00Z",factors:[]};
+    const calls:string[]=[];
+    const origin="https://synthetic.supabase.co";
+    const request=vi.fn(async(input:string, init:RequestInit)=>{
+      const url=new URL(input);
+      if (url.origin!==origin || init.redirect!=="error" || init.cache!=="no-store" || !init.signal)
+        throw Error("Unexpected sandbox request");
+      calls.push(url.pathname);
+      if(url.pathname==="/auth/v1/token")
+        return Response.json({access_token:"synthetic-access",refresh_token:"synthetic-refresh",
+          token_type:"bearer",expires_in:3600,user});
+      if(url.pathname==="/auth/v1/user") return Response.json(user);
+      if(url.pathname==="/auth/v1/logout") return new Response(null,{status:204});
+      throw Error("Unexpected endpoint");
+    });
+    vi.stubGlobal("fetch",request);
+    try {
+      const auth=fromSandbox(origin,"sb_publishable_synthetic",[binding]);
+      expect(await auth(binding.identifier,password,false)).toBe("verified");
+      expect(calls.slice(0,2)).toEqual(["/auth/v1/token","/auth/v1/user"]);
+      expect(await auth(binding.identifier,password,true)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("requires verified subject and email, then TOTP and AAL2", async () => {
     const { auth, provider } = mock();
     expect(await provider("TEST", password, true)).toBe("mfa");

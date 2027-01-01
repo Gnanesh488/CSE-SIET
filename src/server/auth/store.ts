@@ -1,3 +1,4 @@
+import { studentProgress, studentRecord } from "../integration/student-progress";
 import { validResponsibility } from "@/shared/responsibilities";
 import { dates as reportCalendar } from "../reports/sources";
 import { change as reportingChange, due, tick, workspace, generateBatch, reportTasks } from "../reports/service";
@@ -155,6 +156,7 @@ export class SyntheticStore {
     campus?: State["campus"],
     reporting?: State["reporting"],
     private linkedOverview = false,
+    private linkedStudentProgress = false,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -190,6 +192,7 @@ export class SyntheticStore {
     // A staged login must use the same provider as the owning store.
     draft.provider = this.provider;
     draft.linkedOverview = this.linkedOverview;
+    draft.linkedStudentProgress = this.linkedStudentProgress;
     draft.index = this.index;
     draft.state = this.state; // Domain writes clone state before mutations.
     draft.sessions = structuredClone(this.sessions);
@@ -454,10 +457,27 @@ export class SyntheticStore {
     this.commit(next);
     return output;
   }
+  private progressActor(token: string | undefined, csrf: string) {
+    const actor = this.find(token);
+    if (!actor || actor.session.csrf !== csrf || actor.active.role !== "student" ||
+        actor.active.department?.id !== CSE.id ||
+        (this.provider && !(this.linkedOverview && this.linkedStudentProgress))) return null;
+    return actor;
+  }
+  hasStudentProgress(token: string | undefined, csrf: string) {
+    const actor = this.progressActor(token, csrf);
+    return !!actor && !!studentRecord(this.state, actor.account.id);
+  }
+  studentStatement(token: string | undefined, csrf: string) {
+    const actor = this.progressActor(token, csrf);
+    return actor ? studentProgress(this.state, actor, this.clock()) : null;
+  }
   private dashboard = dashboardReader();
   overview(token: string | undefined, csrf: string) {
     const actor = this.find(token);
     if (!actor || (this.provider && !this.linkedOverview) || actor.session.csrf !== csrf) return null;
+    if (this.provider && actor.active.role === "student" &&
+        !studentRecord(this.state, actor.account.id)) return null;
     const now = this.clock();
     const result = this.dashboard(this.state, actor, now);
     if (!this.provider) {

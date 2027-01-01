@@ -27,7 +27,7 @@ async function exercise(identity, linked = false) {
       SIET_SUPABASE_URL:"https://unconfigured.invalid", SIET_SUPABASE_PUBLISHABLE_KEY:marker,
       SIET_STORAGE_KEY_HEX:marker, SIET_STORAGE_BUCKET:"synthetic-private",
       SIET_NOTICE_MODE:linked ? "sandbox" : "simulate", SIET_NOTICE_URL:"http://127.0.0.1:1",
-      SIET_IDENTITY_MODE:identity, SIET_STORAGE_MODE:linked ? "supabase-preview" : "local", SIET_NOTICE_TOKEN:marker,
+      SIET_LINKED_STUDENT_PROGRESS:"1", SIET_IDENTITY_MODE:identity, SIET_STORAGE_MODE:linked ? "supabase-preview" : "local", SIET_NOTICE_TOKEN:marker,
       SIET_STORAGE_SERVICE_KEY:marker, SIET_REPORT_WORKER:"external"},
   });
   const stopped = once(server,"exit");
@@ -85,7 +85,7 @@ async function exercise(identity, linked = false) {
       await check(api+name,403,"POST");
     }
     await check(api+"reports",403,"POST");
-    for(const suffix of ["","/academics","/assessments","/attendance","/campus","/courses","/records","/reports","/timetable"])
+    for(const suffix of ["","/academics","/assessments","/attendance","/campus","/courses","/records","/reports","/timetable","/progress"])
       await check("/app"+suffix,307);
     for (const name of ["campus?area=parents&xlsx=1","campus?area=nba&bundle=1",
       "campus?area=documents&file=sample","records?template=student","assessments?xlsx=1",

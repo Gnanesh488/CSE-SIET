@@ -828,6 +828,14 @@ test("planner prepares subjects, independent HOD publishes, linked accounts see 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await student.getByRole("link", {name:"My semester record"}).click();
+  await expect(student.getByRole("heading", {name:"My semester record"})).toBeVisible();
+  await student.locator("summary").first().click();
+  await expect(student.getByText(/Actual · /).first()).toContainText("0.00%");
+  await expect(student.getByText("33.00/50", {exact:true}).first()).toBeVisible();
+  expect(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await hod.goto("/app/progress");
+  await expect(hod).toHaveURL(/\/app$/);
   await scheduler.close();
   await facultyContext.close();
   for (const p of [hod, coord, student]) await p.close();

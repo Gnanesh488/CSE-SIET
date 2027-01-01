@@ -34,6 +34,7 @@ const subscribe = () => () => {};
 export default function Workspace({
   initial,
   dashboard,
+  studentProgress,
   notices,
   demo,
   external,
@@ -41,6 +42,7 @@ export default function Workspace({
   demo?: boolean;
   initial: PublicSession;
   dashboard: Overview | null;
+  studentProgress: boolean;
   notices: Notice[];
   external: boolean;
 }) {
@@ -134,6 +136,10 @@ export default function Workspace({
             Manage your active role and department context.
           </p>
           <nav className="hub-nav" aria-label="Academic modules">
+            {studentProgress && (
+              <Link className="secondary" style={{ width: "fit-content", marginTop: 16 }}
+                prefetch={false} href="/app/progress">My semester record</Link>
+            )}
             {!external && (
               <Link className="secondary" style={{ width: "fit-content", marginTop: 16 }}
                 prefetch={false} href="/app/reports">Reports and automation</Link>

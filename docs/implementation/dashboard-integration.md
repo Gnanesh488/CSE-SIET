@@ -32,6 +32,8 @@ Local burst results vary across runs. The three-second dashboard target remains 
 
 ## Connect sandbox identity to the linked workspace
 
+These instructions describe the default read-only scope. From dev.31, operators can separately enable the [student semester view](student-progress.md) after checking the identity mappings.
+
 The standard local preview is unchanged. The older `supabase-sandbox` mode verifies identity only. The new `supabase-dashboard` mode is opt-in and read-only. It requires linked database migration 016 and a dedicated synthetic project.
 
 1. Prepare the isolated database with the [linked storage guide](data-files-jobs.md) using local synthetic sign-in. Verify the import before changing the web process. Use only existing synthetic identities and synthetic records.

@@ -8,14 +8,18 @@ export type Provider = (
   code?: unknown,
 ) => Promise<"verified" | "mfa" | null>;
 type Binding = { identifier: string; subject: string; email: string };
-export type LinkedIdentity = { bind: (accounts: Account[]) => Provider };
-export function linkedIdentity(raw: unknown, verify: Provider): LinkedIdentity {
+export type LinkedIdentity = { studentProgress?: boolean; bind: (accounts: Account[]) => Provider };
+export function pinnedBindings(raw: unknown) {
   const rows = bindings(raw) as (Binding & {accountId?:string})[];
   const pins = new Map(rows.map(r=>[r.identifier,r.accountId]));
   const ids = new Set(pins.values());
   if (ids.size !== rows.length || [...ids].some(id=>typeof id !== "string" || !id.trim()))
     throw Error("Pin each sandbox subject to a distinct synthetic account ID.");
-  return {bind(accounts) {
+  return pins;
+}
+export function linkedIdentity(raw: unknown, verify: Provider, studentProgress = false): LinkedIdentity {
+  const pins = pinnedBindings(raw);
+  return {studentProgress, bind(accounts) {
     const matched = new Set(accounts.filter(a=>pins.get(a.identifier)===a.id).map(a=>a.identifier));
     return (identifier,password,mfa,code) => matched.has(identifier)
       ? verify(identifier,password,mfa,code) : Promise.resolve(null);
@@ -123,6 +127,9 @@ export function fromSandbox(
     throw Error("Missing sandbox configuration");
   return sandboxProvider(bindings(raw), () =>
     createClient(url, key, {
+      global: {fetch: (input, init) => fetch(input, {
+        ...init, redirect:"error", cache:"no-store", signal:AbortSignal.timeout(10000),
+      })},
       auth: {
         autoRefreshToken: false,
         persistSession: false,

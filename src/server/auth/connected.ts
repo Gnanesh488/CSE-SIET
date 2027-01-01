@@ -43,7 +43,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
         accounts, Date.now,
         () => { throw Error("Unstaged database write."); },
         state.audit, identity?.bind(accounts), state.register, state.academics, state.courses,
-        state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity,
+        state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity, identity?.studentProgress === true,
       );
       const wrapped = new Proxy(store, {
         get(target, key) {
