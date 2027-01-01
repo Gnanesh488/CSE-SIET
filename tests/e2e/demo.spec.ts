@@ -232,9 +232,10 @@ test("CSE tools work from the phone menu and parent sign-in stays separate",asyn
   await expect(teacher.locator("article").filter({hasText:"Data Structures"}).filter({hasText:"1 of 9 submitted"})).toHaveCount(1);
   await teacher.getByRole("button",{name:"New exam"}).click();
   const composer=teacher.getByRole("dialog");
-  await composer.getByLabel("Class",{exact:true}).selectOption({index:1});
+  await expect(composer).toBeVisible();
+  await composer.getByRole("combobox",{name:"Class",exact:true}).selectOption({index:1});
   await composer.getByLabel("Exam title").fill("Queue practice");
-  await composer.getByLabel("Reuse a question").selectOption({index:1});
+  await composer.getByRole("combobox",{name:"Reuse a question",exact:true}).selectOption({index:1});
   await composer.getByRole("button",{name:"Save",exact:true}).click();
   await expect(teacher.getByRole("heading",{name:"Queue practice",exact:true})).toBeVisible();
   await teacher.context().close();

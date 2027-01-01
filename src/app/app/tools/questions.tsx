@@ -14,7 +14,7 @@ export default function Questions({bank}:{bank:Question[]}){
   return <>
     <input type="hidden" name="paper" value={JSON.stringify(list)}/>
     {!!bank.length&&<label>Reuse a question
-      <select value="" onChange={e=>append(bank[Number(e.target.value)])} disabled={list.length>=40}>
+      <select aria-label="Reuse a question" value="" onChange={e=>append(bank[Number(e.target.value)])} disabled={list.length>=40}>
         <option value="" disabled>Choose from my question bank</option>
         {bank.map((q,i)=><option key={i} value={i}>{q.prompt}</option>)}
       </select>

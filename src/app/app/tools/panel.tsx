@@ -1,12 +1,14 @@
 "use client";
-import {useState,useRef,useEffect,useCallback,type FormEvent} from "react";
+import {useState,useRef,useEffect,useCallback,useSyncExternalStore,type FormEvent} from "react";
 import {RefreshCw,X} from "lucide-react";
 import {features,type Action,type Card,type ToolPage} from "@/shared/tools";
 import type {Input} from "@/shared/campus";
 import Questions from "./questions";
 
+const subscribe=()=>()=>{};
+
 function Field({f}:{f:Input}){
-  const common={name:f.key,required:!f.optional,defaultValue:f.initial};
+  const common={"aria-label":f.label,name:f.key,required:!f.optional,defaultValue:f.initial};
   if(f.type==="choice"||f.type==="multiple")return <fieldset className="question">
     <legend>{f.label}</legend>
     {f.options?.map(([value,label])=><label className="tool-option" key={value}>
@@ -53,30 +55,34 @@ function Clock({end,offset}:{end:number;offset:number}){
 }
 
 export default function Panel({initial,csrf}:{initial:ToolPage;csrf:string}){
+  const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
   const [page,set]=useState(initial),[query,find]=useState(""),[busy,wait]=useState(false);
   const [error,fail]=useState(""),[notice,say]=useState(""),[editing,edit]=useState<Open>();
   const [denied,deny]=useState(false);
-  const dialog=useRef<HTMLDialogElement>(null),lock=useRef(false);
+  const dialog=useRef<HTMLDialogElement>(null),lock=useRef<"read"|"write"|null>(null),serial=useRef(0);
   const [offset,adjust]=useState(0);
   const {tool,groups}=page;
   const load=useCallback(async (action?:Action,values:Record<string,string>={},silent=false)=>{
-    if(lock.current)return;
-    lock.current=true;
+    if(lock.current==="write"||(!action&&lock.current))return;
+    lock.current=action?"write":"read";
+    const request=++serial.current;
     if(!silent){wait(true);fail("");say("");}
     try{
       const path="/api/v1/tools?view="+tool;
       const r=await fetch(path,{method:action?"POST":"GET",cache:"no-store",signal:AbortSignal.timeout(20000),
         headers:{"x-csrf-token":csrf,"Content-Type":"application/json"},
         body:action?JSON.stringify({tool,id:action.id,values,key:crypto.randomUUID()}):undefined});
+      if(request!==serial.current)return;
       if(r.status===403){deny(true);return;}
       const next=await r.json();
+      if(request!==serial.current)return;
       if(!r.ok){fail(next.error);return;}
       adjust(next.now-Date.now());
       set(next);
       if(action){edit(undefined);find("");say("Saved.");}
       if(!action&&!silent)say("Up to date.");
-    }catch{fail("Could not confirm the latest records. Reconnect and refresh.");}
-    finally{lock.current=false;if(!silent)wait(false);}
+    }catch{if(request===serial.current)fail("Could not confirm the latest records. Reconnect and refresh.");}
+    finally{if(request===serial.current){lock.current=null;if(!silent)wait(false);}}
   },[tool,csrf]);
   useEffect(()=>{
     if(editing||denied||page.secret)return;
@@ -103,10 +109,10 @@ export default function Panel({initial,csrf}:{initial:ToolPage;csrf:string}){
   const shown=groups.map(g=>({...g,cards:g.cards.filter(c=>!query||
     [c.title,c.sub,c.status].join(" ").toLowerCase().includes(query.trim().toLowerCase()))}));
   return <main className="simple">
-    <div className="tool-line"><h1>{features[tool][0]}</h1><button aria-label="Refresh" onClick={()=>load()} disabled={busy}><RefreshCw size={17}/></button></div>
+    <div className="tool-line"><h1>{features[tool][0]}</h1><button aria-label="Refresh" onClick={()=>load()} disabled={!ready||busy}><RefreshCw size={17}/></button></div>
     <p>{page.intro}</p>
     {!!page.actions.length&&<div className="tool-line tool-buttons">
-      {page.actions.map((a,i)=><button key={a.id} className={i?"":"fill"} onClick={()=>open({action:a})} disabled={busy}>{a.label}</button>)}
+      {page.actions.map((a,i)=><button key={a.id} className={i?"":"fill"} onClick={()=>open({action:a})} disabled={!ready||busy}>{a.label}</button>)}
     </div>}
     {!editing&&error&&<p role="alert">{error}</p>}
     <p role="status">{notice}</p>
@@ -116,18 +122,18 @@ export default function Panel({initial,csrf}:{initial:ToolPage;csrf:string}){
     {!!page.stats.length&&<div className="tool-stats">{page.stats.map(([label,value])=>
       <div key={label} className="tool-box">{label}<strong>{value}</strong></div>)}</div>}
     {groups.some(g=>g.cards.length>4)&&<input aria-label="Search records" type="search" placeholder="Search records" value={query} onChange={e=>find(e.target.value)}/>}
-    {shown.map(g=><Group {...g} key={g.label} busy={busy} open={open}/>)}
+    {shown.map(g=><Group {...g} key={g.label} busy={!ready||busy} open={open}/>)}
     {!shown.some(g=>g.cards.length)&&<p className="tool-box">{query?"No matches.":"Nothing to show yet."}</p>}
     <dialog ref={dialog} aria-labelledby="task-title" onCancel={e=>{e.preventDefault();if(!busy)edit(undefined);}}>
       {editing&&<form onSubmit={submit}>
         <div className="tool-line"><h2 id="task-title">{editing.action.label}</h2>
-          <button type="button" aria-label="Close" onClick={()=>edit(undefined)} disabled={busy}><X size={18}/></button></div>
+          <button type="button" aria-label="Close" onClick={()=>edit(undefined)} disabled={!ready||busy}><X size={18}/></button></div>
         {editing.title&&<p>{editing.title}</p>}
         {editing.ends&&<Clock end={editing.ends} offset={offset}/>}
         {editing.action.confirm&&<p>{editing.action.confirm}</p>}
         {editing.action.fields.map(f=>f.key==="paper"?<Questions key={f.key} bank={page.bank??[]}/>:<Field key={f.key} f={f}/>)}
         {error&&<p role="alert">{error}</p>}
-        <button className="fill" disabled={busy}>{editing.action.id.startsWith("take:")?"Submit exam":editing.action.confirm?"Confirm":"Save"}</button>
+        <button className="fill" disabled={!ready||busy}>{editing.action.id.startsWith("take:")?"Submit exam":editing.action.confirm?"Confirm":"Save"}</button>
       </form>}
     </dialog>
   </main>;
