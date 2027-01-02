@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 
 const version = JSON.parse(readFileSync("package.json","utf8")).version;
 // Inspect files that can be served publicly, without loading private config.
-const serverOnly = ["SIET_RESEND_KEY","SIET_TWILIO_KEY_SECRET","SIET_TWILIO_KEY_SID",
+const serverOnly = ["SIET_HOSTED_DEMO","SIET_SUPABASE_PUBLISHABLE_KEY",".env.hosting","SIET_RESEND_KEY","SIET_TWILIO_KEY_SECRET","SIET_TWILIO_KEY_SID",
   "SIET_WHATSAPP_NUMBER","SIET_SMS_NUMBER",".env.providers.local","SIET_STORAGE_SERVICE_KEY","SIET_STORAGE_KEY_HEX","SIET_NOTICE_TOKEN",
   "SIET_BACKUP_PASSPHRASE","SIET_RESTORE_KEY_HEX","SIET_RESTORE_SERVICE_KEY",
   "sandbox-bindings.json","identity-v2.json","accounts.credentials.json","current-cse.json"];

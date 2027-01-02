@@ -1,0 +1,31 @@
+# Import manually only after preparing an isolated fictional Supabase project.
+services:
+  - type: web
+    name: siet-cse-demo
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /api/v1/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: SIET_HOSTED_DEMO
+        value: cse-fictional-v1
+      - key: SIET_NOTICE_MODE
+        value: simulate
+      - key: SIET_STORAGE_BUCKET
+        value: siet-cse-demo
+      - key: SIET_SUPABASE_URL
+        sync: false
+      - key: SIET_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SIET_STORAGE_SERVICE_KEY
+        sync: false
+      - key: SIET_STORAGE_KEY_HEX
+        sync: false

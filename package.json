@@ -1,6 +1,6 @@
 {
   "name": "cse-siet",
-  "version": "2.0.0-dev.39",
+  "version": "2.0.0-dev.40",
   "private": true,
   "description": "SIET Department Management System — Synthetic CSE department workspace",
   "engines": {
@@ -10,6 +10,11 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
+    "start:render": "node scripts/start-render.mjs",
+    "hosting:init": "node scripts/hosting.mjs init",
+    "hosting:seed": "node scripts/hosting.mjs seed",
+    "hosting:check": "node scripts/hosting.mjs check",
+    "hosting:delivery": "node scripts/hosting.mjs delivery",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint src scripts tests",
     "typecheck": "next typegen && tsc --noEmit",

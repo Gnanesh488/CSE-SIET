@@ -41,8 +41,9 @@ export function objectMapper(secret: Buffer, seal: Cipher, open: Cipher, storage
   const identify = (content: string) => createHmac("sha256",secret)
     .update("siet-object-v1/").update(content).digest("hex");
   return async function map(rows: Record<string, string>, direction: "read" | "write") {
-    let checked = false;
     const downloaded = new Map<string,string>();
+    const update: Array<()=>void> = [];
+    const transfers = new Map<string,()=>Promise<void>>();
     for (const ref of Object.keys(rows)) {
       const field = ref.startsWith("attachment:") ? "bytes" : ref.startsWith("person:") ? "photo" : null;
       if (!field) continue;
@@ -57,24 +58,30 @@ export function objectMapper(secret: Buffer, seal: Cipher, open: Cipher, storage
       const id = direction === "write" ? identify(value) : value.sietFile;
       if (typeof id !== "string" || !/^[0-9a-f]{64}$/.test(id)) throw Error("Invalid file reference.");
       const path = "v1/" + id + ".bin";
-      if (!checked) { await storage.assertPrivate(); checked = true; }
-      if (direction === "write" && !known.has(id)) {
-        // An existing object or a lost upload response is safe only after
-        // authenticated readback. Never overwrite an earlier version.
-        try { await storage.put(path, Buffer.from(seal(path, value), "base64")); }
-        catch { /* Verify the existing object below. */ }
-      }
-      if (direction === "read" || !known.has(id)) {
-        if (!downloaded.has(id)) {
+      if ((direction === "read" || !known.has(id)) && !transfers.has(id)) {
+        transfers.set(id, async () => {
+          if (direction === "write") {
+            try { await storage.put(path, Buffer.from(seal(path, value), "base64")); }
+            catch { /* Only accept an existing upload after authenticated readback. */ }
+          }
           const bytes = await storage.get(path);
           const content = open(path, bytes.toString("base64"));
           if (identify(content) !== id) throw Error("Attachment integrity check failed.");
           downloaded.set(id, content);
           known.add(id);
-        }
+        });
       }
-      item[field] = direction === "read" ? downloaded.get(id) : { sietFile: id };
-      rows[ref] = JSON.stringify(item);
+      update.push(()=>{
+        item[field] = direction === "read" ? downloaded.get(id) : { sietFile: id };
+        rows[ref] = JSON.stringify(item);
+      });
     }
+    if(update.length) await storage!.assertPrivate();
+    // Bound concurrent transfers on small hosts. Shared references fetch once.
+    const queue=Array.from(transfers.values());
+    for(let i=0;i<queue.length;i+=6) {
+      await Promise.all(queue.slice(i,i+6).map(transfer=>transfer()));
+    }
+    for(const apply of update) apply();
   };
 }

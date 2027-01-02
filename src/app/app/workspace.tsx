@@ -6,8 +6,8 @@ import OverviewPanel from "./overview";
 import "./overview.css";
 import "./dashboard.css";
 
-export default function Workspace({initial,dashboard,external,demo,notices,attendanceEnabled}:{
-  initial:PublicSession; dashboard:Overview|null; external:boolean; demo:boolean;
+export default function Workspace({initial,dashboard,external,demo,hosted,notices,attendanceEnabled}:{
+  initial:PublicSession; dashboard:Overview|null; external:boolean; demo:boolean; hosted:boolean;
   notices:Notice[]; attendanceEnabled:boolean;
 }) {
   const {active,csrf}=initial;
@@ -18,7 +18,7 @@ export default function Workspace({initial,dashboard,external,demo,notices,atten
           <p>No academic overview is available for this account.</p></section>}
     {!external && ["admin","hod"].includes(active.role) &&
       <div id="accounts"><Access key={active.id} csrf={csrf}/></div>}
-    <footer className="demo-caption">{demo ? "LOCAL DEMO / FICTIONAL RECORDS" :
+    <footer className="demo-caption">{hosted ? "HOSTED DEMO / FICTIONAL RECORDS" : demo ? "LOCAL DEMO / FICTIONAL RECORDS" :
       external ? "Linked sandbox · 5-minute session · Synthetic records only" :
       "Local preview · Synthetic records only"}</footer>
   </main>;

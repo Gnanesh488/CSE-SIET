@@ -1,6 +1,6 @@
 import { version } from "../../../package.json";
 import { redirect } from "next/navigation";
-import { demoMode, getSession, getStore } from "@/server/auth/runtime";
+import { hosted, demoMode, getSession, getStore } from "@/server/auth/runtime";
 import { accountChoices } from "@/shared/demo-roster";
 import LoginForm from "./login-form";
 export const dynamic = "force-dynamic";
@@ -52,17 +52,17 @@ export default async function LoginPage() {
       <section className="login-content">
         <div className="login-card">
           <div className="status-chip">
-            <span /> {!store ? "SERVICE UNAVAILABLE" : demoMode ? "LOCAL DEMO · FICTIONAL RECORDS" : "DEVELOPMENT PREVIEW"}
+            <span /> {!store ? "SERVICE UNAVAILABLE" : hosted ? "HOSTED DEMO · FICTIONAL RECORDS" : demoMode ? "LOCAL DEMO · FICTIONAL RECORDS" : "DEVELOPMENT PREVIEW"}
           </div>
           <h2>Sign in</h2>
           <p className="muted">
-            {!store ? "The department workspace is unavailable." : demoMode ? "50 students · 10 faculty · CSE only. Use the password from the local terminal. Changes stay on this computer." : store?.external
+            {!store ? "The department workspace is unavailable." : hosted ? "CSE only. Use the demo credentials supplied by the organiser. Changes are shared across devices." : demoMode ? "50 students · 10 faculty · CSE only. Use the password from the local terminal. Changes stay on this computer." : store?.external
               ? "Use your linked Supabase sandbox credentials."
               : "Use your locally generated synthetic identifier and password."}
           </p>
           <LoginForm
-            demo={demoMode}
-            choices={demoMode ? accountChoices() : []}
+            hosted={hosted} demo={demoMode || hosted}
+            choices={demoMode || hosted ? accountChoices() : []}
             enabled={Boolean(store)}
             external={!!store?.external}
           />

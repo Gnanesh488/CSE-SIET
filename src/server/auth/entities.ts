@@ -50,6 +50,48 @@ const schema = node("workspace", {
   }),
 });
 
+// Keep the hosted demo's encrypted manifest small. Ordinary linked snapshots
+// retain their original format. Group append-only histories by stable position,
+// keeping uploads individually addressable by the private bucket adapter.
+const compact = node("workspace", {
+  accounts: each("account"), audit: each("audit_page"),
+  register: node("register",{people:each("person")}),
+  academics: node("academics"), courses:node("courses"), calendar:node("calendar"),
+  attendance:node("attendance",{records:each("register_sheet")}),
+  assessments:each("gradebook"), reporting:node("reporting",{runs:each("snapshot")}),
+  campus:node("campus",{events:each("event_page",{files:each("attachment")})}),
+});
+function pages<T>(items: T[]) {
+  const result:T[][] = [];
+  for(let i=0;i<items.length;i+=64) result.push(items.slice(i,i+64));
+  return result;
+}
+function pack(state: State) {
+  const events=pages(state.campus?.events ?? []).map(batch=>({
+    entries:batch.map(({files,...event})=>({...event,count:files.length})),
+    files:batch.flatMap(e=>e.files),
+  }));
+  return {...state, format:"cse-v1", audit:pages(state.audit),
+    campus:state.campus && {...state.campus,events}};
+}
+function unpack(packed: ReturnType<typeof pack>): State {
+  const {format,audit,campus,...rest}=packed;
+  if(format!=="cse-v1") throw Error("Unexpected workspace format.");
+  const events=campus?.events.flatMap(({entries,files})=>{
+    let start=0;
+    const restored=entries.map(({count,...entry})=>{
+      if(!Number.isSafeInteger(count)||count<0) throw Error("Invalid attachment count.");
+      const end=start+count;
+      const event={...entry,files:files.slice(start,end)};
+      start=end;
+      return event;
+    });
+    if(start!==files.length) throw Error("Unmatched attachments.");
+    return restored;
+  });
+  return {...rest,audit:audit.flat(),campus:campus && {...campus,events:events!}};
+}
+
 type Row = Record<string, unknown>;
 function transform(value: unknown, spec: Node, map: (item: unknown, child: Node, key: string) => unknown) {
   if (value === null || typeof value !== "object") return value;
@@ -76,7 +118,9 @@ export function splitState(state: State, secret: Buffer) {
     rows[ref] = JSON.stringify(mapped);
     return ref;
   }
-  visit(state, schema, "-", "root");
+  const hosted=state.audit.some(e=>e.action==="demo.hosted" && e.subject==="CSE");
+  if(hosted) visit(pack(state),compact,"-","root");
+  else visit(state,schema,"-","root");
   return rows;
 }
 export function joinState(rows: Record<string, string>): State {
@@ -89,7 +133,9 @@ export function joinState(rows: Record<string, string>): State {
     const id = ref.split(":")[2];
     return transform(JSON.parse(rows[ref]), spec, (target, child) => visit(target, child, id));
   }
-  const state = visit(ids.find(k => k.startsWith("workspace:-:")), schema, "-");
+  const root=ids.find(k=>k.startsWith("workspace:-:"));
+  const hosted=root && JSON.parse(rows[root])?.format==="cse-v1";
+  const state = hosted ? unpack(visit(root,compact,"-") as ReturnType<typeof pack>) : visit(root,schema,"-");
   if (used.size !== ids.length) throw Error("Unlinked entity.");
   return state as State;
 }

@@ -193,7 +193,7 @@ export default function OverviewPanel({
           body
             ? body.action === "mentor"
               ? "Assignment updated."
-              : "Accounts linked. Temporary credentials are in the private local outbox."
+              : "Accounts linked. Temporary credentials are in the private operator outbox."
             : "",
         );
         return true;

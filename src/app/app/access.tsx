@@ -79,7 +79,7 @@ export function Access({ csrf }: { csrf: string }) {
         form.reset();
         setSelected("");
         setNotice(
-          "Change recorded. Any setup credentials are in the private development outbox.",
+          "Change recorded. Any setup credentials are in the private operator outbox.",
         );
       }
     } catch {

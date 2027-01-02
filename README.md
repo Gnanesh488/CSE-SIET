@@ -4,7 +4,13 @@ Repository target: https://github.com/Gnanesh488/CSE-SIET
 
 [P1–P6 release audit](docs/implementation/release-audit.md) · **Production blocked** · [16 review gates](docs/implementation/audit/gates.csv) · Synthetic data only
 
-## Local CSE demo · 2.0.0-dev.39
+## Optional hosted CSE demo · 2.0.0-dev.40
+
+[Render + Supabase setup guide](docs/hosting.md) · Fictional accounts only · Manual deployment
+
+Hosting is off by default. The Render configuration uses a single Node service and a dedicated Supabase project. The local demo does not need hosting credentials. Use `npm run hosting:init` only when preparing a separate hosted copy. It creates private files locally and makes no network requests.
+
+## Local CSE demo · 2.0.0-dev.40
 
 Use **More** or **Menu** to find a tool by name. Live classroom polls and open exams appear directly in student tasks. **Parent sign in** uses a separate private code from the demo terminal. Existing users can ask the HOD to issue a code under **Parent access**. See the [CSE tools guide](docs/implementation/demo.md#cse-tools).
 

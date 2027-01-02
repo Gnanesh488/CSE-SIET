@@ -1,3 +1,4 @@
+import type { HostedLogin } from "./hosted-auth";
 import type { LinkedIdentity } from "./supabase";
 import { parseAccounts } from "./domain";
 import type { repository } from "./persistence";
@@ -17,7 +18,8 @@ export type Connected = Omit<SyntheticStore, Writer | "staged" | "adoptWorkerRev
     Promise<Awaited<ReturnType<SyntheticStore[K]>>>;
 };
 
-export function connection(db: ReturnType<typeof repository>, identity?: LinkedIdentity, clock:()=>number = Date.now) {
+export function connection(db: ReturnType<typeof repository>, identity?: LinkedIdentity, clock:()=>number = Date.now, hosted?: HostedLogin) {
+  if (identity && hosted) throw Error("Choose one identity mode.");
   let reading: Promise<Connected> | undefined;
   let live: Connected | undefined;
   let owner: SyntheticStore | undefined;
@@ -29,7 +31,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
   }
   function refresh(): Promise<Connected> {
     return serial(async () => {
-      if (identity?.attendance || identity?.assessment) await db.assertPrivateStorage();
+      if (hosted || identity?.attendance || identity?.assessment) await db.assertPrivateStorage();
       const previous = db.revision;
       const state = await db.read();
       if (state === undefined && live) return live;
@@ -38,6 +40,8 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
       // Any other external commit invalidates existing sessions and in-flight forms.
       live = undefined;
       if (!state) throw Error("Initialize the dedicated preview database first.");
+      if (hosted && (!db.linked || !state.audit.some(e=>e.action==="demo.hosted" && e.subject==="CSE")))
+        throw Error("A dedicated hosted CSE demo is required.");
       const accounts = parseAccounts(state.accounts);
       if (identity && !db.linked) throw Error("Linked preview storage required.");
       const store = new SyntheticStore(
@@ -45,7 +49,7 @@ export function connection(db: ReturnType<typeof repository>, identity?: LinkedI
         () => { throw Error("Unstaged database write."); },
         state.audit, identity?.bind(accounts), state.register, state.academics, state.courses,
         state.calendar, state.attendance, state.assessments, state.campus, state.reporting, !!identity, identity?.studentProgress === true,
-        identity?.attendance, identity?.assessment,
+        identity?.attendance, identity?.assessment, hosted,
       );
       const wrapped = new Proxy(store, {
         get(target, key) {

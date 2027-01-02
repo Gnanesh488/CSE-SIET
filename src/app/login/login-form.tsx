@@ -8,11 +8,13 @@ import { ArrowRight, Eye, EyeOff } from "lucide-react";
 const subscribe = () => () => {};
 export default function LoginForm({
   enabled,
+  hosted = false,
   demo = false,
   choices = [],
   external,
 }: {
   enabled: boolean;
+  hosted?: boolean;
   demo?: boolean;
   choices?: {id:string;group:string;label:string}[];
   external: boolean;
@@ -114,7 +116,7 @@ export default function LoginForm({
               </optgroup>)}
           </select>
           <p>{identifier === "DEMO-HOD" || identifier === "DEMO-ADMIN"
-            ? "Use the authenticator setup key from the terminal for this account."
+            ? hosted ? "Use the authenticator set up with your demo organiser." : "Use the authenticator setup key from the terminal for this account."
             : "For Mentor, sign in as Faculty and switch roles."}</p>
         </fieldset>
       )}

@@ -1,10 +1,11 @@
 import qrcode from "qrcode-generator";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { Fields } from "@/shared/records";
+import { hostedOrigin } from "../auth/hosting";
 import { validOrigin } from "../auth/domain";
 
 export async function renderLetter(v: Fields, origin: string) {
-  if (!validOrigin(origin)) throw Error("Unconfigured sample origin");
+  if (!validOrigin(origin) && origin !== hostedOrigin(process.env)) throw Error("Unconfigured sample origin");
   const link = origin + "/verify?id=" + v.id;
   const qr = qrcode(0, "M");
   qr.addData(link);

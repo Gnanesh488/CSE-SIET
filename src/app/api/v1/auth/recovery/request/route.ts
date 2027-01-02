@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   return json(
     {
       message:
-        "If eligible, a recovery code will be available in the private development outbox.",
+        "If eligible, a recovery code will be available in the private operator outbox.",
     },
     202,
   );

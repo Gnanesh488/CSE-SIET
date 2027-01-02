@@ -34,6 +34,7 @@ export type Account = {
   name: string;
   salt: string;
   hash: string;
+  hosted?: { subject: string; salt: string };
   grants: Grant[];
   disabled?: boolean;
   temporary?: boolean;
@@ -100,6 +101,9 @@ export function parseAccounts(raw: unknown): Account[] {
       !/^[0-9a-f]{32}$/.test(account.salt) ||
       typeof account.hash !== "string" ||
       !/^[0-9a-f]{128}$/.test(account.hash) ||
+      (account.hosted !== undefined && (!account.hosted ||
+        !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(account.hosted.subject) ||
+        !/^[a-f0-9]{32}$/.test(account.hosted.salt))) ||
       !Array.isArray(account.grants) ||
       account.grants.length < 1 ||
       identifiers.has(account.identifier) ||

@@ -47,6 +47,7 @@ import {
   type Register,
 } from "../records/register";
 import { access, type Fields, type Kind } from "@/shared/records";
+import type { HostedLogin } from "./hosted-auth";
 import type { Provider } from "./supabase";
 import {
   createHash,
@@ -196,6 +197,7 @@ export class SyntheticStore {
     private linkedStudentProgress = false,
     private linkedAttendance?: AcademicPins,
     private linkedAssessment?: AcademicPins,
+    private hostedLogin?: HostedLogin,
   ) {
     this.state = {
       accounts: structuredClone(accounts),
@@ -230,6 +232,7 @@ export class SyntheticStore {
     const draft = new SyntheticStore([], this.clock);
     // A staged login must use the same provider as the owning store.
     draft.provider = this.provider;
+    draft.hostedLogin = this.hostedLogin;
     draft.linkedOverview = this.linkedOverview;
     draft.linkedStudentProgress = this.linkedStudentProgress;
     draft.linkedAttendance = this.linkedAttendance;
@@ -329,7 +332,13 @@ export class SyntheticStore {
     for (const [key, s] of this.sessions)
       if (s.expires <= now) this.sessions.delete(key);
     if (this.sessions.size >= 200) return "rate-limit";
-    if (account.temporary || mfa) {
+    let subject: string | null = null;
+    if (this.hostedLogin) {
+      const secret = account.temporary && strong(replacement) ? replacement : password;
+      subject = await this.hostedLogin(account, secret, !!account.temporary);
+      if (!subject || (account.hosted && account.hosted.subject !== subject)) return null;
+    }
+    if (account.temporary || mfa || (subject && account.hosted?.salt !== account.salt)) {
       const next = structuredClone(this.state);
       const target = next.accounts.find((a) => a.id === account.id)!;
       if (step !== null) target.lastStep = step;
@@ -346,6 +355,7 @@ export class SyntheticStore {
           reason: "Temporary password replaced",
         });
       }
+      if (subject) target.hosted = {subject, salt: target.salt};
       this.commit(next);
       if (account.temporary) this.invalidate(account.id);
     }

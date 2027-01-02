@@ -1,4 +1,6 @@
-import { fromSandbox, linkedIdentity } from "./supabase";
+import { hostedOrigin, checkAuthSettings } from "./hosting";
+import { hostedLogin } from "./hosted-auth";
+import { providerClient, fromSandbox, linkedIdentity } from "./supabase";
 import "server-only";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -10,13 +12,17 @@ import { connection, type Connected } from "./connected";
 import { database } from "./persistence";
 import { SyntheticStore } from "./store";
 export const demoMode = process.env.NODE_ENV === "development" && Boolean(process.env.SIET_DEMO_SESSION);
-export const COOKIE = demoMode ? "siet_demo_session" : "siet_dev_session";
+export const hosted = Boolean(hostedOrigin(process.env));
+export const COOKIE = hosted ? "__Host-siet_cse" : demoMode ? "siet_demo_session" : "siet_dev_session";
 const shared = globalThis as typeof globalThis & {
   sietSyntheticStore?: SyntheticStore;
   sietDatabase?: ReturnType<typeof connection>;
   sietDatabaseMode?: string;
+  sietAuthCheckedUntil?: number;
+  sietAuthProbe?: Promise<void>;
 };
 export function configuredOrigin() {
+  if (process.env.SIET_HOSTED_DEMO) return hostedOrigin(process.env);
   const origin = process.env.SIET_DEV_ORIGIN;
   return syntheticEnabled(process.env) && validOrigin(origin) ? origin : null;
 }
@@ -27,7 +33,13 @@ function sandbox() {
 }
 export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (!configuredOrigin()) return null;
-  const storage = process.env.SIET_STORAGE_MODE ?? "local";
+  if (hosted && (shared.sietAuthCheckedUntil ?? 0) <= Date.now()) {
+    shared.sietAuthProbe ??= checkAuthSettings(process.env)
+      .then(()=>{ shared.sietAuthCheckedUntil = Date.now()+60000; })
+      .finally(()=>{ shared.sietAuthProbe=undefined; });
+    try { await shared.sietAuthProbe; } catch { return null; }
+  }
+  const storage = hosted ? "supabase-preview" : process.env.SIET_STORAGE_MODE ?? "local";
   const demo = process.env.SIET_DEMO_SESSION;
   const notices = process.env.SIET_NOTICE_MODE ?? "simulate";
   if (notices !== "simulate" && (notices !== "sandbox" || storage !== "supabase-preview" ||
@@ -35,18 +47,22 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
   if (demo && (storage !== "local" || process.env.SIET_IDENTITY_MODE !== "local" ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(demo))) return null;
   if (storage === "supabase-preview") {
-    const mode = process.env.SIET_IDENTITY_MODE ?? "local";
+    const mode = hosted ? "hosted-demo" : process.env.SIET_IDENTITY_MODE ?? "local";
     const registers = mode === "supabase-academics" ? "academics" : mode === "supabase-attendance";
     const linked = mode === "supabase-dashboard" || registers;
     if (registers && (!process.env.SIET_STORAGE_BUCKET || process.env.SIET_NOTICE_TOKEN ||
         process.env.SIET_NOTICE_URL)) throw Error("Use a private bucket and separate notice worker.");
-    if ((!linked && mode !== "local") || shared.sietSyntheticStore ||
+    if ((!hosted && !linked && mode !== "local") || shared.sietSyntheticStore ||
         (linked && process.env.SIET_REPORT_WORKER !== "external") ||
         (shared.sietDatabase && shared.sietDatabaseMode !== mode))
       throw Error("Incompatible preview storage configuration.");
     if (!shared.sietDatabase) {
       const auth = linked ? sandbox() : undefined;
-      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify,process.env.SIET_LINKED_STUDENT_PROGRESS === "1",registers) : undefined);
+      const url = process.env.SIET_SUPABASE_URL!;
+      const verify = hosted ? hostedLogin(providerClient(url,process.env.SIET_STORAGE_SERVICE_KEY!),
+        () => providerClient(url,process.env.SIET_SUPABASE_PUBLISHABLE_KEY!)) : undefined;
+      const connect = connection(database(process.env),auth ? linkedIdentity(auth.rows,auth.verify,
+        process.env.SIET_LINKED_STUDENT_PROGRESS === "1",registers) : undefined, Date.now, verify);
       shared.sietDatabaseMode = mode;
       shared.sietDatabase = connect;
       if (process.env.SIET_REPORT_WORKER === "external") return connect();
@@ -56,6 +72,7 @@ export async function getStore(): Promise<SyntheticStore | Connected | null> {
       }, 60000);
       timer.unref();
     }
+    if (hosted) return shared.sietDatabase().catch(()=>null);
     return shared.sietDatabase();
   }
   if (storage !== "local" || shared.sietDatabase) throw Error("Unknown or changed storage mode.");

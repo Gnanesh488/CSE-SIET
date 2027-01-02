@@ -180,14 +180,55 @@ async function run() {
     ensure(isDeepStrictEqual(verifyArchive(saved.bytes,password).totals,updated.totals));
     return saved;
   });
-  const restored = await isolated(async({id,open})=>{
+  const restored = await isolated(async({id,open,admin,client})=>{
     stage("recover into second empty database with new key and bucket");
     const start = Date.now();
     const result = await recoverWorkspace(archive.bytes,password,open,id);
     const check = await inspectWorkspace(open(),false);
     ensure(check.revision === 1 && isDeepStrictEqual(check.totals,result.totals));
     ensure(isDeepStrictEqual(await open().read(),state));
-    return {restoreMs:Date.now()-start,students:result.totals.students,reports:result.totals.reports};
+    const restoreMs=Date.now()-start;
+    // This second Docker project is discarded by isolated() immediately afterwards.
+    stage("hosted demo full 65-account seed and private attachment readback");
+    const {hostedFixture}=await j.import("./demo/hosted.ts");
+    const {hostedLogin}=await j.import("../src/server/auth/hosted-auth.ts");
+    const fixture=hostedFixture(Date.now());
+    const db=open();
+    await db.read();
+    await db.save(fixture.state,[]);
+    ensure(isDeepStrictEqual(await open().read(),fixture.state));
+    const verify=hostedLogin(admin,client);
+    const connectDemo=()=>connection(open(),undefined,Date.now,verify)();
+    const demo=await connectDemo();
+    const creds=role=>fixture.credentials.find(c=>c.identifier==="DEMO-"+role);
+    stage("hosted student sign-in and protected dashboard");
+    const learner=creds("STUDENT");
+    const signed=await demo.login(learner.identifier,learner.password);
+    ensure(signed?.session?.active.role==="student" && demo.overview(signed.token,signed.session.csrf));
+    ensure(demo.tool(signed.token,signed.session.csrf,"online"));
+    ensure(!demo.directory(signed.token));
+    stage("hosted parent read-only portal and HOD authenticator");
+    ensure(demo.family({identifier:learner.identifier,code:fixture.parentCodes[learner.identifier]})?.page);
+    const head=creds("HOD");
+    ensure(await demo.login(head.identifier,head.password)==="mfa");
+    const code=new TOTP({secret:Secret.fromBase32(head.totp)}).generate();
+    const chief=await demo.login(head.identifier,head.password,code);
+    ensure(chief?.session?.active.role==="hod" && demo.directory(chief.token));
+    stage("hosted restart, subject pin, credential recovery and blocked user");
+    const restarted=await connectDemo();
+    ensure(!restarted.read(signed.token));
+    ensure((await restarted.login(learner.identifier,learner.password))?.session);
+    await restarted.requestRecovery(learner.identifier);
+    const persisted=open();
+    const current=await persisted.read();
+    const sub=current.accounts.find(a=>a.identifier===learner.identifier).hosted.subject;
+    const [reset]=await persisted.delivery(persisted.revision);
+    const changed=secret();
+    ensure(await restarted.recover(learner.identifier,reset.value,changed));
+    ensure((await restarted.login(learner.identifier,changed))?.session);
+    ensure(!(await admin.auth.admin.updateUserById(sub,{ban_duration:"1h"})).error);
+    ensure(!await restarted.login(learner.identifier,changed));
+    return {restoreMs,hostedDemo:true,students:result.totals.students,reports:result.totals.reports};
   });
   console.log(JSON.stringify({scope:"ephemeral-supabase",student:true,hodMfa:true,privateStorage:true,
     restore:true,...attendance,...mail,...restored,productionReady:false}));

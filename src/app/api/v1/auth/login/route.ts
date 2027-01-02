@@ -1,5 +1,5 @@
 import {
-  COOKIE,
+  COOKIE, hosted,
   checkOrigin,
   getStore,
   json,
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   response.cookies.set(COOKIE, result.token, {
     httpOnly: true,
     sameSite: "strict",
-    secure: false,
+    secure: hosted,
     path: "/",
     maxAge: store.external ? 300 : 8 * 60 * 60,
   });
